@@ -6,7 +6,7 @@ in pkgs.mkShell {
         gobject-introspection
         cargo
         cargo-tauri
-        nodejs_24
+        bun
     ];
 
     buildInputs = with pkgs;[
