@@ -1,4 +1,4 @@
-### Description 
+### Description
 
 Summary of the changes that were made. 
 - [ ] Feature 1
@@ -11,7 +11,7 @@ How to Test
 
 --- 
 
-### Checklist 
+### Checklist
 
 *   [ ] My code follows the project's coding style guidelines.
 *   [ ] I have performed a self-review of my own code.
@@ -21,4 +21,4 @@ How to Test
 
 --- 
 
-### Additional Notes 
+### Additional Notes
