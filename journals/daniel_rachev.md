@@ -10,3 +10,18 @@ During the first week of the course, I followed the material of the lectures onl
 - Brainstorming and evaluating ideas for system selection
 
 ---
+
+## Week 2
+### Summary
+For me, the second week of the course consisted of going to lectures, a couple of meetings, and making my initial contributions to the project on GitLab. On Tuesday, we created the plan for our chosen system, RemDev, and I added some finishing touches to the slides. On Thursday, our team met in person and we presented our idea to our teaching assistant. On Saturday, we had a meeting where we started working on our initial commits – boilerplate code, merge request and issue templates, etc. – and we also started going deeper into how we would implement our system. We went over data representation and storage, version control for projects, and ‘Code With Me’ functionality. 
+
+### Tasks
+
+
+---
+- Lectures
+- Team meetings
+- Creating a plan to showcase RemDev to TA
+- Disucssing implementation details
+- Initial commits
+- GitLab PM chores
