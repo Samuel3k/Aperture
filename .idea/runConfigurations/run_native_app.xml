@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="run native app" type="js.build_tools.npm">
+    <package-json value="$PROJECT_DIR$/poc/aperture/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="tauri" />
+      <script value="dev" />
+    </scripts>
+    <node-interpreter value="/nix/store/8m69vix85j5wkk9fcfszic6x5vxpjsbr-profile/bin/bun" />
+    <package-manager value="/nix/store/8m69vix85j5wkk9fcfszic6x5vxpjsbr-profile/bin/bun" />
+    <envs>
+      <env name="WEBKIT_DISABLE_COMPOSITING_MODE" value="1" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>
