@@ -1,10 +1,25 @@
 # Journal of Kiril Panayotov
 
 ## Week 1
-- Lectures
-- (ad-hoc) meetings with team(mates)
-- designing the idea for RemDev:
-  - designing the architecture for client/server
-  - designing the architecture for the operation on the server
-  - transportation protocol design
-- plotting the UML diagram for preliminary design
+
+Week 1 was spent mostly in getting my teammates, organising each other in a team,
+dividing basic tasks in coming up with a system and, consequently, coming up with
+a system. We organised several meetings and set up a FigJam board to organise our
+ideas and reason about them in terms of pros/cons. I spent some time designing an
+architecture for the client/server connection, the operations on the server and
+the modifiable transportation protocol. For all of those I also made a UML diagram.
+Turns out it was mostly unnecessary because that is what was supposed to be end
+product of the Finch sprint. Oh, well...
+
+P.S. I also attended lectures.
+
+## Week 2
+
+During week 2 we started discussing the technology needed for the product. 
+"Naturally", we arrived at choosing Rust for the main programming language of 
+everything that is not visible to the end user and TypeScript (actually TSX for 
+React) for everything else. The lectures I attended were very helpful. We had
+the first meeting with our head TA who said that our designed plots are very
+much overkill for this moment. After this, we spent time actually writing the 
+code for starting up the project. I made the one for tauri and I also wrote a 
+part of the final report.
