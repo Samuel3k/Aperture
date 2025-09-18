@@ -1,0 +1,38 @@
+# CSE4505 Journal - andreas tsatsanis
+
+## week 1
+After attending the introductory lectures of the course, I had a meeting with my team, to meet each other and discuss potential system ideas. We created a figma board where we could all research different systems in parallel, in order to compare them and settle on a better thought out idea. 
+
+In our second meeting we brought together our ideas and decided to keep the RemDev system as our proposal. We fleshed out the idea some more, including a UML diagram, to clearly distinguish our idea from other similar-sounding ones.
+
+### tasks
+- attend lectures
+- study course content
+- meeting the team
+- coming up with system ideas
+
+## week 2
+
+Starting off in week 2 we began discussing the details of the PoC implementation. Given the design requirements, and the various skill sets of everyone in the team, we settled on React + TypeScript for the frontend, since most members already had experience with it, and rust for the rest, since it fit the technical needs of the project well. My team members seemed eager to learn rust through this project, and since most of my past projects have been in rust, I offered to help guide them through the "steep learning curve" rust is known for. 
+
+Additionally, we had our first TA meeting. This required us to prepare a short presentation of our system and progress so far. Most importantly, in making the slides we were forced to resolve all misunderstandings in both project scope and smaller details. 
+
+After meeting with the TA, we took the additional direction and adjusted our implementation plan, begun with the boilerplate for the PoC, and started discussing the report.
+
+### tasks
+
+- attend lectures
+- prepare TA presentation
+- template for the PoC
+- discuss report
+
+## week 3
+
+[...]
+
+### tasks
+
+- lectures
+- server side poc template
+- meet other team
+- [...]
