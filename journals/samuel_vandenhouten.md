@@ -8,3 +8,13 @@ Lectures 2x
 Brainstorming
 working out concept
 Meetings 2x
+
+# Week 2
+## Progress
+In week 2 we worked out the plans for our project. We decided on a Rust server-side and a Tauri Rust+Typescript based client. We then created a presentation in google slides to present our worked-out plan to our TA. This presentation took place during our first TA meeting on Thursday. Overall feedback was good, with the caveat that we are already thinking too far ahead and are specifying too much of the architecture already. We should focus on the problem analysis for now and the a good architecture will follow naturally in the coming weeks as we develop our PoC. Although I was not able to attend this meeting myself, on Saturday the team set up the repository with the boilerplate for our client and server.
+
+## Tasks done
+Attend lectures
+Meetings
+Further development of system proposal/PoC planning
+Creating presentation
