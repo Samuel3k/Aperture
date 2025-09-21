@@ -16,12 +16,19 @@ During the first week of the course, I followed the material of the lectures onl
 For me, the second week of the course consisted of going to lectures, a couple of meetings, and making my initial contributions to the project on GitLab. On Tuesday, we created the plan for our chosen system, RemDev, and I added some finishing touches to the slides. On Thursday, our team met in person and we presented our idea to our teaching assistant. On Saturday, we had a meeting where we started working on our initial commits – boilerplate code, merge request and issue templates, etc. – and we also started going deeper into how we would implement our system. We went over data representation and storage, version control for projects, and ‘Code With Me’ functionality. 
 
 ### Tasks
-
-
----
 - Lectures
 - Team meetings
 - Creating a plan to showcase RemDev to TA
 - Disucssing implementation details
 - Initial commits
 - GitLab PM chores
+
+## Week 3
+### Summary
+In the third week of the project, we proceeded by further analyzing the problem and discussing our solution ideas. Our targets were the Finch report and PoC. I investigated implementation options for the synchronization between multiple clients connected to the same session. As a result, I found out about Operational Transformation (OT) and Conflict-free Replicated Data Types (CRDTs), which I will look into closer over the next week. We held meetings where we went over the grading rubrics and the lecture slides, and we created a structure for the Finch report. Lastly, I set up my local environment and began working on authentication.
+
+### Tasks
+- Lectures
+- Team meetings
+- Setting up development environment and beginning work on authentication
+- Writing sections in report about the client and communication modules
