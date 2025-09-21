@@ -1,15 +1,26 @@
-let
-    pkgs = import <nixpkgs> { };
-in pkgs.mkShell {
-    nativeBuildInputs = with pkgs; [
+{
+  description = "RemDev shell";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  };
+
+  outputs = { self, nixpkgs }: let
+    system = "x86_64-linux";
+    pkgs = import nixpkgs { inherit system; };
+  in {
+    devShells.${system}.default = pkgs.mkShell {
+      nativeBuildInputs = with pkgs; [
         pkg-config
         gobject-introspection
+        rustc
         cargo
         cargo-tauri
         bun
-    ];
+        gcc
+      ];
 
-    buildInputs = with pkgs;[
+      buildInputs = with pkgs; [
         at-spi2-atk
         atkmm
         cairo
@@ -22,5 +33,7 @@ in pkgs.mkShell {
         pango
         webkitgtk_4_1
         openssl
-    ];
+      ];
+    };
+  };
 }
