@@ -24,6 +24,7 @@ format:
     toc: true
 
 bibliography: refs.bib
+csl: ieee.csl
 crossref:
   fig-title: "Figure"
   tbl-title: "Table"
