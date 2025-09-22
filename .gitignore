@@ -5,3 +5,4 @@ node_modules/
 # please add more as they show up
 
 *.todo
+*.quarto_ipynb
