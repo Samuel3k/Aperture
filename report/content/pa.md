@@ -35,6 +35,6 @@ Coder is an open-source tool that provides self-hostable environments that can b
 
 ### Codespaces
 
-GitHub have their own implementation of reproducible development environments in the name of Codespaces. Similarly to CodeCanvas, they integrate with GitHub's powerful text editor Visual Studio Code. One of their noted features is the ability to code from "any device with internet access" [[CITATION]](https://github.com/features/codespaces). Similarly they describe the benefit of fast onboarding.
+GitHub have their own implementation of reproducible development environments in the name of Codespaces. Similarly to CodeCanvas, they integrate with GitHub's powerful text editor Visual Studio Code. One of their noted features is the ability to code from "any device with internet access" (@codespaces). Similarly they describe the benefit of fast onboarding.
 
 Again, the integration of non-developers is missing, as well as off-the-shelf support of multi-person simultaneous development.
