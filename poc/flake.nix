@@ -18,6 +18,7 @@
         cargo-tauri
         bun
         gcc
+        sccache
       ];
 
       buildInputs = with pkgs; [
@@ -34,6 +35,13 @@
         webkitgtk_4_1
         openssl
       ];
+
+      shellHook = ''
+        export RUSTC_WRAPPER="${pkgs.sccache}/bin/sccache"
+        export SCCACHE_DIR="$PWD/.sccache"
+        echo "--- sccache enabled ---"
+      '';
+
     };
   };
 }
