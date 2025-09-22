@@ -18,3 +18,23 @@ Lastly, collaborating on software development can often prove a challenge. Tradi
 
 <!-- Aperture aims to address all three of these issues, by providing an IDE that brings together the requirements of developer teams into a 
  -->
+
+## Similar Existing Products
+
+The topic of remote development has been examined in industry many times. Existing products on this topic include but are not limited to CodeCanvas by JetBrains, Coder by Coder and Codespaces by GitHub.
+
+### CodeCanvas
+
+JetBrains have made a very convenient integration of a cloud develpoment environment with their IDEs via CodeCanvas. It is a remote development orchestrator that provisions cloud-based development environments aiming to standardize development environments for different developers within a team and significantly reduce the onboarding times. JetBrains IDEs have the option to connect to such environments which brings all of their existing tools and solutions.
+
+While this solution has the great benefits of integrating professional IDEs (armed with language server clients, inspections, intellisense, etc.) with reproducible development environments, it lacks the tight integration of non-developers in the workflow, as well as the ability for multi-person simultaneous development.
+
+### Coder
+
+Coder is an open-source tool that provides self-hostable environments that can be deployed on various instrastructure. This allows for easy adoption from both enterprises and smaller teams. Additionnally, they monetize their service by providing a premium version with better features like automatically stopping idle development environments, audit logs, external auth integrations, resource quotas and limitations, etc. The features of self-hosting and robust deployability are ones we also aim to implement in Aperture.
+
+### Codespaces
+
+GitHub have their own implementation of reproducible development environments in the name of Codespaces. Similarly to CodeCanvas, they integrate with GitHub's powerful text editor Visual Studio Code. One of their noted features is the ability to code from "any device with internet access" (@codespaces). Similarly they describe the benefit of fast onboarding.
+
+Again, the integration of non-developers is missing, as well as off-the-shelf support of multi-person simultaneous development.
