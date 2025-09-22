@@ -23,3 +23,13 @@ the first meeting with our head TA who said that our designed plots are very
 much overkill for this moment. After this, we spent time actually writing the 
 code for starting up the project. I made the one for tauri and I also wrote a 
 part of the final report.
+
+## Week 3
+
+During week 3 we focused primarily on defining the problem more closely and 
+doing meetings for that. I wrote down the initial structure of the report.
+Later I wrote several of the sections in the problem analysis and solution
+analysis: quality attributes and downsides, specific characteristics of 
+optimal implementations of the three main modules of Aperture. Additionally,
+I made designs for the UI locally and discussed them with my team. We are
+looking into making a sleek interface that will build trust into the users.
