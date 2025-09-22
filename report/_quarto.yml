@@ -1,0 +1,31 @@
+project:
+  type: book
+
+engine: knitr
+
+book:
+  title: "CSE4505 Final Report"
+  author: "Team 100"
+  date: today
+  chapters:
+    - index.qmd
+    - content/intro.md
+    - content/pa.md
+    - references.qmd
+  appendices:
+    - appendices/heron_todo.md
+
+format:
+  pdf:
+    number-sections: true
+    toc: true
+  html:
+    number-sections: true
+    toc: true
+
+bibliography: refs.bib
+crossref:
+  fig-title: "Figure"
+  tbl-title: "Table"
+execute:
+  echo: false
