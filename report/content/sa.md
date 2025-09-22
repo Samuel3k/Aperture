@@ -44,7 +44,9 @@ Additionally, the clients for QAs, DevOp engineers and Project Managers (which a
 
 ## Different Clients on Different Views
 
-TODO:
+Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
+
+Nix allows for **declarative** configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set.
 
 ## Server
 
