@@ -15,7 +15,7 @@ As we established in the [solution analysis section](#solution-analysis), our sy
 
 To address this challenge, our architecture makes use of the Bridge design pattern by decoupling the core client’s logic from the user interface implementation. The abstraction comes in the form of a BaseClient. It handles common responsibilities like managing the connection to the server, handling state, and exposing core functionalities (e.g., reading a file). Most importantly, it has no knowledge of how the UI is presented. Then, the implementation becomes the responsibility of the ClientView. It takes data from the BaseClient and renders an interface based on the role of the user. Additionally, it translates user actions (clicks, key presses) into commands for the BaseClient.
 
-![image](images/modules/client.png)
+![image](../assets/client.png)
 
 First, we will provide programmers with full-featured IDE experience. This view will render a code editor, file tree, debugging tools, and a terminal. For QA view will feature test suite runners and log viewers. For project managers, we will offer a high-level dashboard. This view will integrate with project management services to display task boards and burndown charts. Lastly, we will offer a CLI view. It is perfect for providing scripting functionality to DevOps users.
 
