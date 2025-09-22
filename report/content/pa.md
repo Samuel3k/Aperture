@@ -13,6 +13,12 @@ Developers regularly struggle with performance issues when working on projects, 
 ### Environment Setup / Reproducibility
 Another problem is the variety of software environments developers have to deal with. Developers test their software on their personal workstation, which means a functional project might suddenly fail if ran by a colleague. Differing work environments, installed tools, libraries, and especially operating systems, can all make it exceptionally difficult to reproduce behaviour (@docker_repro). It can take a significant amount of time to set up the right environment to run a project, which can be a bottleneck when onboarding new developers (@Spinellis2012).
 
+### Collaborative Software Development
+Lastly, collaborating on software development can often prove a challenge. Traditional tools for collaborative text editing do not extend elegantly to software development, and existing IDEs often include collaboration features as an afterthought, which results in a problematic, buggy, or limited experience.
+
+<!-- Aperture aims to address all three of these issues, by providing an IDE that brings together the requirements of developer teams into a 
+ -->
+
 ## Similar Existing Products
 
 The topic of remote development has been examined in industry many times. Existing products on this topic include but are not limited to CodeCanvas by JetBrains, Coder by Coder and Codespaces by GitHub.
