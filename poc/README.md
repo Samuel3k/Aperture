@@ -5,9 +5,8 @@ quality assurance professionals, project managers etc.
 
 ## Installation and development
 
-Before contributing to Aperture you must make sure you have all the dependencies necessary for starting
-project. To provide for easier use, we have made a `flake.nix` that has all of them configured with
-the nix package manager. To open a shell that has all the dependencies installed and configured for
+Before contributing to Aperture you must make sure you have all the dependencies necessary for starting the
+project. To enable easier development, we have made a `flake.nix` file with the nix package manager that contains all required configurations. To open a shell that has all dependencies installed and configured for
 the PATH of the shell, run:
 
 ```shell

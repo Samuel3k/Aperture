@@ -2,6 +2,9 @@
 .DS_Store
 target/
 node_modules/
-# please add more as they show up
 
+# Compiler Caches
+.sccache/
+
+# Miscellaneous
 *.todo
