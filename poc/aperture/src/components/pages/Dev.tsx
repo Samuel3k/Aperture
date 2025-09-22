@@ -2,7 +2,9 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import "../../App.css";
 import { Group, MantineProvider, Tree, TreeNodeData, Textarea } from "@mantine/core";
 import { IconChevronDown } from '@tabler/icons-react';
-import { highlight, languages } from 'prismjs/components/prism-core';
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-clike";
+import "prismjs/components/prism-javascript";
 import React from "react";
 import Editor from "react-simple-code-editor";
 
