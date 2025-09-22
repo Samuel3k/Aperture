@@ -18,3 +18,14 @@ Attend lectures
 Meetings
 Further development of system proposal/PoC planning
 Creating presentation
+
+# Week 3
+## Progress
+In week 3 we focussed mostly on problem analysis, leading up to the Finch release. I worked on the problem description, stakeholders, power-interest grid and user-stories sections of the report. We also started implementation of our proof of concept. I focused on the client front-end. I first designed the login screen and main dev view in figma and then implemented a simple version of the latter in our PoC using react.
+
+## Tasks done
+Attend lectures
+Meetings
+Write Problem description, stakeholders, power-interest grid, user stories for report
+Design login and main dev view
+Implement basic dev view
