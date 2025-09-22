@@ -11,6 +11,7 @@ book:
     - index.qmd
     - content/intro.md
     - content/pa.md
+    - content/sa.md
     - references.qmd
   appendices:
     - appendices/heron_todo.md
