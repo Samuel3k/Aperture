@@ -13,3 +13,19 @@ the PATH of the shell, run:
 # run inside the team-100/poc
 nix develop
 ```
+
+## structure
+```
+/
+| alib: shared rust library between client backend and server
+    * this includes the communication logic
+    * breaking changes here result in client-server incompatibility!
+| aperture
+  / backend: client side rust backend
+      | - implements the client-side of the communication protocol defined in the shared library
+      | - implements business logic used by the frontend
+  | - front-end code
+      ++ todo: document frontend structure
+| server: the programs that a server (hardware) must run to host an aperture server
+    
+```
