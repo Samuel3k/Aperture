@@ -41,6 +41,12 @@ In the following section, we will cover the orchestration of sessions.
 
 ## Orchestration of sessions and reproducible environments
 
+Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
+
+Nix allows for **declarative** configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set.
+
+_(This will be combined with the security features of sandboxing sessions in containers [...])_
+
 ## Plugin system
 
 This text was moved by Daniel:

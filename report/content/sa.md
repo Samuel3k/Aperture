@@ -20,11 +20,11 @@ From an external viewpoint, in the modern software development world, we see a l
 
 In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the funcionality of Aperture.
 
-As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future.
+As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future. 
 
 ### The necessity of Compatibility
 
-Another "feature" of the current state of the software development world are the multiple standardised hosts for development, a.k.a. operating systems. The notorious phrase "It works on my machine" reflects on the issues related to this charateristic. One of the main unique selling points of Aperture is the provided reproducibilty of executions and builds of the software under development.
+Another "feature" of the current state of the software development world are the multiple standardised hosts for development, a.k.a. operating systems. The notorious phrase "It works on my machine" reflects on the issues related to this charateristic. One of the main unique selling points of Aperture is the provided reproducibilty of executions and builds of the software under development. 
 
 Therefore, the Aperture client should be compatible with modern hosts (be it in terms of device or operating system) and the orchestrating server should provide compatibility to different configurations (targets) for which the software product under development should build to.
 
@@ -36,17 +36,19 @@ Aperture is open-source. This builds trust in the users as they know what softwa
 
 ## Pricing model (and Architectural Implications)
 
-As said above Aperture is open-source and self-hostable (and thus fundamentally free). One downside of open source software is the difficulties with monetizing your product. Any business model revolving around advertisements is impossible due to the fact that a soft-fork of the project without ads will inevitably be created.
+As said above Aperture is open-source and self-hostable (and thus fundamentally free). One downside of open source software is the difficulties with monetizing your product. Any business model revolving around advertisements is impossible due to the fact that a soft-fork of the project without ads will inevitably be created. 
 
-Therefore, Aperture will subsidise itself by providing users with the option to pay us for hosting their entire service, as well as donations. We will provide an one-click solution to the otherwise combersome process of self-hosting and acquiring and setting up a computationally powerful server.
+Therefore, Aperture will subsidise itself by providing users with the option to pay us for hosting their entire service, as well as donations. We will provide an one-click solution to the otherwise combersome process of self-hosting and acquiring and setting up a computationally powerful server. 
 
 Additionally, the clients for QAs, DevOp engineers and Project Managers (which are proprietary) will be paid features unless used in development for open-source software. This is because usually those positions are only relevant within companies, which have the budget to acquire the tools necessary for their employees.
 
 ## Different Clients on Different Views
 
-Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
+We are able to conclude from our [problem analysis](#problem-analysis) that our system must accommodate the needs of a variety of stakeholders. Based on our [scenarios](#scenarios), there are different use cases for each target group. Firstly, a programmer requires all functionality related to development, but also access to projects tasks and tickets. The project manager does not want to code - they want to have an overview of the project's progress and be in charge of it. The QA tester has similar needs to the programmer, but they also require additional functionality for ensuring code quality and correctness of the product. Lastly, the DevOps enginner wants to orchestrate pipelines and create automations. Based on all of these different use cases, we can see that a single interface would not be optimal. Even though there are common requirements, an ideal system would implement the functionality for each stakeholder in an isolated view.
 
-Nix allows for **declarative** configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set.
+Additionally, we should be able to provide all of these views and functionalities through different clients. For example, a programmer or QA tester might prefer having a desktop application they can work on and enjoy the performance benefits that come with it. On the other hand, less technical users, like product managers, are likely more accustomed to and will enjoy a web application experience. Lastly, to increase complexity even further, DevOps users benefit greatly from a CLI, given that they often work from machines with no desktop environments (therefore no support for GUI applications). And then we also have operating systems which bring their own intricasies when it comes to the interopability of Aperture.
+
+Naturally, while [compatibility is vital](#the-necessity-of-compatibility), many problems can arise from it, if not dealt with correctly. What happens if there is an overlap between functionality? For example, both the programmer and the QA tester need a code editor. How do we avoid unnecessary feature duplication for base features (e.g., connecting to the server), but also for ones, which might become shared in the future? How do we ensure a consistent experience arcoss the entire ecosystem? We will answer these questions in the following chapter.
 
 ## Server
 
@@ -68,4 +70,9 @@ Finally, software development often does not target only one particular host sys
 
 ## Reliable communication between server and client
 
-TODO:
+We established that our system should allow various clients to communicate with the server. One of the most fundamental problems in networking is latency. It is essential for each of our stakeholders that we provide a seamless experience. For the CLI view, it is a requirement that the server does not allow a user to perform actions before their previous command has fully executed. Without proper safeguards, the remote shell coupled with latency is an excellent way to break a project.
+
+Additionally, our system should be resilient against errors. If a user's client crashes, their project should not enter a faulty state. Instead, the user should be able to start the application again, and either connect to their old session or create a new one. Similarly, if the connection between client and server is cut off, the client should be able to re-establish a correct working environment, even if there have been changes to the project.
+
+Finally, the orchestrating server should be the single source of truth. Multiple users should be able to connect to the same session and work in the same environment with live updates. A strong architecture will make many simultaneous connections inherently easy to develop and operate.
+
