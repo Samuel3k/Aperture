@@ -28,11 +28,27 @@ After meeting with the TA, we took the additional direction and adjusted our imp
 
 ## week 3
 
-[...]
+In the third week of the course my team and I initially focused on clearly defining the requirements for each component of our system. Since I already had some ideas on how the server should be structured, I was assigned the "Orchestrator" and "Session" components of the report.
+
+In my research I learnt about libraries that can be used to interact with Docker, existing orchestrators such as the well-known Kubernetes, structuring daemon processes, and typical permission/responsibility allocation in distributed computing environments (which grossly reflects the server-container architecture we are aiming for).
+
+  
 
 ### tasks
 
 - lectures
-- server side poc template
+- 2x team meetings
+- distribute and discuss rest of report tasks
+- write server side section of the report
+
+
+
+## week 4
+
+[...]
+
+### tasks
+
+- submit finch
 - meet other team
 - [...]
