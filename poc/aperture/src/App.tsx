@@ -1,53 +1,68 @@
 import "./App.css";
 
-import { invoke } from "@tauri-apps/api/core";
-import { useState } from "react";
+import {
+  AppBar,
+  Box,
+  Button,
+  Container,
+  createTheme,
+  CssBaseline,
+  ThemeProvider,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+import { Link, Route, Routes } from "react-router";
+import { BrowserRouter } from "react-router";
 
-import reactLogo from "./assets/react.svg";
+import Dev from "./components/pages/Dev";
+import Login from "./components/pages/Login";
+
+const theme = createTheme();
+
+import { invoke } from "@tauri-apps/api/core";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
   async function greet() {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+    console.log(await invoke("greet", { name: "test" }));
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vitejs.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://reactjs.org" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+    <BrowserRouter>
+      <ThemeProvider theme={theme}>
+        <div>test</div>
+        <CssBaseline />
+        <Box sx={{ display: "flex" }}>
+          <AppBar component="nav">
+            <Toolbar>
+              <Typography
+                variant="h6"
+                component="div"
+                sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }}
+              >
+                My App
+              </Typography>
+              <Box>
+                <Button sx={{ color: "#fff" }} component={Link} to="/">
+                  Home
+                </Button>
+                <Button sx={{ color: "#fff" }} component={Link} to="/dev">
+                  Dev
+                </Button>
+              </Box>
+            </Toolbar>
+          </AppBar>
+          <Container component="main" sx={{ p: 3 }}>
+            <Toolbar />{" "}
+            {/* This is a spacer for the content to be below the AppBar */}
+            <Routes>
+              <Route path="/" element={<Login />} />
+              <Route path="/dev" element={<Dev />} />
+            </Routes>
+          </Container>
+        </Box>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }
-
 export default App;
