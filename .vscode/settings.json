@@ -1,8 +1,6 @@
 {
   // ---- General Settings ----
   "editor.formatOnSave": true,
-  "eslint.useFlatConfig": true,
-
   // ---- Frontend (JavaScript/React) Settings ----
   "[javascript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
