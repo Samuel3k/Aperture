@@ -1,9 +1,10 @@
+// eslint-disable-next-line simple-import-sort/imports
 import "../../App.css";
+import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 
 import { IconChevronDown } from "@tabler/icons-react";
-import { highlight, languages } from "prismjs/components/prism-core";
 import React from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
