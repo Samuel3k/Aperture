@@ -36,7 +36,7 @@ function App() {
       <ThemeProvider theme={theme}>
         <div>test</div>
         <CssBaseline />
-        <Box sx={{ display: "flex" }}>
+        <Box sx={{ display: "flex", height: "100%" }}>
           <AppBar component="nav">
             <Toolbar>
               <Typography
@@ -56,14 +56,14 @@ function App() {
               </Box>
             </Toolbar>
           </AppBar>
-          <Container component="main" sx={{ p: 3 }}>
+          <Box component="main" sx={{ p: 3, marginLeft: 0, marginRight: 0, width: "100%" }}>
             <Toolbar />{" "}
             {/* This is a spacer for the content to be below the AppBar */}
             <Routes>
               <Route path="/" element={<Login />} />
               <Route path="/dev" element={<Dev />} />
             </Routes>
-          </Container>
+          </Box>
         </Box>
       </ThemeProvider>
     </BrowserRouter>
