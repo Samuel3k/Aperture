@@ -15,6 +15,7 @@ import { styled, useTheme } from "@mui/material/styles";
 import { Box, IconButton } from "@mui/material";
 import SettingsIcon from '@mui/icons-material/Settings';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { useXTerm, XTerm } from 'react-xtermjs'
 
 function Dev() {
   const [code, setCode] = React.useState(
@@ -78,11 +79,12 @@ function Dev() {
             </Panel>
             <PanelResizeHandle>
             </PanelResizeHandle>
-            <Panel className="terminal" minSize={10}>
+            <Panel minSize={10}>
               <DevPanel>
-                <Box sx={{ flexDirection: "column-reverse", display: "flex", height: "100%", paddingLeft:"8px"}}>
+                <DevTerminal></DevTerminal>
+                {/* <Box sx={{ flexDirection: "column-reverse", display: "flex", height: "100%", paddingLeft:"8px"}}>
                 <p>dev@devcontainer:~/projects/exampleproject$ _</p>
-                </Box>
+                </Box> */}
               </DevPanel>
             </Panel>
           </PanelGroup>
@@ -127,6 +129,14 @@ const exampleFiles: TreeViewBaseItem[] = [
     id: 'README.md',
   }
 ]
+
+const DevTerminal = () => {
+  const { instance, ref } = useXTerm()
+  instance?.writeln('dev@devcontainer:~/projects/exampleproject$')
+  instance?.onData((data) => instance?.write(data))
+
+  return <div ref={ref as React.RefObject<HTMLDivElement>} style={{ width: '100%', height: '100%', color: "white" }} />
+}
 {
   /* <main className=".Container">
         <PanelGroup direction="horizontal">
