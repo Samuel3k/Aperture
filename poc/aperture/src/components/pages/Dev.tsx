@@ -4,7 +4,8 @@ import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 
-import { IconChevronDown } from "@tabler/icons-react";
+import { RichTreeView } from "@mui/x-tree-view/RichTreeView"
+import { TreeViewBaseItem } from '@mui/x-tree-view/models';
 import React from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
@@ -17,21 +18,9 @@ function Dev() {
     <main className="Container">
       <PanelGroup direction="horizontal">
         <Panel className="Panel" maxSize={40} minSize={10}>
-          {/* <Tree
-                            data={exampleFiles}
-                            renderNode={({ node, expanded, hasChildren, elementProps }) => (
-                                <Group gap={5} {...elementProps}>
-                                    {hasChildren && (
-                                        <IconChevronDown
-                                            size={18}
-                                            style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(270deg)', listStyle: "none" }}
-                                        />
-                                    )}
-
-                                    <span>{node.label}</span>
-                                </Group>
-                            )}
-                        /> */}
+          <RichTreeView
+            items={exampleFiles}
+          ></RichTreeView>
         </Panel>
         <PanelResizeHandle className="ResizeHandleOuter">
           <div className=".ResizeHandleInner">
@@ -78,19 +67,19 @@ function Dev() {
 }
 
 export default Dev;
-// const exampleFiles: TreeNodeData[] = [
-//     {
-//         label: 'src-tauri',
-//         value: 'src-tauri',
-//         children: [
-//             { label: 'Cargo.toml', value: 'src-tauri/Cargo.toml' },
-//         ],
-//     },
-//     {
-//         label: 'README.md',
-//         value: 'README.md',
-//     }
-// ]
+const exampleFiles: TreeViewBaseItem[] = [
+    {
+        label: 'src-tauri',
+        id: 'src-tauri',
+        children: [
+            { label: 'Cargo.toml', id: 'src-tauri/Cargo.toml' },
+        ],
+    },
+    {
+        label: 'README.md',
+        id: 'README.md',
+    }
+]
 {
   /* <main className=".Container">
         <PanelGroup direction="horizontal">

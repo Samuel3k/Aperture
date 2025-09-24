@@ -17,7 +17,11 @@ import { BrowserRouter } from "react-router";
 import Dev from "./components/pages/Dev";
 import Login from "./components/pages/Login";
 
-const theme = createTheme();
+const theme = createTheme({
+  palette: {
+    mode: 'dark',
+  },
+});
 
 import { invoke } from "@tauri-apps/api/core";
 
