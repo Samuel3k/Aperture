@@ -1,6 +1,31 @@
-import Button from "@mui/material/Button";
+import { Box, Button,TextField, Typography } from "@mui/material";
 
-export default function ButtonUsage() {
-  // This is only a test component to see if MUI works.
-  return <Button variant="contained">Hello world</Button>;
-}
+import { AuthLayout } from "../AuthLayout";
+
+const Login = () => {
+  return (
+    <AuthLayout>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 2,
+          padding: 4,
+          backgroundColor: 'rgba(20, 20, 20, 0.8)',
+          borderRadius: 2,
+          border: '1px solid #333',
+        }}
+      >
+        <Typography variant="h4" component="h1" sx={{ color: 'white', fontWeight: 'bold' }}>
+          Aperture
+        </Typography>
+        <TextField label="Email" variant="outlined" />
+        <TextField label="Password" type="password" variant="outlined" />
+        <Button variant="contained" size="large">Login</Button>
+      </Box>
+    </AuthLayout>
+  );
+};
+
+export default Login;

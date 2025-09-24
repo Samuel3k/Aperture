@@ -1,30 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-.logo.vite:hover {
-    filter: drop-shadow(0 0 2em #747bff);
-  }
-  
-  .logo.react:hover {
-    filter: drop-shadow(0 0 2em #61dafb);
-  }
-  
-  :root {
-    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 400;
-  
-    color: #0f0f0f;
-    background-color: #f6f6f6;
-  
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-text-size-adjust: 100%;
-  }
-
-
-  
   .container {
     margin: 0;
     padding-top: 10vh;
@@ -33,17 +7,6 @@
     justify-content: center;
     text-align: center;
     height: 100%;
-  }
-  
-  .logo {
-    height: 6em;
-    padding: 1.5em;
-    will-change: filter;
-    transition: 0.75s;
-  }
-  
-  .logo.tauri:hover {
-    filter: drop-shadow(0 0 2em #24c8db);
   }
   
   .row {
@@ -97,10 +60,6 @@
     outline: none;
   }
   
-  #greet-input {
-    margin-right: 5px;
-  }
-  
   @media (prefers-color-scheme: dark) {
     :root {
       color: #f6f6f6;
@@ -148,28 +107,6 @@
     --color-panel-background-alternate: #202124;
     --color-solid-resize-bar: #454950;
     --color-solid-resize-bar-handle: rgba(255, 255, 255, 0.2);
-  }
-  
-  html,
-  body {
-    width: 100vw;
-    height: 100vh;
-    margin: 0;
-    padding: 0;
-  
-    background-color: var(--color-background-default);
-    color: var(--color-default);
-  
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-  }
-  
-  #root {
-    position: absolute;
-    left: 2rem;
-    right: 2rem;
-    top: 2rem;
-    bottom: 2rem;
   }
   
   p {
