@@ -15,7 +15,8 @@ import { styled, useTheme } from "@mui/material/styles";
 import { Box, IconButton } from "@mui/material";
 import SettingsIcon from '@mui/icons-material/Settings';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import { useXTerm, XTerm } from 'react-xtermjs'
+import { XTerm } from 'react-xtermjs'
+import { DevTerminal } from "../DevTerminal";
 
 function Dev() {
   const [code, setCode] = React.useState(
@@ -55,14 +56,11 @@ function Dev() {
             ></RichTreeView>
           </DevPanel>
         </Panel>
-        <PanelResizeHandle>
-        </PanelResizeHandle>
+        <PanelResizeHandle/>
         <Panel>
           <PanelGroup direction="vertical">
             <Panel minSize={10} className="Panel">
               <DevPanel>
-
-
                 <Editor
                   value={code}
                   onValueChange={(code) => setCode(code)}
@@ -77,14 +75,10 @@ function Dev() {
                 />
               </DevPanel>
             </Panel>
-            <PanelResizeHandle>
-            </PanelResizeHandle>
+            <PanelResizeHandle/>
             <Panel minSize={10}>
               <DevPanel>
-                <DevTerminal></DevTerminal>
-                {/* <Box sx={{ flexDirection: "column-reverse", display: "flex", height: "100%", paddingLeft:"8px"}}>
-                <p>dev@devcontainer:~/projects/exampleproject$ _</p>
-                </Box> */}
+                <DevTerminal/>
               </DevPanel>
             </Panel>
           </PanelGroup>
@@ -92,7 +86,7 @@ function Dev() {
       </PanelGroup>
       </Box>
       <Box sx={{ height: "30px"}}>
-          <DevPanel></DevPanel>
+          <DevPanel/>
         </Box>
       </Box>
     </main>
@@ -133,44 +127,3 @@ const exampleFiles: TreeViewBaseItem[] = [
     id: 'README.md',
   }
 ]
-
-const DevTerminal = () => {
-  const { instance, ref } = useXTerm()
-  React.useEffect(() => {
-    if (instance) {
-      instance.write('dev@devcontainer:~/projects/exampleproject$');
-      instance?.onData((data) => instance?.write(data));
-    }
-    
-  }, [instance])
-  
-
-  return <div ref={ref as React.RefObject<HTMLDivElement>} style={{ width: '100%', height: '100%', color: "white" }} />
-}
-{
-  /* <main className=".Container">
-        <PanelGroup direction="horizontal">
-            <Panel className=".Panel">
-                left
-            </Panel>
-            <PanelResizeHandle className=".ResizeHandleOuter">
-          <div className=".ResizeHandleInner">
-            <svg className=".Icon" viewBox="0 0 24 24">
-              <path
-                fill="currentColor"
-                d="M8,18H11V15H2V13H22V15H13V18H16L12,22L8,18M12,2L8,6H11V9H2V11H22V9H13V6H16L12,2Z"
-              />
-            </svg>
-          </div>
-        </PanelResizeHandle>
-            <Panel className=".Panel">
-                <PanelGroup direction="vertical">
-                    <Panel className=".Panel">
-                        Top
-                    </Panel>
-                    <Panel>Bot</Panel>
-                </PanelGroup>
-            </Panel>
-        </PanelGroup>
-    </main> */
-}
