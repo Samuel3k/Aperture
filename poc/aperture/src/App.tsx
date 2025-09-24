@@ -8,6 +8,7 @@ import { BrowserRouter } from "react-router";
 
 import Dev from "./pages/Dev";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 const theme = createTheme({
   palette: {
@@ -29,6 +30,7 @@ function App() {
         <CssBaseline />
         <Routes>
           <Route path="/" element={<Login />} />
+           <Route path="/register" element={<Register />} />
           <Route path="/dev" element={<Dev />} />
         </Routes>
       </ThemeProvider>

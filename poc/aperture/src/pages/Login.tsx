@@ -1,4 +1,5 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
+import { Link } from 'react-router';
 
 import { AuthLayout } from "../components/AuthLayout";
 import TriangleAIcon from "../components/TriangleLogo";
@@ -47,6 +48,9 @@ const Login = () => {
         <Button variant="contained" size="large">
           Login
         </Button>
+        <Typography variant="body2" sx={{ color: "white" }}>
+          Don't have an account? <Link to="/register" style={{ color: '#1976d2', textDecoration: 'none' }}>Register</Link>
+        </Typography>
       </Box>
     </AuthLayout>
   );
