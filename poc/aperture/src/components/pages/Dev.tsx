@@ -37,12 +37,12 @@ function Dev() {
         <Box sx={{ width: "70px"}}>
           <DevPanel>
             <Box sx={{ flexDirection: "column" }}>
-            <IconButton>
+            <SideBarButton>
                 <PlayArrowIcon sx={{ fontSize: 65}}/>
-              </IconButton>
-              <IconButton>
+              </SideBarButton>
+              <SideBarButton>
                 <SettingsIcon sx={{ fontSize: 65}}/>
-              </IconButton>
+              </SideBarButton>
             </Box>
           </DevPanel>
         </Box>
@@ -108,6 +108,10 @@ const DevPanel = styled(Box)(({ theme }) => ({
   borderStyle: "solid",
 }));
 
+const SideBarButton = styled(IconButton)(() => ({
+  boxShadow: "none"
+}));
+
 function lineNumbers(code: string) {
   return highlight(code, languages.js)
     .split("\n")
@@ -132,8 +136,14 @@ const exampleFiles: TreeViewBaseItem[] = [
 
 const DevTerminal = () => {
   const { instance, ref } = useXTerm()
-  instance?.writeln('dev@devcontainer:~/projects/exampleproject$')
-  instance?.onData((data) => instance?.write(data))
+  React.useEffect(() => {
+    if (instance) {
+      instance.write('dev@devcontainer:~/projects/exampleproject$');
+      instance?.onData((data) => instance?.write(data));
+    }
+    
+  }, [instance])
+  
 
   return <div ref={ref as React.RefObject<HTMLDivElement>} style={{ width: '100%', height: '100%', color: "white" }} />
 }
