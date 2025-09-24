@@ -1,28 +1,52 @@
-import { Box, Button,TextField, Typography } from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 
 import { AuthLayout } from "../AuthLayout";
+import TriangleAIcon from "../TriangleLogo";
 
 const Login = () => {
   return (
     <AuthLayout>
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
           gap: 2,
           padding: 4,
-          backgroundColor: 'rgba(20, 20, 20, 0.8)',
+          backgroundColor: "rgba(20, 20, 20, 0.8)",
           borderRadius: 2,
-          border: '1px solid #333',
+          border: "1px solid #333",
         }}
       >
-        <Typography variant="h4" component="h1" sx={{ color: 'white', fontWeight: 'bold' }}>
-          Aperture
-        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{ color: "white", fontWeight: "bold" }}
+          >
+            <TriangleAIcon
+              sx={{
+                fontSize: "0.9em",
+                position: "relative",
+                top: "-0.05em",
+                marginRight: "1px",
+              }}
+            />
+            perture
+          </Typography>
+        </Box>
+
         <TextField label="Email" variant="outlined" />
         <TextField label="Password" type="password" variant="outlined" />
-        <Button variant="contained" size="large">Login</Button>
+        <Button variant="contained" size="large">
+          Login
+        </Button>
       </Box>
     </AuthLayout>
   );
