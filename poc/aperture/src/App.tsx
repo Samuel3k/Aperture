@@ -16,14 +16,7 @@ const theme = createTheme({
   },
 });
 
-import { invoke } from "@tauri-apps/api/core";
-
 function App() {
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    console.log(await invoke("greet", { name: "test" }));
-  }
-
   return (
     <BrowserRouter>
       <ThemeProvider theme={theme}>
