@@ -6,8 +6,8 @@ import {
 import { Route, Routes } from "react-router";
 import { BrowserRouter } from "react-router";
 
-import Dev from "./components/pages/Dev";
-import Login from "./components/pages/Login";
+import Dev from "./pages/Dev";
+import Login from "./pages/Login";
 
 const theme = createTheme({
   palette: {

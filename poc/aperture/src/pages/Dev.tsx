@@ -16,7 +16,7 @@ import { Box, IconButton } from "@mui/material";
 import SettingsIcon from '@mui/icons-material/Settings';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { XTerm } from 'react-xtermjs'
-import { DevTerminal } from "../DevTerminal";
+import { DevTerminal } from "../components/DevTerminal";
 
 function Dev() {
   const [code, setCode] = React.useState(

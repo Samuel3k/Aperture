@@ -1,7 +1,7 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 
-import { AuthLayout } from "../AuthLayout";
-import TriangleAIcon from "../TriangleLogo";
+import { AuthLayout } from "../components/AuthLayout";
+import TriangleAIcon from "../components/TriangleLogo";
 
 const Login = () => {
   return (
