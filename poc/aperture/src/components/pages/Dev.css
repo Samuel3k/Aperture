@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
 .logo.vite:hover {
     filter: drop-shadow(0 0 2em #747bff);
   }
@@ -21,6 +22,8 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
   }
+
+
   
   .container {
     margin: 0;
@@ -221,3 +224,26 @@
   .Panel {
     overflow: auto;
   }
+/* snippet from https://codesandbox.io/p/sandbox/react-simple-editor-linenumbers-wy240 */
+  .editor {
+    counter-reset: line;
+  }
+  
+  .editor #codeArea {
+    outline: none;
+    padding-left: 50px !important;
+  }
+  
+  .editor pre {
+    padding-left: 50px !important;
+  }
+  
+  .editor .editorLineNumber {
+    position: absolute;
+    left: 0px;
+    color: #cccccc;
+    text-align: right;
+    width: 30px;
+    font-weight: 100;
+  }
+  

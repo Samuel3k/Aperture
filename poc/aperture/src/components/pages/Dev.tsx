@@ -3,6 +3,8 @@ import "./Dev.css";
 import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
+import 'prismjs/themes/prism.css';
+
 
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView"
 import { TreeViewBaseItem } from '@mui/x-tree-view/models';
@@ -10,7 +12,9 @@ import React from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
 import { styled, useTheme } from "@mui/material/styles";
-import { Box } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
+import SettingsIcon from '@mui/icons-material/Settings';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 
 function Dev() {
   const [code, setCode] = React.useState(
@@ -32,7 +36,12 @@ function Dev() {
         <Box sx={{ width: "70px"}}>
           <DevPanel>
             <Box sx={{ flexDirection: "column" }}>
-
+            <IconButton>
+                <PlayArrowIcon sx={{ fontSize: 65}}/>
+              </IconButton>
+              <IconButton>
+                <SettingsIcon sx={{ fontSize: 65}}/>
+              </IconButton>
             </Box>
           </DevPanel>
         </Box>
@@ -56,12 +65,14 @@ function Dev() {
                 <Editor
                   value={code}
                   onValueChange={(code) => setCode(code)}
-                  highlight={(code) => highlight(code, languages.js)}
+                  highlight={lineNumbers}
                   padding={10}
+                  textareaId="codeArea"
                   style={{
-                    fontFamily: '"Fira code", "Fira Mono", monospace',
+                    fontFamily: '"JetBrains Mono", monospace',
                     fontSize: 12,
                   }}
+                  className="editor"
                 />
               </DevPanel>
             </Panel>
@@ -69,7 +80,9 @@ function Dev() {
             </PanelResizeHandle>
             <Panel className="terminal" minSize={10}>
               <DevPanel>
-                dev@devcontainer:~/projects/exampleproject$ _
+                <Box sx={{ flexDirection: "column-reverse", display: "flex", height: "100%", paddingLeft:"8px"}}>
+                <p>dev@devcontainer:~/projects/exampleproject$ _</p>
+                </Box>
               </DevPanel>
             </Panel>
           </PanelGroup>
@@ -92,6 +105,13 @@ const DevPanel = styled(Box)(({ theme }) => ({
   borderWidth: 1,
   borderStyle: "solid",
 }));
+
+function lineNumbers(code: string) {
+  return highlight(code, languages.js)
+    .split("\n")
+    .map((line: string, index: number) => `<span class='editorLineNumber'>${index + 1}</span>${line}`)
+    .join("\n")
+}
 
 export default Dev;
 const exampleFiles: TreeViewBaseItem[] = [
