@@ -90,12 +90,30 @@ export const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
       shape: {
         type: "triangle", // Triangular particles
       },
+      rotate: {
+        value: { min: 0, max: 360 }, // Random initial rotation
+        direction: "random",         // Random rotation direction
+        animation: {
+          enable: true,
+          speed: 10,                 // Adjust for faster/slower spin
+          sync: false,
+        },
+      },
       size: {
         value: { min: 2, max: 9 }, // Particles will have random sizes
         animation: {
           enable: true,
           speed: 3,
           sync: false,
+        },
+      },
+      life: {
+        count: 0, // 0 = infinite respawn
+          duration: {
+          value: { min: 100, max: 200 },
+        },
+        delay: {
+          value: 1,
         },
       },
     },
