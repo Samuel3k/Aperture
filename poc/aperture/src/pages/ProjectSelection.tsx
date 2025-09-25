@@ -11,9 +11,11 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../components/AvatarMenu";
+import { NewProjectModal } from "../components/NewProjectModal";
 
 // Mock data for projects
 const projects = [
@@ -30,9 +32,14 @@ const projects = [
 const ProjectSelection = () => {
   const navigate = useNavigate();
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const handleProjectClick = () => {
     navigate("/select-view");
   };
+
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
   return (
     <Box
@@ -75,8 +82,7 @@ const ProjectSelection = () => {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            // Non-functional as per request
-            onClick={() => {}}
+            onClick={handleOpenModal}
           >
             New Project
           </Button>
@@ -92,7 +98,6 @@ const ProjectSelection = () => {
                   <IconButton
                     edge="end"
                     aria-label="delete"
-                    // Non-functional as per request
                     onClick={(e) => e.stopPropagation()}
                   >
                     <DeleteIcon />
@@ -107,6 +112,8 @@ const ProjectSelection = () => {
           </List>
         </Box>
       </Box>
+
+      <NewProjectModal open={isModalOpen} onClose={handleCloseModal} />
     </Box>
   );
 };
