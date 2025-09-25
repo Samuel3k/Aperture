@@ -5,6 +5,8 @@ import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 import "prismjs/themes/prism.css";
 
+import { useNavigate } from "react-router";
+
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { TreeViewBaseItem } from "@mui/x-tree-view/models";
 import React from "react";
@@ -12,14 +14,20 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
 import { styled } from "@mui/material/styles";
 import { Box, IconButton } from "@mui/material";
+
 import SettingsIcon from "@mui/icons-material/Settings";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import HomeIcon from "@mui/icons-material/Home";
+
 import { DevTerminal } from "../components/DevTerminal";
 
 function Dev() {
+  const navigate = useNavigate();
+
   const [code, setCode] = React.useState(
     `function add(a, b) {\n  return a + b;\n}`
   );
+
   return (
     <Box
       sx={{
@@ -45,6 +53,9 @@ function Dev() {
                 alignItems: "center",
               }}
             >
+              <SideBarButton onClick={() => navigate("/")}>
+                <HomeIcon sx={{ fontSize: 40 }} />
+              </SideBarButton>
               <SideBarButton>
                 <PlayArrowIcon sx={{ fontSize: 40 }} />
               </SideBarButton>
