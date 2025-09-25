@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 
 import Dev from "./pages/Dev";
 import Login from "./pages/Login";
+import ProjectSelection from "./pages/ProjectSelection";
 import Register from "./pages/Register";
 import ViewSelection from "./pages/ViewSelection";
 
@@ -21,6 +22,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/select-project" element={<ProjectSelection />} />
           <Route path="/select-view" element={<ViewSelection />} />
           <Route path="/dev" element={<Dev />} />
         </Routes>

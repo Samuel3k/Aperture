@@ -25,7 +25,7 @@ export const LoginForm = () => {
 
     try {
       await apiClient.login(email, password);
-      navigate("/select-view");
+      navigate("/select-project");
     } catch (err: any) {
       setError(
         err.message || "Failed to login. Please check your credentials."
