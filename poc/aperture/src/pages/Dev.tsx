@@ -53,7 +53,7 @@ function Dev() {
                 alignItems: "center",
               }}
             >
-              <SideBarButton onClick={() => navigate("/")}>
+              <SideBarButton onClick={() => navigate("/select-project")}>
                 <HomeIcon sx={{ fontSize: 40 }} />
               </SideBarButton>
               <SideBarButton>

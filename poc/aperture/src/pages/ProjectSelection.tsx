@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router";
 
+import { AvatarMenu } from "../components/AvatarMenu";
+
 // Mock data for projects
 const projects = [
   { id: 1, name: "Aperture Client" },
@@ -43,6 +45,10 @@ const ProjectSelection = () => {
         p: 4,
       }}
     >
+      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+        <AvatarMenu />
+      </Box>
+
       <Box
         sx={{
           width: 500,
