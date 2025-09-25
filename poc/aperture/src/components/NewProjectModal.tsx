@@ -37,7 +37,6 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           bgcolor: "background.paper",
           border: "1px solid #333",
           borderRadius: 2,
-          boxShadow: 24,
           p: 4,
         }}
       >

@@ -1,8 +1,10 @@
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import BugReportIcon from "@mui/icons-material/BugReport";
 import CodeIcon from "@mui/icons-material/Code";
-import { Box, Grid } from "@mui/material";
+import HomeIcon from "@mui/icons-material/Home";
+import { Box, Grid, IconButton } from "@mui/material";
+import { useNavigate } from "react-router";
 
 import { ViewCard } from "../components/ViewCard";
 
@@ -34,17 +36,37 @@ const views = [
 ];
 
 const ViewSelection = () => {
+  const navigate = useNavigate();
+
   return (
     <Box
       sx={{
         display: "flex",
+        flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
         minHeight: "100vh",
         width: "100%",
-        p: 4,
       }}
     >
+      <Box
+        sx={{
+          mb: 6,
+        }}
+      >
+        <Box
+          sx={{
+            width: 72,
+            height: 72,
+            borderRadius: "50%",
+            border: "2px solid #333",
+          }}
+        >
+          <IconButton size="large" onClick={() => navigate("/select-project")}>
+            <HomeIcon sx={{ fontSize: 44 }} />
+          </IconButton>
+        </Box>
+      </Box>
       <Grid
         container
         justifyContent="center"
