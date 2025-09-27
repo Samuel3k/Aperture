@@ -63,6 +63,9 @@ const ViewSelection = () => {
           sx={{
             width: 72,
             height: 72,
+            alignItems: "center",
+            justifyContent: "center",
+            display: "flex",
             borderRadius: "50%",
             border: "2px solid #333",
           }}
