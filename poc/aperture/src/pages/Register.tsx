@@ -1,10 +1,34 @@
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { AuthLayout } from "../components/AuthLayout";
 import TriangleAIcon from "../components/TriangleLogo";
 import apiClient from "../utils/api/ApiClientFactory";
+
+// Animation variants for the form container
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+// Animation variants for the form elements
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      duration: 0.5,
+    },
+  },
+};
 
 export const RegisterForm = () => {
   const navigate = useNavigate();
@@ -27,9 +51,7 @@ export const RegisterForm = () => {
       await apiClient.register(email, password);
       navigate("/");
     } catch (err: any) {
-      setError(
-        err.message || "Failed to register. Please try again."
-      );
+      setError(err.message || "Failed to register. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -43,6 +65,10 @@ export const RegisterForm = () => {
 
   return (
     <Box
+      component={motion.div}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
       sx={{
         display: "flex",
         flexDirection: "column",
@@ -56,6 +82,8 @@ export const RegisterForm = () => {
       }}
     >
       <Box
+        component={motion.div}
+        variants={itemVariants}
         sx={{
           display: "flex",
           alignItems: "center",
@@ -81,47 +109,57 @@ export const RegisterForm = () => {
 
       {/* Conditionally render error message */}
       {error && (
-        <Alert severity="error" sx={{ width: "100%" }}>
-          {error}
-        </Alert>
+        <motion.div variants={itemVariants} style={{ width: "100%" }}>
+          <Alert severity="error" sx={{ width: "100%" }}>
+            {error}
+          </Alert>
+        </motion.div>
       )}
 
-      <TextField
-        label="Email"
-        variant="outlined"
-        fullWidth
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        disabled={loading}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        variant="outlined"
-        fullWidth
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        onKeyDown={handleKeyPress}
-        disabled={loading}
-      />
-      <Button
-        variant="contained"
-        size="large"
-        fullWidth
-        onClick={handleRegister}
-        disabled={loading}
-      >
-        {loading ? "Registering..." : "Register"}
-      </Button>
-      <Typography variant="body2" sx={{ color: "white" }}>
-        Already have an account?{" "}
-        <Link
-          to="/"
-          style={{ color: "#90caf9", textDecoration: "underline" }}
+      <motion.div variants={itemVariants} style={{ width: "100%" }}>
+        <TextField
+          label="Email"
+          variant="outlined"
+          fullWidth
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={loading}
+        />
+      </motion.div>
+      <motion.div variants={itemVariants} style={{ width: "100%" }}>
+        <TextField
+          label="Password"
+          type="password"
+          variant="outlined"
+          fullWidth
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={handleKeyPress}
+          disabled={loading}
+        />
+      </motion.div>
+      <motion.div variants={itemVariants} style={{ width: "100%" }}>
+        <Button
+          variant="contained"
+          size="large"
+          fullWidth
+          onClick={handleRegister}
+          disabled={loading}
         >
-          Login
-        </Link>
-      </Typography>
+          {loading ? "Registering..." : "Register"}
+        </Button>
+      </motion.div>
+      <motion.div variants={itemVariants}>
+        <Typography variant="body2" sx={{ color: "white" }}>
+          Already have an account?{" "}
+          <Link
+            to="/"
+            style={{ color: "#90caf9", textDecoration: "underline" }}
+          >
+            Login
+          </Link>
+        </Typography>
+      </motion.div>
     </Box>
   );
 };
