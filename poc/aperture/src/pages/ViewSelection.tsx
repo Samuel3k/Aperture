@@ -6,6 +6,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import { Box, Grid, IconButton } from "@mui/material";
 import { useNavigate } from "react-router";
 
+import { AvatarMenu } from "../components/AvatarMenu";
 import { ViewCard } from "../components/ViewCard";
 
 const views = [
@@ -49,6 +50,10 @@ const ViewSelection = () => {
         width: "100%",
       }}
     >
+      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+        <AvatarMenu />
+      </Box>
+
       <Box
         sx={{
           mb: 6,
