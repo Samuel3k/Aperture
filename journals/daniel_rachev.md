@@ -32,3 +32,13 @@ In the third week of the project, we proceeded by further analyzing the problem 
 - Team meetings
 - Setting up development environment and beginning work on authentication
 - Writing sections in report about the client and communication modules
+
+## Week 4
+The highlight of this week was the meeting where we presented our Finch release. I wrote the ‘Different Clients on Different Views’ and ‘Reliable communication between server and client’ subsections of ‘Solution Analysis’, and I made other minor contributions. For the PoC, first, I created the authentication pages and the view selection screen. Then, I implemented the project selection page. Additionally, I made a TypeScript interface for the UI components to make calls to the backend, which serves as a placeholder until we add the underlying functionality. Lastly, I also attended lectures as usual.
+
+### Tasks
+- Lectures
+- Team meetings
+- Finch report
+- Finch PoC
+- Finch release presentation + demo
