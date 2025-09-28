@@ -49,13 +49,10 @@ _(This will be combined with the security features of sandboxing sessions in con
 
 ## Plugin system
 
-This text was moved by Daniel:
-```
 Finally, given that the industry uses many different tools that are made
 for a particular context (e.g. tools for Project Management, CI/CD, programming
 languages), Aperture has to provide low-level extensibility to support a plethora of 
 those tools - a plugin system.
-```
 
 _TODO: Explain the port-adapters infra for this_
 

@@ -45,10 +45,26 @@ In my research I learnt about libraries that can be used to interact with Docker
 
 ## week 4
 
+On monday of week 4 we had a long meeting with the team to finalise the report, settle on the first layer of the PoC architecture, begin implementing the frontend, and begin concretely architecting the backend. I have been in charge of the server and client backend parts of the PoC. After that, we began preparing both the presentation for the other team, and a demo of the client side of aperture. 
+
+My work this week included the template for the report, writing the project description and server-related sections of the report, reviewing the final document, and the architecture section of the presentation. Additionally, I formalised the server requirements and created a sequence diagram of aperture's function, in order to derive the main components of the implementation.
+
+### tasks
+
+- finish finch report
+- get frontend working for PoC
+- submit finch
+- prepare presentation
+- meet other team
+- briefly discuss next week's plan
+
+
+
+## week 5
+
 [...]
 
 ### tasks
 
-- submit finch
-- meet other team
-- [...]
+- ...
+- 
