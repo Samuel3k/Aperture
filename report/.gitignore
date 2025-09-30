@@ -1,5 +1,9 @@
 /.quarto/
 
+site_libs/
+*.tex
+*.html
+
 # quarto render produces the following:
 _book/
 # to save a version, move the generated pdf to ./versions/
