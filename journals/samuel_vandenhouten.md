@@ -29,3 +29,13 @@ Meetings
 Write Problem description, stakeholders, power-interest grid, user stories for report
 Design login and main dev view
 Implement basic dev view
+
+# Week 4
+In week 4 we further fleshed out our PoC and received feedback from our TA based on our finch release. We also had the opportunity to present our project and progress to another team. The other team also presented for us, describing their project as an app that will help consumers find the right recycle bins for their trash. I improved the dev view to be as functional as it can be for now (with syntax highlighting, a terminal component and a filetree) and made it match the design I initially created in Figma.
+
+## Tasks done
+Attend lectures
+Meetings
+Improve main dev view
+Review merge requests
+Work on presentation slides
