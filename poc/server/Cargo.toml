@@ -2,3 +2,11 @@
 name = "aperture_server"
 version = "0.0.1"
 edition = "2024"
+
+[dependencies]
+aperture_lib = { path = "../aperture_lib" }
+tokio = { workspace = true }
+axum = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
