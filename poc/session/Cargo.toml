@@ -2,3 +2,11 @@
 name = "aperture_session"
 version = "0.0.1"
 edition = "2024"
+
+[[bin]]
+name = "main"
+path = "src/bin/agent.rs"
+
+[dependencies]
+aperture_lib = { path = "../aperture_lib" }
+
