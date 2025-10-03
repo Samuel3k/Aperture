@@ -1,0 +1,488 @@
+---
+title: "trying to architect aperture"
+author: "me"
+date: "today"
+callout-appearance: simple
+format:
+    html:
+        toc: true
+        number-sections: true
+    pdf:
+        toc: true
+        number-sections: true
+        colorlinks: true
+---
+
+# problem(s)
+## limited hardware on personal workstations
+- building large projects
+- downloading lots of dependencies
+- running LSP + indexing files
+
+## configuration + reproducibility
+- proper installation of required libraries (incl correct versions)
+- proper installation of all tooling
+    (CLI programs, IDE configuration, directory structure, ++)
+- reproducing bugs / issues on
+    - different OS
+    - different versions of tools
+    - different hardware (arch + qty)
+- if it works locally it should work on CI/CD!
+- onboarding: getting new devs to be able to work with the codebase asap
+
+::: {.callout-tip}
+this relates to dev env bugs, not product bugs.
+the product should still be tested on a wide variety of targets!
+:::
+
+## collaborative software engineering
+- two people working on the same code at the same time
+- integrate developer tooling with
+    - PM
+    - scrum
+    - QA
+    - devops
+
+# functional requirements + technical requirements
+
+we identify these by closely mapping the problems we identified
+
+## "limited hardware"
+$\mapsto$ allow to run the operations from (1) on different hardware.
+
+- this implies we need at least 2 devices in our plan: personal workstation, dedicated hardware for hosting the codebase
+
+## need some way to configure
+
+- libraries
+- tooling
+- directories / FS
+- OS
+
+that is:
+
+- consistent
+    - every user gets the same env from a given config
+- easily understandable
+- quick / efficient to get started with
+    - as in, learning to use it
+    - as in, when connecting to the dedicated hardware
+
+## collaboration:
+
+- two people can work on the same files on the dedicated hardware
+- its easy for a developer working with aperture (whatever that entails) to perform scrum tasks (creating/modifying/completing tasks, ++)
+- its easy for a PM to oversee developers' scrum boards
+- its easy for QA to test the codebase
+
+and specifically for devops:
+
+- create CI environment identical(~) to the one the developers work in
+    - if it works for developers it must work on CI/CD
+- if it works in CI it should be easy to verify that it will work in production!
+
+
+# tradeoffs
+
+1. connecting to the hardware
+    - over cable: being in the same building as the hardware: safer, lower latency
+    - **over internet: ability to work from home**
+2. who provides the hardware
+    - us (aperture): easier setup,
+    - **self hosting: no upfront investment in hardware, no need to trust us with company secrets, configurability**
+        - we offer licenses, set up services, and support
+3. open source:
+    - **yes: transparency, wide appeal, anyone can contribute, more extensible**
+    - no: can enforce licensing, can prevent self-hosting
+4. configuration:
+    - imperative: more intuitive for beginners (similar to traditional non-technical software), more configurable
+    - **declarative: minimised failure points, easy sharing, consistent + reproducible**
+5. hardware / computing resource allocation:
+    - all users get access to all the available hardware (e.g. UoWaterloo Supercomputer): simpler
+    - **configurable (hardware can be allocated and limited per user): safer, more flexible**
+
+## assumptions:
+*i.e. decisions we consider obvious and don't need tradeoffs/comparison/argumentation*
+
+- multiple users can connect to the same dedicated hardware
+- dedicated hardware does not have to be a single device, can be a computing cluster
+- codebases are stored on the server
+- multiple codebases per server
+- server persists changes to the codebases
+
+# necessary components + additional technical necessities
+
+necessary components:
+
+- a program running on the users' personal workstation, we will call the *Client*.
+- (a) program(s) running on the dedicated hardware, we will collectively refer to as *Server*
+
+necessary functionality:
+
+- client connects to server
+    - user must specify which server to connect to
+- server authenticates client
+    - client must receive authentication details from the user
+- server can allocate hardware resources for user
+- server can limit resource usage per user
+
+*stopped here at 24/09 19:34*
+
+# existing / proposed architectures + tradeoffs
+
+todo: more architectures for here
+
+## whole system overview
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant UI as Client View (UI)
+    participant BE as Client Backend
+    participant CH as Connection Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    UI->>BE: authenticate(server)
+
+    BE->>CH: client hello(client_version, features)
+    CH-->>BE: server hello(capabilities, heartbeat_ms)
+
+    BE->>CH: authenticate(access_token)
+    
+    BE->>CH: requestSessions(user)
+    CH->>SH: request existing sessions(user)
+    SH-->>CH: sessions
+    CH-->>BE: sessions
+    BE-->>UI: sessions
+
+
+    alt New Session
+        UI->>BE: request session(new)
+        BE->>CH: create session(project_ref, idempotency_key)
+        CH->>SH: create session(user, params)
+        SH->>OR: create container(image, resources, config)
+        OR->>SC: boot container
+    else Attach to existing
+        UI->>BE: request session(session_id)
+        BE->>CH: attach(session_id, project_ref, idempotency_key)
+        CH->>SH: attach(user, params)
+        SH->>CH: validate session(session_id)
+    end
+
+    SC->>SH: session register(session_id, pod_uid, agent_token)
+    Note left of OR: agent token gives access to the microkernel inside the container
+    CH->>SH: session ready(session_id)
+
+    SH-->>CH: issue SAT(session_id, scope, exp)
+    CH-->>BE: session ready(session_id, sat)
+
+    BE->>CH: attach(session_id, sat)
+    CH<<->>SC: bridge(stream via reverse tunnel)
+
+    BE<<->>SC: streams: PTY/LSP/FS/ports
+    BE->>UI: LSP, FS
+    UI->>BE: keystrokes, actions
+
+    par Health
+        BE->>CH: heartbeat
+        Note left of CH: revoke session if client dies  
+        BE->>SC: heartbeat
+        SC-->>BE: 
+        SC-->>SH: heartbeats/metrics
+    end
+
+    BE->>CH: close
+    CH->>SH: release session
+    SH->>OR: stop container
+    OR->>SC: graceful shutdown
+    SC->>SH: persist files/exit
+
+```
+
+now, in smaller figures
+
+### main actors 
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    box Client
+        participant UI as Client UI
+        participant BE as Client BE
+    end
+    box Control Plane
+        participant CH as Conn Handler
+        participant SH as Session Handler
+        participant OR as Orchestrator
+    end
+    box Runtime
+        participant SC as Session Container
+    end
+    
+    UI->>BE: authenticate
+    BE->>CH: hello/auth
+    CH-->>BE: capabilities/sessions
+    BE-->>UI: sessions
+    UI->>BE: request session
+    BE->>CH: create or attach
+    CH->>SH: create or attach
+    alt New
+        SH->>OR: create container
+        OR->>SC: boot
+        SC->>CH: register
+        CH->>SH: ready
+    else Resume
+        SH->>CH: validate session
+    end
+    SH-->>CH: issue SAT
+    CH-->>BE: session ready
+    BE->>CH: attach
+    CH<<->>SC: bridge
+    BE<<->>SC: streams
+    par Health
+        BE->>CH: heartbeats
+        SC-->>SH: heartbeats/metrics
+    end
+    BE->>CH: close
+    CH->>SH: release
+    SH->>OR: stop
+    OR->>SC: graceful shutdown
+    SC->>SH: persist/exit
+```
+
+### handshake
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    
+    UI->>BE: authenticate(server)
+    BE->>CH: clientHello
+    Note right of BE: client version, features, ...
+    CH-->>BE: serverHello
+    Note left of CH: capabilities, heartbeat ms
+    BE->>CH: authenticate(access token)
+
+```
+
+### session discovery
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    BE->>CH: requestSessions(user)
+    CH->>SH: request existing sessions(user)
+    SH-->>CH: sessions
+    CH-->>BE: sessions
+    BE-->>UI: sessions
+
+```
+
+### user requests a session
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    alt Create Session
+        UI->>BE: request session(new)
+        BE->>CH: create session(project_ref, idem_key)
+        CH->>SH: create session(user, params)
+    else Attach to Session
+        UI->>BE: request session(session_id)
+        BE->>CH: attach session(session_id, project_ref, idem_key)
+        CH->>SH: attach session(user, params)
+    end
+
+
+```
+
+### routing the new/existing session
+
+```{mermaid}
+%%| fig-width: 6
+
+
+sequenceDiagram
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    alt New Session
+        SH->>OR: create_container(image, resources, config)
+        OR->>SC: boot container
+    else Resume Session
+        SH->>OR: validate_session(session_id)
+    end
+
+    SC->>SH: session_register(session_id, pod_uid, agent_token)
+```
+
+### issuing SAT
+
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    CH->>SH: session_ready(session_id)
+    SH-->>CH: issue SAT(session_id, scope, exp)
+    CH-->>BE: session ready(session_id, SAT)
+```
+
+### client attaches to container
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SC as Session Container
+    
+    BE->>CH: attach(session_id, SAT)
+    CH<<->>SC: bridge
+    Note right of CH: stream via reverse tunnel
+
+```
+
+
+### data plane
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant SC as Session Container
+    
+    BE<<->>SC: streams: PTY / LSP / FS / ports
+    BE->>UI: LSP, FS
+    UI->>BE: keystrokes, actions
+
+```
+
+
+### health check + metrics
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant SC as Session Container
+    
+    par Health
+        BE->>SC: heartbeat
+        BE->>SC: heartbeats
+        SC-->>BE: 
+        SC-->>SH: heartbeats/metrics
+    end
+
+```
+
+### teardown + persistence
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    BE->>CH: close
+    CH->>SH: release session
+    SH->>OR: stop container
+    OR->>SC: graceful shutdown
+    SC->>SH: persist files / exit
+
+```
+
+## possible simplifications:
+
+- ditch `BE--SC` heartbeat: single source of truth (CH) for session revocation
+- API should unify create and attach session into a single idempotent request (overlapping functionality)
+
+
+# API
+
+## control surface 
+
+keep abstract: no "http endpoints" or "get/put/post requests"
+=> instead, consider the endpoints as function calls.
+    up to the transport middleware to figure out what that means
+
+## token types and content
+
+| name | from | to | when | contains |
+| ---- | ---- | ---| ---- | -------- |
+| access token | BE | CH | auth | hash of uname+pwd? key stored locally? |
+| idempotency key | BE | CH | create or attach | hash of client salt + boot timestamp |
+| agent token | SC | SH | after SC boot | todo: think of how this relates to SAT |
+| SAT | SH | BE | todo: reverse session ready and issue sat arrows? | todo: how to make this expire |
+| session id | ? | ? | ? | todo: is this a potential vulnerability? |
+
+# implementation (thinking out loud) phase 1
+
+## ADRs:
+
+1. transport: websocket over https for control channel, json frames
+2. auth: static access token (env variable for server)
+3. client: just CLI app
+4. connectd: in-memory registries for connections and sessions (btreemap, no persistence DB)
+5. heartbeats: client pings every 5s, CH closes after 3 missed intervals
+
+done when:
+
+- [ ] CH compiles and serves /control & /metrics.
+- [ ] State machine enforces hello → auth ordering.
+- [ ] Heartbeats enforced; timeouts observable in metrics/logs.
+- [ ] create_or_attach returns session_ready.
+- [ ] CLI demo shows the full sequence.
+- [ ] ADRs written (5 bullets above).
+- [ ] interfaces documented (message JSON).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
