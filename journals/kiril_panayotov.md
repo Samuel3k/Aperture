@@ -33,3 +33,12 @@ analysis: quality attributes and downsides, specific characteristics of
 optimal implementations of the three main modules of Aperture. Additionally,
 I made designs for the UI locally and discussed them with my team. We are
 looking into making a sleek interface that will build trust into the users.
+
+# Week 4
+
+During week 4 I prepared the refined presentation and spent time analysing
+the peer groups submission. It is interesting how much one can learn from 
+doing such peer reviews and having other people do them for you. Additionally,
+I looked into how we can implement LSP clients for our server and experimented
+on local projects. Finally, I spent time on reading through the lectures. I 
+have planned on making several contributions during week 5.
