@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/JetBrainsMono-VariableFont_wght.ttf') format('truetype');
+}
   .container {
     margin: 0;
     padding-top: 10vh;
@@ -41,7 +44,7 @@
     transition: border-color 0.25s;
     box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
   }
-  
+
   button {
     cursor: pointer;
   }
