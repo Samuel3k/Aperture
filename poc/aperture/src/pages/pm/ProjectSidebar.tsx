@@ -2,16 +2,10 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import HomeIcon from "@mui/icons-material/Home";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Box, IconButton, styled } from "@mui/material";
+import { Box } from "@mui/material";
 import { useNavigate } from "react-router";
 
-const SideBarButton = styled(IconButton)(() => ({
-  borderRadius: 8,
-  margin: "8px 0",
-  "&:hover": {
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-  },
-}));
+import { SideBarButton } from "../../components/SideBarButton";
 
 const ProjectSidebar = () => {
   const navigate = useNavigate();

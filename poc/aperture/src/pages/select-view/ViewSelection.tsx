@@ -3,10 +3,11 @@ import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import BugReportIcon from "@mui/icons-material/BugReport";
 import CodeIcon from "@mui/icons-material/Code";
 import HomeIcon from "@mui/icons-material/Home";
-import { Box, Grid, IconButton } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/AvatarMenu";
+import { SideBarButton } from "../../components/SideBarButton";
 import { ViewCard } from "./ViewCard";
 
 const views = [
@@ -43,7 +44,6 @@ const ViewSelection = () => {
     <Box
       sx={{
         display: "flex",
-        flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
         minHeight: "100vh",
@@ -54,27 +54,12 @@ const ViewSelection = () => {
         <AvatarMenu />
       </Box>
 
-      <Box
-        sx={{
-          mb: 6,
-        }}
-      >
-        <Box
-          sx={{
-            width: 72,
-            height: 72,
-            alignItems: "center",
-            justifyContent: "center",
-            display: "flex",
-            borderRadius: "50%",
-            border: "2px solid #333",
-          }}
-        >
-          <IconButton size="large" onClick={() => navigate("/select-project")}>
-            <HomeIcon sx={{ fontSize: 44 }} />
-          </IconButton>
-        </Box>
+      <Box sx={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
+        <SideBarButton onClick={() => navigate("/select-project")}>
+          <HomeIcon sx={{ fontSize: 35 }} />
+        </SideBarButton>
       </Box>
+
       <Grid
         container
         justifyContent="center"
