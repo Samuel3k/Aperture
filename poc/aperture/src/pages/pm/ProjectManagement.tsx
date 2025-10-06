@@ -202,113 +202,128 @@ const ProjectManagement = () => {
           p: 4,
           display: "flex",
           justifyContent: "center",
+          alignItems: "flex-start",
         }}
       >
+        {/* Page Content Container */}
         <Box
           sx={{
-            width: "90%",
+            width: "100%",
             maxWidth: 1200,
-            backgroundColor: "rgba(20, 20, 20, 0.8)",
-            borderRadius: 2,
-            border: "1px solid #333",
-            padding: 3,
             display: "flex",
             flexDirection: "column",
-            gap: 2,
-            color: "white",
-            alignSelf: "flex-start",
+            gap: 3,
           }}
         >
+          {/* Page Header */}
           <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
             Issues
           </Typography>
 
-          {/* Header with Tabs and New Issue Button */}
+          {/* Issues Content Box */}
           <Box
             sx={{
+              backgroundColor: "rgba(20, 20, 20, 0.8)",
+              borderRadius: 2,
+              border: "1px solid #333",
+              padding: 3,
               display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+              flexDirection: "column",
+              gap: 2,
+              color: "white",
             }}
           >
-            <Tabs value={currentTab} onChange={handleTabChange}>
-              <Tab label={`Open (${openIssuesCount})`} />
-              <Tab label={`Closed (${closedIssuesCount})`} />
-              <Tab label={`All (${mockIssues.length})`} />
-            </Tabs>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleOpenModal}
-            >
-              New Issue
-            </Button>
-          </Box>
-
-          {/* Search and Filter Bar */}
-          <Box>
-            <TextField
-              fullWidth
-              variant="outlined"
-              placeholder="Search or filter results..."
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
+            {/* Header with Tabs and New Issue Button */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
               }}
-            />
-          </Box>
+            >
+              <Tabs value={currentTab} onChange={handleTabChange}>
+                <Tab label={`Open (${openIssuesCount})`} />
+                <Tab label={`Closed (${closedIssuesCount})`} />
+                <Tab label={`All (${mockIssues.length})`} />
+              </Tabs>
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={handleOpenModal}
+              >
+                New Issue
+              </Button>
+            </Box>
 
-          <Divider sx={{ backgroundColor: "#333" }} />
+            {/* Search and Filter Bar */}
+            <Box>
+              <TextField
+                fullWidth
+                variant="outlined"
+                placeholder="Search or filter results..."
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            </Box>
 
-          {/* Issues List */}
-          <Box sx={{ overflowY: "auto" }}>
-            <List>
-              {filteredIssues.map((issue) => (
-                <ListItem
-                  key={issue.id}
-                  divider
-                  disablePadding
-                  sx={{
-                    borderBottom: "1px solid #333",
-                  }}
-                >
-                  <ListItemButton
-                    onClick={() => navigate(`/issue/${issue.id}`)}
-                    sx={{ py: 2 }}
+            <Divider sx={{ backgroundColor: "#333" }} />
+
+            {/* Issues List */}
+            <Box sx={{ overflowY: "auto" }}>
+              <List>
+                {filteredIssues.map((issue) => (
+                  <ListItem
+                    key={issue.id}
+                    divider
+                    disablePadding
+                    sx={{
+                      borderBottom: "1px solid #333",
+                    }}
                   >
-                    <ListItemText
-                      primary={
-                        <Typography variant="h6">{issue.title}</Typography>
-                      }
-                      secondary={`#${issue.id} · created ${timeSince(
-                        issue.createdAt
-                      )} by ${getUserName(issue.authorId)}`}
-                      secondaryTypographyProps={{
-                        color: "rgba(255, 255, 255, 0.7)",
-                      }}
-                    />
-                    <Box sx={{ textAlign: "right", mr: 2 }}>
-                      <Typography variant="body2">
-                        {issue.assigneeIds.length > 0
-                          ? issue.assigneeIds
-                              .map((id) => getUserName(id))
-                              .join(", ")
-                          : "UNASSIGNED"}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        sx={{ color: "rgba(255, 255, 255, 0.7)" }}
-                      >
-                        {issue.status}
-                      </Typography>
-                    </Box>
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
+                    <ListItemButton
+                      onClick={() => navigate(`/issue/${issue.id}`)}
+                      sx={{ py: 2 }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Typography variant="h6">{issue.title}</Typography>
+                        }
+                        secondary={`#${issue.number} · created ${timeSince(
+                          issue.createdAt
+                        )} by ${getUserName(issue.authorId)}`}
+                        slotProps={{
+                          secondary: {
+                            color: "rgba(255, 255, 255, 0.7)",
+                          },
+                        }}
+                      />
+                      <Box sx={{ textAlign: "right", mr: 2 }}>
+                        <Typography variant="body2">
+                          {issue.assigneeIds.length > 0
+                            ? issue.assigneeIds
+                                .map((id) => getUserName(id))
+                                .join(", ")
+                            : "UNASSIGNED"}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          sx={{ color: "rgba(255, 255, 255, 0.7)" }}
+                        >
+                          {issue.status}
+                        </Typography>
+                      </Box>
+                    </ListItemButton>
+                  </ListItem>
+                ))}
+              </List>
+            </Box>
           </Box>
         </Box>
       </Box>
