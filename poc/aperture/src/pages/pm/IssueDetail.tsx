@@ -265,7 +265,7 @@ const IssueDetail = () => {
             </Typography>
           )}
 
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" mt={2}>
             Task created {timeSince(issue.createdAt)} by{" "}
             {getUserName(issue.authorId)}
           </Typography>
