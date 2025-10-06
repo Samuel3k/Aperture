@@ -31,6 +31,18 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
   const [assignees, setAssignees] = useState<typeof mockUsers>([]);
   const [weight, setWeight] = useState<number | string>("");
 
+  const cleanState = () => {
+    setTitle("");
+    setDescription("");
+    setAssignees([]);
+    setWeight("");
+  }
+
+  const handleClose = () => {
+    cleanState();
+    onClose();
+  }
+
   const handleCreateIssue = () => {
     console.log({
       title,
@@ -38,6 +50,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
       assignees: assignees.map((a) => a.id),
       weight,
     });
+    cleanState();
     onClose();
   };
 
@@ -147,7 +160,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
         </Box>
       </DialogContent>
       <DialogActions sx={{ p: 3, pt: 1 }}>
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={handleClose} variant="outlined">
           Cancel
         </Button>
         <Button onClick={handleCreateIssue} variant="contained">
