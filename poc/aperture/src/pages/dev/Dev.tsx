@@ -15,7 +15,6 @@ import Editor from "react-simple-code-editor";
 import { styled } from "@mui/material/styles";
 import { Box } from "@mui/material";
 
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SettingsIcon from "@mui/icons-material/Settings";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import HomeIcon from "@mui/icons-material/Home";
@@ -57,9 +56,6 @@ function Dev() {
             >
               <SideBarButton onClick={() => navigate("/select-project")}>
                 <HomeIcon sx={{ fontSize: 35 }} />
-              </SideBarButton>
-              <SideBarButton onClick={() => navigate(-1)}>
-                <ArrowBackIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton>
                 <PlayArrowIcon sx={{ fontSize: 35 }} />

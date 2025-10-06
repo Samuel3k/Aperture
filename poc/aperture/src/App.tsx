@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router";
 import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
 import IssueDetail from "./pages/pm/IssueDetail";
+import ProjectLayout from "./pages/pm/ProjectLayout";
 import ProjectManagement from "./pages/pm/ProjectManagement";
 import ProjectMembers from "./pages/pm/ProjectMembers";
 import ProjectSettings from "./pages/pm/ProjectSettings";
@@ -28,11 +29,15 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/select-project" element={<ProjectSelection />} />
           <Route path="/select-view" element={<ViewSelection />} />
+
           <Route path="/dev" element={<Dev />} />
-          <Route path="/pm" element={<ProjectManagement />} />
-          <Route path="/members" element={<ProjectMembers />} />
-          <Route path="/settings" element={<ProjectSettings />} />
-          <Route path="/issue/:issueId" element={<IssueDetail />} />
+
+          <Route path="/pm" element={<ProjectLayout />}>
+            <Route index element={<ProjectManagement />} />
+            <Route path="members" element={<ProjectMembers />} />
+            <Route path="settings" element={<ProjectSettings />} />
+          </Route>
+          <Route path="pm/issue/:issueId" element={<IssueDetail />} />
         </Routes>
       </ThemeProvider>
     </BrowserRouter>

@@ -14,9 +14,6 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
-import ProjectSidebar from "./ProjectSidebar";
-
 // --- MOCK DATA ---
 const mockUsers = [
   { id: 1, name: "Andreas Tsatsanis" },
@@ -48,96 +45,81 @@ const ProjectMembers = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", height: "100vh" }}>
-      <ProjectSidebar />
+    <Box
+      sx={{
+        width: "100%",
+        maxWidth: 900,
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+      }}
+    >
+      <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
+        Project Members
+      </Typography>
 
-      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
-        <AvatarMenu />
-      </Box>
-
+      {/* Invite Members Section */}
       <Box
-        component="main"
         sx={{
-          flexGrow: 1,
-          p: 4,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
+          backgroundColor: "rgba(20, 20, 20, 0.8)",
+          borderRadius: 2,
+          border: "1px solid #333",
+          padding: 3,
         }}
       >
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: 900,
-            display: "flex",
-            flexDirection: "column",
-            gap: 3,
-          }}
-        >
-          <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
-            Project Members
-          </Typography>
-
-          {/* Invite Members Section */}
-          <Box
-            sx={{
-              backgroundColor: "rgba(20, 20, 20, 0.8)",
-              borderRadius: 2,
-              border: "1px solid #333",
-              padding: 3,
+        <Typography variant="h6" gutterBottom>
+          Invite Member
+        </Typography>
+        <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+          <Autocomplete
+            sx={{ flexGrow: 1 }}
+            options={usersToInvite}
+            getOptionLabel={(option) => option.name}
+            onChange={(_event, newValue) => {
+              setSelectedUser(newValue);
             }}
+            renderInput={(params) => (
+              <TextField {...params} placeholder="Search for a user" />
+            )}
+          />
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
           >
-            <Typography variant="h6" gutterBottom>
-              Invite Member
-            </Typography>
-            <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-              <Autocomplete
-                sx={{ flexGrow: 1 }}
-                options={usersToInvite}
-                getOptionLabel={(option) => option.name}
-                onChange={(_event, newValue) => {
-                  setSelectedUser(newValue);
-                }}
-                renderInput={(params) => (
-                  <TextField {...params} placeholder="Search for a user" />
-                )}
-              />
-              <Button variant="contained" startIcon={<AddIcon />} onClick={handleAdd}>
-                Add to project
-              </Button>
-            </Box>
-          </Box>
-
-          {/* Existing Members List */}
-          <Box
-            sx={{
-              backgroundColor: "rgba(20, 20, 20, 0.8)",
-              borderRadius: 2,
-              border: "1px solid #333",
-              padding: 3,
-            }}
-          >
-            <Typography variant="h6" gutterBottom>
-              Existing Members ({mockUsers.length})
-            </Typography>
-            <Divider sx={{ my: 2 }} />
-            <List>
-              {mockUsers.map((member) => (
-                <ListItem
-                  key={member.id}
-                  divider
-                  secondaryAction={
-                    <IconButton edge="end" aria-label="delete">
-                      <DeleteIcon />
-                    </IconButton>
-                  }
-                >
-                  <ListItemText primary={member.name} />
-                </ListItem>
-              ))}
-            </List>
-          </Box>
+            Add to project
+          </Button>
         </Box>
+      </Box>
+
+      {/* Existing Members List */}
+      <Box
+        sx={{
+          backgroundColor: "rgba(20, 20, 20, 0.8)",
+          borderRadius: 2,
+          border: "1px solid #333",
+          padding: 3,
+        }}
+      >
+        <Typography variant="h6" gutterBottom>
+          Existing Members ({mockUsers.length})
+        </Typography>
+        <Divider sx={{ my: 2 }} />
+        <List>
+          {mockUsers.map((member) => (
+            <ListItem
+              key={member.id}
+              divider
+              secondaryAction={
+                <IconButton edge="end" aria-label="delete">
+                  <DeleteIcon />
+                </IconButton>
+              }
+            >
+              <ListItemText primary={member.name} />
+            </ListItem>
+          ))}
+        </List>
       </Box>
     </Box>
   );

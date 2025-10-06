@@ -1,4 +1,3 @@
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import HomeIcon from "@mui/icons-material/Home";
 import PeopleIcon from "@mui/icons-material/People";
@@ -8,7 +7,7 @@ import { useNavigate } from "react-router";
 
 import { SideBarButton } from "../../components/SideBarButton";
 
-const ProjectSidebar = () => {
+export const ProjectSidebar = () => {
   const navigate = useNavigate();
 
   return (
@@ -27,20 +26,15 @@ const ProjectSidebar = () => {
       <SideBarButton onClick={() => navigate("/select-project")}>
         <HomeIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
-      <SideBarButton onClick={() => navigate(-1)}>
-        <ArrowBackIcon sx={{ fontSize: 35 }} />
-      </SideBarButton>
       <SideBarButton onClick={() => navigate("/pm")}>
         <AssignmentIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
-      <SideBarButton onClick={() => navigate("/members")}>
+      <SideBarButton onClick={() => navigate("/pm/members")}>
         <PeopleIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
-      <SideBarButton onClick={() => navigate("/settings")}>
+      <SideBarButton onClick={() => navigate("/pm/settings")}>
         <SettingsIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
     </Box>
   );
 };
-
-export default ProjectSidebar;

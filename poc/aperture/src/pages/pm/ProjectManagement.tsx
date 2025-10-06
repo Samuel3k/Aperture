@@ -17,9 +17,7 @@ import {
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
 import NewIssueModal from "./NewIssueModal";
-import ProjectSidebar from "./ProjectSidebar";
 
 // --- MOCK DATA ---
 
@@ -184,147 +182,123 @@ const ProjectManagement = () => {
   }, [currentTab]);
 
   return (
-    <Box sx={{ display: "flex", height: "100vh" }}>
-      <ProjectSidebar />
+    <Box
+      sx={{
+        width: "100%",
+        maxWidth: 1200,
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+      }}
+    >
+      {/* Page Header */}
+      <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
+        Issues
+      </Typography>
 
-      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
-        <AvatarMenu />
-      </Box>
-
-      {/* Main Content Wrapper */}
+      {/* Issues Content Box */}
       <Box
-        component="main"
         sx={{
-          flexGrow: 1,
-          height: "100vh",
-          overflowY: "auto",
-          position: "relative",
-          p: 4,
+          backgroundColor: "rgba(20, 20, 20, 0.8)",
+          borderRadius: 2,
+          border: "1px solid #333",
+          padding: 3,
           display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
+          flexDirection: "column",
+          gap: 2,
+          color: "white",
         }}
       >
-        {/* Page Content Container */}
+        {/* Header with Tabs and New Issue Button */}
         <Box
           sx={{
-            width: "100%",
-            maxWidth: 1200,
             display: "flex",
-            flexDirection: "column",
-            gap: 3,
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          {/* Page Header */}
-          <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
-            Issues
-          </Typography>
-
-          {/* Issues Content Box */}
-          <Box
-            sx={{
-              backgroundColor: "rgba(20, 20, 20, 0.8)",
-              borderRadius: 2,
-              border: "1px solid #333",
-              padding: 3,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-              color: "white",
-            }}
+          <Tabs value={currentTab} onChange={handleTabChange}>
+            <Tab label={`Open (${openIssuesCount})`} />
+            <Tab label={`Closed (${closedIssuesCount})`} />
+            <Tab label={`All (${mockIssues.length})`} />
+          </Tabs>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleOpenModal}
           >
-            {/* Header with Tabs and New Issue Button */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <Tabs value={currentTab} onChange={handleTabChange}>
-                <Tab label={`Open (${openIssuesCount})`} />
-                <Tab label={`Closed (${closedIssuesCount})`} />
-                <Tab label={`All (${mockIssues.length})`} />
-              </Tabs>
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={handleOpenModal}
-              >
-                New Issue
-              </Button>
-            </Box>
+            New Issue
+          </Button>
+        </Box>
 
-            {/* Search and Filter Bar */}
-            <Box>
-              <TextField
-                fullWidth
-                variant="outlined"
-                placeholder="Search or filter results..."
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon />
-                      </InputAdornment>
-                    ),
-                  },
+        {/* Search and Filter Bar */}
+        <Box>
+          <TextField
+            fullWidth
+            variant="outlined"
+            placeholder="Search or filter results..."
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Box>
+
+        <Divider sx={{ backgroundColor: "#333" }} />
+
+        {/* Issues List */}
+        <Box sx={{ overflowY: "auto" }}>
+          <List>
+            {filteredIssues.map((issue) => (
+              <ListItem
+                key={issue.id}
+                divider
+                disablePadding
+                sx={{
+                  borderBottom: "1px solid #333",
                 }}
-              />
-            </Box>
-
-            <Divider sx={{ backgroundColor: "#333" }} />
-
-            {/* Issues List */}
-            <Box sx={{ overflowY: "auto" }}>
-              <List>
-                {filteredIssues.map((issue) => (
-                  <ListItem
-                    key={issue.id}
-                    divider
-                    disablePadding
-                    sx={{
-                      borderBottom: "1px solid #333",
+              >
+                <ListItemButton
+                  onClick={() => navigate(`/pm/issue/${issue.id}`)}
+                  sx={{ py: 2 }}
+                >
+                  <ListItemText
+                    primary={
+                      <Typography variant="h6">{issue.title}</Typography>
+                    }
+                    secondary={`#${issue.number} · created ${timeSince(
+                      issue.createdAt
+                    )} by ${getUserName(issue.authorId)}`}
+                    slotProps={{
+                      secondary: {
+                        color: "rgba(255, 255, 255, 0.7)",
+                      },
                     }}
-                  >
-                    <ListItemButton
-                      onClick={() => navigate(`/issue/${issue.id}`)}
-                      sx={{ py: 2 }}
+                  />
+                  <Box sx={{ textAlign: "right", mr: 2 }}>
+                    <Typography variant="body2">
+                      {issue.assigneeIds.length > 0
+                        ? issue.assigneeIds
+                            .map((id) => getUserName(id))
+                            .join(", ")
+                        : "UNASSIGNED"}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{ color: "rgba(255, 255, 255, 0.7)" }}
                     >
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6">{issue.title}</Typography>
-                        }
-                        secondary={`#${issue.number} · created ${timeSince(
-                          issue.createdAt
-                        )} by ${getUserName(issue.authorId)}`}
-                        slotProps={{
-                          secondary: {
-                            color: "rgba(255, 255, 255, 0.7)",
-                          },
-                        }}
-                      />
-                      <Box sx={{ textAlign: "right", mr: 2 }}>
-                        <Typography variant="body2">
-                          {issue.assigneeIds.length > 0
-                            ? issue.assigneeIds
-                                .map((id) => getUserName(id))
-                                .join(", ")
-                            : "UNASSIGNED"}
-                        </Typography>
-                        <Typography
-                          variant="caption"
-                          sx={{ color: "rgba(255, 255, 255, 0.7)" }}
-                        >
-                          {issue.status}
-                        </Typography>
-                      </Box>
-                    </ListItemButton>
-                  </ListItem>
-                ))}
-              </List>
-            </Box>
-          </Box>
+                      {issue.status}
+                    </Typography>
+                  </Box>
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
         </Box>
       </Box>
 
