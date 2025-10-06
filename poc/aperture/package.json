@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write .",
-    "test:frontend": "vitest"
+    "test:frontend": "vitest",
+    "test:backend": "cargo test"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
