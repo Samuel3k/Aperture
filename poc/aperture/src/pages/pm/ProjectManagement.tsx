@@ -15,10 +15,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { AvatarMenu } from "../components/AvatarMenu";
+import { AvatarMenu } from "../../components/AvatarMenu";
+import NewIssueModal from "./NewIssueModal";
 
 // --- MOCK DATA ---
 
@@ -86,6 +87,39 @@ const mockIssues = [
     status: "OPEN",
     createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
   },
+  {
+    id: 27,
+    projectId: 1,
+    authorId: 1,
+    assigneeIds: [1, 4],
+    title: "Test",
+    description: "Detailed analysis of the project requirements.",
+    weight: 8,
+    status: "OPEN",
+    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
+  },
+  {
+    id: 15,
+    projectId: 1,
+    authorId: 1,
+    assigneeIds: [1, 4],
+    title: "Test 1",
+    description: "Detailed analysis of the project requirements.",
+    weight: 8,
+    status: "CLOSED",
+    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
+  },
+  {
+    id: 32,
+    projectId: 1,
+    authorId: 1,
+    assigneeIds: [1, 4],
+    title: "Test 2",
+    description: "Detailed analysis of the project requirements.",
+    weight: 8,
+    status: "OPEN",
+    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
+  },
 ];
 
 // --- HELPER FUNCTIONS ---
@@ -114,10 +148,13 @@ const getUserName = (userId: number) => {
 const ProjectManagement = () => {
   const navigate = useNavigate();
   const [currentTab, setCurrentTab] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setCurrentTab(newValue);
   };
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
   const openIssuesCount = mockIssues.filter(
     (issue) => issue.status === "OPEN"
@@ -125,6 +162,18 @@ const ProjectManagement = () => {
   const closedIssuesCount = mockIssues.filter(
     (issue) => issue.status === "CLOSED"
   ).length;
+
+  const filteredIssues = useMemo(() => {
+    switch (currentTab) {
+      case 0: // Open
+        return mockIssues.filter((issue) => issue.status === "OPEN");
+      case 1: // Closed
+        return mockIssues.filter((issue) => issue.status === "CLOSED");
+      case 2: // All
+      default:
+        return mockIssues;
+    }
+  }, [currentTab]);
 
   return (
     <Box
@@ -174,7 +223,11 @@ const ProjectManagement = () => {
             <Tab label={`Closed (${closedIssuesCount})`} />
             <Tab label={`All (${mockIssues.length})`} />
           </Tabs>
-          <Button variant="contained" startIcon={<AddIcon />}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleOpenModal}
+          >
             New Issue
           </Button>
         </Box>
@@ -202,7 +255,7 @@ const ProjectManagement = () => {
         {/* Issues List */}
         <Box sx={{ maxHeight: "60vh", overflowY: "auto" }}>
           <List>
-            {mockIssues.map((issue) => (
+            {filteredIssues.map((issue) => (
               <ListItem
                 key={issue.id}
                 divider
@@ -225,7 +278,11 @@ const ProjectManagement = () => {
                 />
                 <Box sx={{ textAlign: "right" }}>
                   <Typography variant="body2">
-                    {issue.assigneeIds.length > 0 ? issue.assigneeIds.map((id) => getUserName(id)).join(", ") : "UNASSIGNED"}
+                    {issue.assigneeIds.length > 0
+                      ? issue.assigneeIds
+                          .map((id) => getUserName(id))
+                          .join(", ")
+                      : "UNASSIGNED"}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -239,6 +296,8 @@ const ProjectManagement = () => {
           </List>
         </Box>
       </Box>
+
+      <NewIssueModal open={isModalOpen} onClose={handleCloseModal} />
     </Box>
   );
 };
