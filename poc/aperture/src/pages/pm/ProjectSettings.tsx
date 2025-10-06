@@ -65,7 +65,9 @@ const ProjectSettings = () => {
               onChange={(e) => setProjectName(e.target.value)}
               sx={{ mb: 2 }}
             />
-            <Button variant="contained">Save Changes</Button>
+            <Box textAlign={"right"}>
+              <Button variant="contained">Save Changes</Button>
+            </Box>
           </Box>
 
           {/* Danger Zone */}
