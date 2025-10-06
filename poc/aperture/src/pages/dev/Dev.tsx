@@ -19,7 +19,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import HomeIcon from "@mui/icons-material/Home";
 
-import { DevTerminal } from "../components/DevTerminal";
+import { DevTerminal } from "../../components/DevTerminal";
 
 function Dev() {
   const navigate = useNavigate();

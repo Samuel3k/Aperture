@@ -2,11 +2,11 @@ import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
 import { Route, Routes } from "react-router";
 import { BrowserRouter } from "react-router";
 
-import Dev from "./pages/Dev";
+import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
 import ProjectManagement from "./pages/pm/ProjectManagement";
-import ProjectSelection from "./pages/ProjectSelection";
 import Register from "./pages/Register";
+import ProjectSelection from "./pages/select-project/ProjectSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
 
 const theme = createTheme({
