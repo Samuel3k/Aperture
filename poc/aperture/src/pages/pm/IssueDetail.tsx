@@ -309,7 +309,7 @@ const IssueDetail = () => {
         </Box>
 
         {/* Right Column */}
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ position: "relative", flex: 1 }}>
           <Box mb={3}>
             <Typography gutterBottom>Status</Typography>
             {isEditing ? (
@@ -385,6 +385,14 @@ const IssueDetail = () => {
               </Typography>
             )}
           </Box>
+
+          <Button
+            sx={{ position: "absolute", bottom: 0, right: 0 }}
+            variant="contained"
+            color="warning"
+          >
+            Delete
+          </Button>
         </Box>
       </Box>
     </Box>
