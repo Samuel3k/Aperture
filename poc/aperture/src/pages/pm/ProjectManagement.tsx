@@ -9,6 +9,7 @@ import {
   InputAdornment,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Tab,
   Tabs,
@@ -259,38 +260,44 @@ const ProjectManagement = () => {
               <ListItem
                 key={issue.id}
                 divider
+                disablePadding
                 sx={{
                   borderBottom: "1px solid #333",
-                  py: 2,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
                 }}
               >
-                <ListItemText
-                  primary={<Typography variant="h6">{issue.title}</Typography>}
-                  secondary={`#${issue.id} · created ${timeSince(
-                    issue.createdAt
-                  )} by ${getUserName(issue.authorId)}`}
-                  slotProps={{
-                    secondary: { color: "rgba(255, 255, 255, 0.7)" },
-                  }}
-                />
-                <Box sx={{ textAlign: "right", mr: 2 }}>
-                  <Typography variant="body2">
-                    {issue.assigneeIds.length > 0
-                      ? issue.assigneeIds
-                          .map((id) => getUserName(id))
-                          .join(", ")
-                      : "UNASSIGNED"}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "rgba(255, 255, 255, 0.7)" }}
-                  >
-                    {issue.status}
-                  </Typography>
-                </Box>
+                <ListItemButton
+                  onClick={() => navigate(`/issue/${issue.id}`)}
+                  sx={{ py: 2 }}
+                >
+                  <ListItemText
+                    primary={
+                      <Typography variant="h6">{issue.title}</Typography>
+                    }
+                    secondary={`#${issue.id} · created ${timeSince(
+                      issue.createdAt
+                    )} by ${getUserName(issue.authorId)}`}
+                    slotProps={{
+                      secondary: {
+                        color: "rgba(255, 255, 255, 0.7)",
+                      },
+                    }}
+                  />
+                  <Box sx={{ textAlign: "right", mr: 2 }}>
+                    <Typography variant="body2">
+                      {issue.assigneeIds.length > 0
+                        ? issue.assigneeIds
+                            .map((id) => getUserName(id))
+                            .join(", ")
+                        : "UNASSIGNED"}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{ color: "rgba(255, 255, 255, 0.7)" }}
+                    >
+                      {issue.status}
+                    </Typography>
+                  </Box>
+                </ListItemButton>
               </ListItem>
             ))}
           </List>
