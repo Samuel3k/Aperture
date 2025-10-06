@@ -187,7 +187,7 @@ const ProjectManagement = () => {
     <Box sx={{ display: "flex", height: "100vh" }}>
       <ProjectSidebar />
 
-      <Box sx={{ position: "absolute", top: 24, right: 24, zIndex: 1 }}>
+      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
         <AvatarMenu />
       </Box>
 

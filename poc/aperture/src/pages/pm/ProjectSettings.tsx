@@ -1,12 +1,7 @@
-import {
-  Box,
-  Button,
-  Divider,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Divider, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 
+import { AvatarMenu } from "../../components/AvatarMenu";
 import ProjectSidebar from "./ProjectSidebar";
 
 // --- MOCK DATA ---
@@ -21,7 +16,11 @@ const ProjectSettings = () => {
   return (
     <Box sx={{ display: "flex", height: "100vh" }}>
       <ProjectSidebar />
-      
+
+      <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
+        <AvatarMenu />
+      </Box>
+
       <Box
         component="main"
         sx={{
@@ -117,7 +116,8 @@ const ProjectSettings = () => {
               <Box>
                 <Typography>Delete Project</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  This action is irreversible and will delete all associated data.
+                  This action is irreversible and will delete all associated
+                  data.
                 </Typography>
               </Box>
               <Button variant="contained" color="error">
