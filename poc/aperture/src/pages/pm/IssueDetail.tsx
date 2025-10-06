@@ -290,6 +290,8 @@ const IssueDetail = () => {
           ) : (
             <Box
               sx={{
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
                 p: 2,
                 borderRadius: 1,
                 minHeight: 300,
