@@ -7,7 +7,7 @@ import Login from "./pages/Login";
 import ProjectManagement from "./pages/pm/ProjectManagement";
 import ProjectSelection from "./pages/ProjectSelection";
 import Register from "./pages/Register";
-import ViewSelection from "./pages/ViewSelection";
+import ViewSelection from "./pages/select-view/ViewSelection";
 
 const theme = createTheme({
   palette: {
