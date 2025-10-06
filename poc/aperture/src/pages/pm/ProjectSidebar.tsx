@@ -1,3 +1,4 @@
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import HomeIcon from "@mui/icons-material/Home";
 import PeopleIcon from "@mui/icons-material/People";
@@ -25,6 +26,9 @@ const ProjectSidebar = () => {
     >
       <SideBarButton onClick={() => navigate("/select-project")}>
         <HomeIcon sx={{ fontSize: 35 }} />
+      </SideBarButton>
+      <SideBarButton onClick={() => navigate(-1)}>
+        <ArrowBackIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
       <SideBarButton onClick={() => navigate("/pm")}>
         <AssignmentIcon sx={{ fontSize: 35 }} />
