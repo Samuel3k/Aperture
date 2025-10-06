@@ -276,7 +276,7 @@ const ProjectManagement = () => {
                     secondary: { color: "rgba(255, 255, 255, 0.7)" },
                   }}
                 />
-                <Box sx={{ textAlign: "right" }}>
+                <Box sx={{ textAlign: "right", mr: 2 }}>
                   <Typography variant="body2">
                     {issue.assigneeIds.length > 0
                       ? issue.assigneeIds
