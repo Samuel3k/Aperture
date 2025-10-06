@@ -2,7 +2,8 @@
 
 use serde::Deserialize;
 use serde::Serialize;
-use uuid::Uuid;
+
+use crate::token::SessionId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SessionState {
@@ -14,7 +15,7 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
-    pub session_id: Uuid,
+    pub session_id: SessionId,
     pub project_ref: String,
     pub state: SessionState,
 }

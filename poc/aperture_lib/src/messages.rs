@@ -2,18 +2,19 @@
 
 use serde::Deserialize;
 use serde::Serialize;
-use uuid::Uuid;
 
 use crate::config::Features;
 use crate::config::Version;
 use crate::session::SessionSummary;
+use crate::token::AuthToken;
+use crate::token::ConnectionId;
 use crate::token::IdempKey;
 use crate::token::ProjectId;
 use crate::token::SerialId;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "t")]
-pub enum Inbound {
+pub enum ClientToServer {
     #[serde(rename = "client_hello")]
     ClientHello {
         client_version: Version,
@@ -25,11 +26,7 @@ pub enum Inbound {
     },
 
     #[serde(rename = "authenticate")]
-    Authenticate {
-        access: String,
-        #[serde(default)]
-        req_id: Option<SerialId>,
-    },
+    Authenticate { access: AuthToken },
 
     #[serde(rename = "heartbeat")]
     Heartbeat {
@@ -53,10 +50,10 @@ pub enum Inbound {
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "t")]
-pub enum Outbound {
+pub enum ServerToClient {
     #[serde(rename = "server_hello")]
     ServerHello {
-        connection_id: Uuid,
+        connection_id: ConnectionId,
         capabilities: Vec<Features>,
         heartbeat_ms: u64,
     },
