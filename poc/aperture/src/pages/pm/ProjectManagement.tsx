@@ -36,6 +36,7 @@ const mockIssues = [
     id: 12,
     projectId: 1,
     authorId: 2,
+    number: 1,
     assigneeIds: [],
     title: "Transport layer",
     description: "Implement the main transport layer for the new protocol.",
@@ -47,6 +48,7 @@ const mockIssues = [
     id: 11,
     projectId: 1,
     authorId: 3,
+    number: 2,
     assigneeIds: [3],
     title: "Create Gitlab CI pipeline",
     description:
@@ -59,6 +61,7 @@ const mockIssues = [
     id: 10,
     projectId: 1,
     authorId: 1,
+    number: 3,
     assigneeIds: [4],
     title: "Placeholder functionality for Project Selection screen",
     description: "The project selection screen needs placeholder data.",
@@ -70,6 +73,7 @@ const mockIssues = [
     id: 9,
     projectId: 1,
     authorId: 1,
+    number: 4,
     assigneeIds: [4],
     title: "Session Selection",
     description: "Create the session selection component.",
@@ -81,6 +85,7 @@ const mockIssues = [
     id: 1,
     projectId: 1,
     authorId: 1,
+    number: 5,
     assigneeIds: [1, 4],
     title: "Requirements Analysis",
     description: "Detailed analysis of the project requirements.",
@@ -92,6 +97,7 @@ const mockIssues = [
     id: 27,
     projectId: 1,
     authorId: 1,
+    number: 6,
     assigneeIds: [1, 4],
     title: "Test",
     description: "Detailed analysis of the project requirements.",
@@ -103,6 +109,7 @@ const mockIssues = [
     id: 15,
     projectId: 1,
     authorId: 1,
+    number: 7,
     assigneeIds: [1, 4],
     title: "Test 1",
     description: "Detailed analysis of the project requirements.",
@@ -114,6 +121,7 @@ const mockIssues = [
     id: 32,
     projectId: 1,
     authorId: 1,
+    number: 8,
     assigneeIds: [1, 4],
     title: "Test 2",
     description: "Detailed analysis of the project requirements.",
@@ -273,7 +281,7 @@ const ProjectManagement = () => {
                     primary={
                       <Typography variant="h6">{issue.title}</Typography>
                     }
-                    secondary={`#${issue.id} · created ${timeSince(
+                    secondary={`#${issue.number} · created ${timeSince(
                       issue.createdAt
                     )} by ${getUserName(issue.authorId)}`}
                     slotProps={{

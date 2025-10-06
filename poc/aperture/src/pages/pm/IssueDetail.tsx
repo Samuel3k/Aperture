@@ -28,6 +28,7 @@ const mockIssues = [
     id: 12,
     projectId: 1,
     authorId: 2,
+    number: 1,
     assigneeIds: [],
     title: "Transport layer",
     description: "Implement the main transport layer for the new protocol.",
@@ -39,6 +40,7 @@ const mockIssues = [
     id: 11,
     projectId: 1,
     authorId: 3,
+    number: 2,
     assigneeIds: [3],
     title: "Create Gitlab CI pipeline",
     description:
@@ -51,6 +53,7 @@ const mockIssues = [
     id: 10,
     projectId: 1,
     authorId: 1,
+    number: 3,
     assigneeIds: [4],
     title: "Placeholder functionality for Project Selection screen",
     description: "The project selection screen needs placeholder data.",
@@ -62,6 +65,7 @@ const mockIssues = [
     id: 9,
     projectId: 1,
     authorId: 1,
+    number: 4,
     assigneeIds: [4],
     title: "Session Selection",
     description: "Create the session selection component.",
@@ -73,6 +77,7 @@ const mockIssues = [
     id: 1,
     projectId: 1,
     authorId: 1,
+    number: 5,
     assigneeIds: [1, 4],
     title: "Requirements Analysis",
     description: "Detailed analysis of the project requirements.",
@@ -84,6 +89,7 @@ const mockIssues = [
     id: 27,
     projectId: 1,
     authorId: 1,
+    number: 6,
     assigneeIds: [1, 4],
     title: "Test",
     description: "Detailed analysis of the project requirements.",
@@ -95,6 +101,7 @@ const mockIssues = [
     id: 15,
     projectId: 1,
     authorId: 1,
+    number: 7,
     assigneeIds: [1, 4],
     title: "Test 1",
     description: "Detailed analysis of the project requirements.",
@@ -106,6 +113,7 @@ const mockIssues = [
     id: 32,
     projectId: 1,
     authorId: 1,
+    number: 8,
     assigneeIds: [1, 4],
     title: "Test 2",
     description: "Detailed analysis of the project requirements.",
@@ -114,6 +122,7 @@ const mockIssues = [
     createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
   },
 ];
+
 // --- HELPER FUNCTIONS ---
 
 const timeSince = (date: Date) => {
@@ -135,18 +144,31 @@ const getUserName = (userId: number) => {
   return mockUsers.find((u) => u.id === userId)?.name || "Unknown User";
 };
 
+interface Issue {
+  id: number;
+  projectId: number;
+  authorId: number;
+  number: number;
+  assigneeIds: number[];
+  title: string;
+  description: string;
+  weight: number;
+  status: string;
+  createdAt: Date;
+}
+
 const IssueDetail = () => {
   const { issueId } = useParams();
   const navigate = useNavigate();
 
-  const [issue, setIssue] = useState<any>(null);
-  const [editedIssue, setEditedIssue] = useState<any>(null);
+  const [issue, setIssue] = useState<Issue | null>(null);
+  const [editedIssue, setEditedIssue] = useState<Issue | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     const foundIssue = mockIssues.find((i) => i.id === Number(issueId));
-    setIssue(foundIssue);
-    setEditedIssue(foundIssue);
+    setIssue(foundIssue || null);
+    setEditedIssue(foundIssue || null);
   }, [issueId]);
 
   if (!issue) {
@@ -175,8 +197,9 @@ const IssueDetail = () => {
     setIsEditing(false);
   };
 
-  const currentAssignees =
-    mockUsers.filter((user) => editedIssue.assigneeIds.includes(user.id)) || [];
+  const currentAssignees = editedIssue
+    ? mockUsers.filter((user) => editedIssue.assigneeIds.includes(user.id))
+    : [];
 
   return (
     <Box sx={{ p: 4, height: "100vh", backgroundColor: "background.default" }}>
@@ -230,8 +253,9 @@ const IssueDetail = () => {
               fullWidth
               variant="outlined"
               label="Title"
-              value={editedIssue.title}
+              value={editedIssue ? editedIssue.title : ""}
               onChange={(e) =>
+                editedIssue &&
                 setEditedIssue({ ...editedIssue, title: e.target.value })
               }
             />
@@ -257,8 +281,9 @@ const IssueDetail = () => {
               multiline
               rows={12}
               variant="outlined"
-              value={editedIssue.description}
+              value={editedIssue ? editedIssue.description : ""}
               onChange={(e) =>
+                editedIssue &&
                 setEditedIssue({ ...editedIssue, description: e.target.value })
               }
             />
@@ -288,8 +313,9 @@ const IssueDetail = () => {
             {isEditing ? (
               <FormControl fullWidth>
                 <Select
-                  value={editedIssue.status}
+                  value={editedIssue ? editedIssue.status : ""}
                   onChange={(e) =>
+                    editedIssue &&
                     setEditedIssue({ ...editedIssue, status: e.target.value })
                   }
                 >
@@ -312,12 +338,13 @@ const IssueDetail = () => {
                 options={mockUsers}
                 value={currentAssignees}
                 getOptionLabel={(option) => option.name}
-                onChange={(_event, newValue) => {
+                onChange={(_event, newValue) =>
+                  editedIssue &&
                   setEditedIssue({
                     ...editedIssue,
                     assigneeIds: newValue.map((v) => v.id),
-                  });
-                }}
+                  })
+                }
                 renderInput={(params) => <TextField {...params} />}
               />
             ) : (
@@ -341,8 +368,9 @@ const IssueDetail = () => {
                     },
                 }}
                 type="number"
-                value={editedIssue.weight}
+                value={editedIssue ? editedIssue.weight : ""}
                 onChange={(e) =>
+                  editedIssue &&
                   setEditedIssue({
                     ...editedIssue,
                     weight: Number(e.target.value),
