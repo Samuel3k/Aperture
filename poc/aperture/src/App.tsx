@@ -6,6 +6,7 @@ import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
 import IssueDetail from "./pages/pm/IssueDetail";
 import ProjectManagement from "./pages/pm/ProjectManagement";
+import ProjectSettings from "./pages/pm/ProjectSettings";
 import Register from "./pages/Register";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
@@ -28,6 +29,7 @@ function App() {
           <Route path="/select-view" element={<ViewSelection />} />
           <Route path="/dev" element={<Dev />} />
           <Route path="/pm" element={<ProjectManagement />} />
+          <Route path="/settings" element={<ProjectSettings />} />
           <Route path="/issue/:issueId" element={<IssueDetail />} />
         </Routes>
       </ThemeProvider>
