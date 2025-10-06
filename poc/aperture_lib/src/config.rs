@@ -2,17 +2,19 @@
 //! all configuration for aperture should be declarative,
 //! the dev stub will hardcode it all here
 
+use std::fmt::Display;
 use std::path::Path;
 
 use serde::Deserialize;
 use serde::Serialize;
 
-/// universal config for aperture
+/// universal config for aperture.
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Config {
     /// WS heartbeat timeout for all connections
     pub heartbeat_ms: u64,
     /// after how many missed heartbeats to revoke a connection
-    pub revoke_thresh: usize,
+    pub revoke_thresh: u64,
 }
 
 /// specify versions for compatibility check between client, server, session
@@ -73,5 +75,11 @@ impl Version {
             (true, false) => Compatibility::Warn,
             _ => Compatibility::Yes,
         }
+    }
+}
+
+impl Display for Version {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "v{}{}{}", self.major, self.minor, self.patch)
     }
 }
