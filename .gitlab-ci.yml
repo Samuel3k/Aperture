@@ -56,7 +56,7 @@ test_frontend:
     - cd poc/aperture
     - bun install
   script:
-    - bun run test:frontend
+    - npx vitest
 
 test_rust:
   stage: test
