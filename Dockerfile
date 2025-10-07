@@ -1,22 +1,22 @@
-FROM rust:alpine
+FROM rust:bookworm
 
-RUN apk add --no-cache \
-  build-base \
-  webkit2gtk-4.1 \
+RUN apt-get update && apt-get install -y \
+  build-essential \
+  libwebkit2gtk-4.1-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  libsoup-3.0-dev \
   curl \
   wget \
   file \
-  openssl \
-  libayatana-appindicator-dev \
-  librsvg \
   bash \
-  libsoup3-dev \
-  glib-dev \
-  pkgconf
+  pkg-config \
+  libssl-dev \
+  && rm -rf /var/lib/apt/lists/*
 
-
-RUN adduser -D -s /bin/bash ciuser
+RUN adduser --disabled-password --gecos "" ciuser
 USER ciuser
+
 RUN curl -fsSL https://bun.sh/install | bash
 
 ENV BUN_INSTALL="/home/ciuser/.bun"
