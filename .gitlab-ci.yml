@@ -1,10 +1,13 @@
+default:
+  image: samnl3000/aperturebuilder:latest
+  pull_policy: always
+
 stages:
   - build
   - test
 
 build_client:
   stage: build
-  image: samnl3000/aperturebuilder:latest
   before_script:
     - cd poc/aperture
     - bun install
@@ -13,14 +16,12 @@ build_client:
 
 build_server:
   stage: build
-  image: samnl3000/aperturebuilder:latest
   script:
     - cd poc
     - cargo build --release
 
 test_frontend:
   stage: test
-  image: samnl3000/aperturebuilder:latest
   before_script:
     - cd poc/aperture
     - bun install
@@ -29,7 +30,6 @@ test_frontend:
 
 test_rust:
   stage: test
-  image: samnl3000/aperturebuilder:latest
   script:
     - cd poc
     - cargo test
