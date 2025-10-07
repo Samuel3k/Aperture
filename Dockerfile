@@ -2,7 +2,7 @@ FROM rust:alpine
 
 RUN apk add \
   build-base \
-  webkit2gtk-6.0 \
+  webkit2gtk-4.1 \
   curl \
   wget \
   file \
@@ -11,10 +11,14 @@ RUN apk add \
   librsvg \
   bash
 
-RUN curl -fsSL https://bun.sh/install | bash
 
 RUN adduser -D -s /bin/bash ciuser
 USER ciuser
+RUN curl -fsSL https://bun.sh/install | bash
+
+ENV BUN_INSTALL="/home/ciuser/.bun"
+ENV PATH="$BUN_INSTALL/bin:$PATH"
+
 WORKDIR /home/ciuser
 
 CMD ["bash"]
