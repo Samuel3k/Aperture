@@ -1,6 +1,6 @@
 FROM rust:alpine
 
-RUN apk add \
+RUN apk add --no-cache \
   build-base \
   webkit2gtk-4.1 \
   curl \
@@ -9,7 +9,10 @@ RUN apk add \
   openssl \
   libayatana-appindicator-dev \
   librsvg \
-  bash
+  bash \
+  libsoup3-dev \
+  glib-dev \
+  pkgconf
 
 
 RUN adduser -D -s /bin/bash ciuser
