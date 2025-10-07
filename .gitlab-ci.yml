@@ -6,9 +6,7 @@ stages:
   - build
   - test
 
-build_client:
-  stage: build
-  cache:
+cache:
     - key: 
         files:
           - poc/aperture/bun.lock
@@ -20,6 +18,11 @@ build_client:
           - poc/Cargo.lock
       paths:
         - poc/target
+        - .cargo/registry
+        - .cargo/git
+
+build_client:
+  stage: build
   before_script:
     - cd poc/aperture
     - bun install
@@ -28,30 +31,12 @@ build_client:
 
 build_server:
   stage: build
-  cache:
-    - key:
-        files:
-          - poc/Cargo.lock
-      paths:
-        - poc/target
   script:
     - cd poc
     - cargo build --release
 
 test_frontend:
   stage: test
-  cache:
-    - key: 
-        files:
-          - poc/aperture/bun.lock
-      paths: 
-        - poc/aperture/node_modules/
-    - key:
-        files:
-          - poc/aperture/backend/Cargo.lock
-          - poc/Cargo.lock
-      paths:
-        - poc/target
   before_script:
     - cd poc/aperture
     - bun install
@@ -60,12 +45,6 @@ test_frontend:
 
 test_rust:
   stage: test
-  cache:
-    - key:
-        files:
-          - poc/Cargo.lock
-      paths:
-        - poc/target
   script:
     - cd poc
     - cargo test
