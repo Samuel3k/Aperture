@@ -9,7 +9,6 @@ build_client:
     - cd poc/aperture
     - bun install
   script:
-    - cd poc/aperture
     - bun run tauri build
 
 build_server:
@@ -26,7 +25,6 @@ test_frontend:
     - cd poc/aperture
     - bun install
   script:
-    - cd poc/aperture
     - bun run test:frontend
 
 test_rust:
