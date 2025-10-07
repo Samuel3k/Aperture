@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y \
   bash \
   pkg-config \
   libssl-dev \
+  nodejs \
+  npm \
   && rm -rf /var/lib/apt/lists/*
 
 RUN adduser --disabled-password --gecos "" ciuser
