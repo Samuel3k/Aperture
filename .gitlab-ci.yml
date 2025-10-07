@@ -8,6 +8,17 @@ stages:
 
 build_client:
   stage: build
+  cache:
+    - key: 
+      files:
+        - poc/aperture/bun.lock
+      paths: poc/aperture/node_modules/
+    - key:
+      files:
+        - poc/aperture/backend/Cargo.lock
+        - poc/Cargo.lock
+      paths:
+        - poc/target
   before_script:
     - cd poc/aperture
     - bun install
