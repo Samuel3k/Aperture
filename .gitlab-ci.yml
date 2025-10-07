@@ -4,12 +4,8 @@ stages:
 
 build_client:
   stage: build
-  image: rust:bookworm
+  image: samnl3000/aperturebuilder:latest
   before_script:
-    - curl -fsSL https://bun.com/install | bash
-    - source /root/.bashrc
-    - apt-get update
-    - apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev -y
     - cd poc/aperture
     - bun install
   script:
@@ -18,20 +14,15 @@ build_client:
 
 build_server:
   stage: build
-  image: rust:bookworm
-  before_script:
-    - apt-get update
-    - apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev -y
+  image: samnl3000/aperturebuilder:latest
   script:
     - cd poc
     - cargo build --release
 
 test_frontend:
   stage: test
-  image: oven/bun
+  image: samnl3000/aperturebuilder:latest
   before_script:
-    - apt-get update
-    - apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev -y
     - cd poc/aperture
     - bun install
   script:
@@ -40,9 +31,7 @@ test_frontend:
 
 test_rust:
   stage: test
-  image: rust:bookworm
+  image: samnl3000/aperturebuilder:latest
   script:
-    - apt-get update
-    - apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev -y
     - cd poc
     - cargo test
