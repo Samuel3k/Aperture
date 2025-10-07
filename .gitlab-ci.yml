@@ -12,7 +12,8 @@ build_client:
     - key: 
         files:
           - poc/aperture/bun.lock
-      paths: poc/aperture/node_modules/
+      paths: 
+        - poc/aperture/node_modules/
     - key:
         files:
           - poc/aperture/backend/Cargo.lock
