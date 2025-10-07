@@ -1,6 +1,7 @@
 default:
-  image: samnl3000/aperturebuilder:latest
-  pull_policy: always
+  image: 
+    name: samnl3000/aperturebuilder:latest
+    pull_policy: always
 
 stages:
   - build
