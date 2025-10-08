@@ -1,0 +1,50 @@
+default:
+  image: 
+    name: samnl3000/aperturebuilder:debian1.1
+
+stages:
+  - build
+  - test
+
+cache:
+    - key: 
+        files:
+          - poc/aperture/bun.lock
+      paths: 
+        - poc/aperture/node_modules/
+    - key:
+        files:
+          - poc/aperture/backend/Cargo.lock
+          - poc/Cargo.lock
+      paths:
+        - poc/target
+        - .cargo/registry
+        - .cargo/git
+
+build_client:
+  stage: build
+  before_script:
+    - cd poc/aperture
+    - bun install
+  script:
+    - bun run tauri build
+
+build_server:
+  stage: build
+  script:
+    - cd poc
+    - cargo build --release
+
+test_frontend:
+  stage: test
+  before_script:
+    - cd poc/aperture
+    - bun install
+  script:
+    - npx vitest
+
+test_rust:
+  stage: test
+  script:
+    - cd poc
+    - cargo test
