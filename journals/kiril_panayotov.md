@@ -42,3 +42,13 @@ doing such peer reviews and having other people do them for you. Additionally,
 I looked into how we can implement LSP clients for our server and experimented
 on local projects. Finally, I spent time on reading through the lectures. I 
 have planned on making several contributions during week 5.
+
+# Week 5
+
+During week 5 I fixed the dev.css and fixed several issues that had appeared
+in the repository due to mistaken installations. Further, I wrote the pseudocode
+and composition of the transport layer. With this I communicated with my 
+teammates and especially with Andreas Tsatsanis, and we agreed to write the 
+microkernel for the session in Kotlin. During week 6 I will write the microkernel,
+and we will try our first integration. I believe we have strong positives with our
+custom transportation layer as it will allow for communication over stdio AND sockets.

@@ -42,3 +42,13 @@ The highlight of this week was the meeting where we presented our Finch release.
 - Finch report
 - Finch PoC
 - Finch release presentation + demo
+
+## Week 5
+Week 5 was mostly uneventful, except for the guest lecture with engineers and researchers from Meta. It was interesting to hear about their experiences and gain some insight into the processes at a big tech company. In addition to that, we had team meetings where we discussed architectural / implementation details and also functional requirements for the project. After the meeting, I tried to finalize my ideas about the PM view in particular. I made a simple version which allowed the user to see a list of all issues, as well as filtering them by status - open, or closed.
+
+### Tasks
+- Lectures
+- Preparation for guest lecture (Meta)
+- Team meetings
+- Finalizing initial requirements document
+- Working on PM view
