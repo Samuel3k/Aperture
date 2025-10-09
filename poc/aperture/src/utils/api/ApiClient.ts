@@ -22,6 +22,15 @@ export interface ApiClient {
    * @returns {Promise<any>} A promise that resolves with the new user's data on successful registration.
    */
   register(email: string, password: string): Promise<any>;
+
+  /**
+   * Saves a client config
+   * @param {string} content - The text content that should be saved to the config file.
+   * @param {string} fileName - The name of the config file to write to.
+   * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
+   */
+  saveConfig(content: string, fileName: string): Promise<any>;
+
 }
 
 //TODO: Update types for responses
