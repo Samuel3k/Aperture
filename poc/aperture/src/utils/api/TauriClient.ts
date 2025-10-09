@@ -17,6 +17,12 @@ export class TauriClient implements ApiClient {
   public async register(email: string, password: string): Promise<any> {
     // return invoke('register_command', { email, password });
   }
+  public async saveConfig(content: string, fileName: string): Promise<any> {
+     return invoke('saveConfig', {content, fileName });
+  }
+  public async readConfig(fileName: string): Promise<string> {
+    
+  }
 }
 
 //TODO: Update types for responses
