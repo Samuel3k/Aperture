@@ -1,3 +1,5 @@
+pub mod config;
+pub mod config_edit;
 pub mod connection;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/

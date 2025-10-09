@@ -25,9 +25,9 @@ impl ConnectionHandler {
     pub fn router(&self) -> Router {
         // Share config via state clone (ServerConfig is Copy/Clone? keep simple by
         // cloning)
-        let cfg = self.cfg;
+        let cfg = self.cfg.clone();
         Router::new().route(
-            "/ws",
+            &self.cfg.path,
             get(move |ws: WebSocketUpgrade| {
                 async move { Self::on_ws_upgrade(ws, cfg).await }
             }),
