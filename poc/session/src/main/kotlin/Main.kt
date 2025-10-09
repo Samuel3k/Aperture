@@ -1,14 +1,75 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-fun main() {
-    val name = "Kotlin"
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    println("Hello, " + name + "!")
+import ApertureJson.json
+import io.ktor.server.application.*
+import io.ktor.server.engine.*
+import io.ktor.server.netty.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import io.ktor.server.websocket.*
+import io.ktor.websocket.*
+import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
-    for (i in 1..5) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        println("i = $i")
+fun main() {
+    val messageResponseFlow = MutableSharedFlow<Response>()
+    val sharedFlow = messageResponseFlow.asSharedFlow()
+    val session = Session()
+
+    val server = embeddedServer(Netty, port = 8080) {
+        install(WebSockets) {
+            // todo: collect config from toml.
+            pingPeriod = 15.seconds
+            timeout = 15.seconds
+            maxFrameSize = Long.MAX_VALUE
+            masking = false
+        }
+
+        routing {
+            get("/") {
+                call.respondText("pong")
+            }
+
+            webSocket("/session") {
+                send("You are connected to WebSocket!")
+
+                val job = launch {
+                    sharedFlow.collect { message ->
+                        when (message) {
+                            is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
+                        }
+                    }
+                }
+
+                val savingJob = launch {
+                    while (true) {
+                        delay(5.seconds)
+                        session.commitActiveFiles()
+                    }
+                }
+
+                runCatching {
+                    incoming.consumeEach { frame ->
+                        if (frame is Frame.Text) {
+                            println("received ${frame.readText()}")
+                            val request = json.decodeFromString<Request>(frame.readText())
+
+                            val response = session.processRequest(request)
+
+                            messageResponseFlow.emit(response)
+                        }
+                    }
+                }.onFailure { exception ->
+                    println("WebSocket exception: ${exception.localizedMessage}")
+                }.also {
+                    job.cancel()
+                    savingJob.cancel()
+                }
+            }
+        }
     }
+
+    server.start(true)
 }

@@ -1,0 +1,28 @@
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+
+internal object ApertureJson {
+    val json = Json {
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+        serializersModule = SerializersModule {
+            polymorphic(Request::class) {
+                subclass(AddInFileRequest::class)
+                subclass(RemoveFromFile::class)
+                subclass(CreateFileRequest::class)
+                subclass(OpenFileRequest::class)
+            }
+
+            polymorphic(Response::class) {
+                subclass(GenericResponse::class)
+            }
+
+            polymorphicDefaultSerializer(Request::class) {
+                throw SerializationException("No such class")
+            }
+        }
+    }
+}

@@ -1,45 +1,66 @@
-internal interface Request {
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal sealed interface Request {
     val seq: Int
 }
 
-internal interface LSPRequest : Request {
+@SerialName("lsp")
+@Serializable
+internal sealed interface LSPRequest : Request {
     val lspVersion: Int
 }
 
+@SerialName("lsp.definition")
+@Serializable
 internal data class LSPDefinitionRequest(
     override val lspVersion: Int,
     override val seq: Int,
 ) : LSPRequest
-
-
 
 /*
  *
  * FILE
  *
  */
-internal interface FileRequest : Request {
+@SerialName("file")
+@Serializable
+internal sealed interface FileRequest : Request {
     val path : String
 }
 
-internal data class AddInFile(
+@SerialName("file.add")
+@Serializable
+internal data class AddInFileRequest(
     override val path: String,
     override val seq: Int,
-    val offest: Int,
+    val offset: Int,
     val content: String
 ) : FileRequest
 
+@SerialName("file.remove")
+@Serializable
 internal data class RemoveFromFile(
     override val path: String,
     override val seq: Int,
-    val startOffest: Int,
+    val startOffset: Int,
     val endOffset: Int
 ) : FileRequest
 
+@SerialName("file.create")
+@Serializable
 internal data class CreateFileRequest(
     override val path: String,
     override val seq: Int,
     val name: String
+) : FileRequest
+
+@SerialName("file.open")
+@Serializable
+internal data class OpenFileRequest(
+    override val path: String,
+    override val seq: Int,
 ) : FileRequest
 
 /*
@@ -47,10 +68,11 @@ internal data class CreateFileRequest(
  * Responses
  *
  */
-internal interface Response {
+internal sealed interface Response {
     val seq: Int
 }
 
+@Serializable
 internal data class GenericResponse(
     override val seq: Int,
     val content: String

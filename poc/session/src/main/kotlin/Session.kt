@@ -1,5 +1,3 @@
-import executor.ExecutorPort
-import lsp.LspPort
 import java.io.File
 import java.net.URLClassLoader
 
@@ -7,8 +5,8 @@ import java.net.URLClassLoader
  * Session class containing
  */
 internal class Session(
-    private val lspPorts: Map<Language, LspPort>,
-    private val execPort: Map<Language, ExecutorPort>
+//    private val lspPorts: Map<Language, LspPort>,
+//    private val execPort: Map<Language, ExecutorPort>
 ) {
     private val plugins = mutableListOf<Plugin>()
 
@@ -18,6 +16,10 @@ internal class Session(
         if (activeFiles[filePath] == null) activeFiles[filePath] = ActiveFile.fromPath(filePath)
 
         return activeFiles[filePath]!!
+    }
+
+    fun commitActiveFiles() {
+        activeFiles.values.forEach { it.commit() }
     }
 
     /**
@@ -39,19 +41,29 @@ internal class Session(
      * Virtual file that only lives in memory
      */
     fun createVirtualFile(name: String) {
-        activeFiles[name] = ActiveFile("")
+        activeFiles[name] = ActiveFile("__VIRT__", "")
     }
 
     fun processRequest(request: Request): GenericResponse {
         when (request) {
-            is AddInFile -> {
+            is AddInFileRequest -> {
                 val activeFile = activeFiles[request.path] ?: return GenericResponse(request.seq, "Not found")
-                activeFile.insertText(request.offest, request.content)
+                activeFile.insertText(request.offset, request.content)
                 return GenericResponse(request.seq, "ok")
             }
             is RemoveFromFile -> {
                 val activeFile = activeFiles[request.path] ?: return GenericResponse(request.seq, "Not found")
-                activeFile.removeTest(request.startOffest, request.endOffset)
+                activeFile.removeTest(request.startOffset, request.endOffset)
+                return GenericResponse(request.seq, "ok")
+            }
+            is CreateFileRequest -> {
+                println("creating file")
+                createFile(request.path, request.name)
+                return GenericResponse(request.seq, "ok")
+            }
+            is OpenFileRequest -> {
+                println("opening file")
+                openReadFile(request.path)
                 return GenericResponse(request.seq, "ok")
             }
             else -> throw Exception("NOT SUPPORTED ")
