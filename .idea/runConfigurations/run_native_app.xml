@@ -6,8 +6,8 @@
       <script value="tauri" />
       <script value="dev" />
     </scripts>
-    <node-interpreter value="/nix/store/8m69vix85j5wkk9fcfszic6x5vxpjsbr-profile/bin/bun" />
-    <package-manager value="/nix/store/8m69vix85j5wkk9fcfszic6x5vxpjsbr-profile/bin/bun" />
+    <node-interpreter value="$USER_HOME$/.bun/bin/bun" />
+    <package-manager value="/usr/bin/npm" />
     <envs>
       <env name="WEBKIT_DISABLE_COMPOSITING_MODE" value="1" />
     </envs>
