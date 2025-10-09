@@ -1,5 +1,3 @@
-package org.aperture.session
-
 internal interface Request {
     val seq: Int
 }

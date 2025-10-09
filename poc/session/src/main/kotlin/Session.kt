@@ -1,5 +1,3 @@
-package org.aperture.session
-
 import executor.ExecutorPort
 import lsp.LspPort
 import java.io.File

@@ -1,6 +1,6 @@
 package lsp
 
-import org.aperture.session.Plugin
+import Plugin
 
 interface LspPort : Plugin {
 

@@ -1,6 +1,6 @@
 package executor
 
-import org.aperture.session.Plugin
+import Plugin
 
 interface ExecutorPort : Plugin {
 
