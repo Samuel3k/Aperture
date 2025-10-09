@@ -13,13 +13,14 @@ import React from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
 import { styled } from "@mui/material/styles";
-import { Box, IconButton } from "@mui/material";
+import { Box } from "@mui/material";
 
 import SettingsIcon from "@mui/icons-material/Settings";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import HomeIcon from "@mui/icons-material/Home";
 
-import { DevTerminal } from "../components/DevTerminal";
+import { DevTerminal } from "../../components/DevTerminal";
+import { SideBarButton } from "../../components/SideBarButton";
 
 function Dev() {
   const navigate = useNavigate();
@@ -54,13 +55,13 @@ function Dev() {
               }}
             >
               <SideBarButton onClick={() => navigate("/select-project")}>
-                <HomeIcon sx={{ fontSize: 40 }} />
+                <HomeIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton>
-                <PlayArrowIcon sx={{ fontSize: 40 }} />
+                <PlayArrowIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton>
-                <SettingsIcon sx={{ fontSize: 40 }} />
+                <SettingsIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
             </Box>
           </DevPanel>
@@ -118,11 +119,6 @@ const DevPanel = styled(Box)(({ theme }) => ({
   borderWidth: 1,
   borderStyle: "solid",
   overflow: "hidden",
-}));
-
-const SideBarButton = styled(IconButton)(() => ({
-  borderRadius: 8,
-  margin: "8px 0",
 }));
 
 function lineNumbers(code: string) {
