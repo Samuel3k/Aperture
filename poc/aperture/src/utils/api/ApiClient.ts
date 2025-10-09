@@ -31,6 +31,13 @@ export interface ApiClient {
    */
   saveConfig(content: string, fileName: string): Promise<any>;
 
+  /**
+   * Retrieve client config
+   * @param {string} fileName - The name of the config file to read
+   * @returns {Promise<string>} - The content of the config file
+   */
+  readConfig(fileName: string): Promise<string>;
+
 }
 
 //TODO: Update types for responses

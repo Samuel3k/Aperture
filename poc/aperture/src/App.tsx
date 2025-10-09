@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import ProjectSelection from "./pages/ProjectSelection";
 import Register from "./pages/Register";
 import ViewSelection from "./pages/ViewSelection";
+import ClientConfigEdit from "./pages/ClientConfigEdit";
 
 const theme = createTheme({
   palette: {
@@ -25,6 +26,7 @@ function App() {
           <Route path="/select-project" element={<ProjectSelection />} />
           <Route path="/select-view" element={<ViewSelection />} />
           <Route path="/dev" element={<Dev />} />
+          <Route path="/client-config" element={<ClientConfigEdit /> } />
         </Routes>
       </ThemeProvider>
     </BrowserRouter>
