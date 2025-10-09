@@ -1,6 +1,6 @@
 package lsp
 
-import Plugin
+import plugin.Plugin
 
 interface LspPort : Plugin {
 

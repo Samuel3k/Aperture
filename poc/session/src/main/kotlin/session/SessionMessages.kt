@@ -1,3 +1,5 @@
+package session
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

@@ -1,6 +1,6 @@
 package executor
 
-import Plugin
+import plugin.Plugin
 
 interface ExecutorPort : Plugin {
 

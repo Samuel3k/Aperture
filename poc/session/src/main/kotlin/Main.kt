@@ -1,4 +1,4 @@
-import ApertureJson.json
+import session.ApertureJson.json
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -11,6 +11,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import session.GenericResponse
+import session.Request
+import session.Response
+import session.Session
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {

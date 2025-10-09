@@ -1,12 +1,16 @@
+package session
+
+import fs.ActiveFile
+import plugin.Plugin
 import java.io.File
 import java.net.URLClassLoader
 
 /**
- * Session class containing
+ * session.Session class containing
  */
 internal class Session(
-//    private val lspPorts: Map<Language, LspPort>,
-//    private val execPort: Map<Language, ExecutorPort>
+//    private val lspPorts: Map<plugin.Language, LspPort>,
+//    private val execPort: Map<plugin.Language, ExecutorPort>
 ) {
     private val plugins = mutableListOf<Plugin>()
 

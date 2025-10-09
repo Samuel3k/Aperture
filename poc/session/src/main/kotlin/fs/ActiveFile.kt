@@ -1,3 +1,5 @@
+package fs
+
 import java.io.File
 
 class ActiveFile(path: String, content: String) {
