@@ -14,23 +14,30 @@ function ClientConfigEdit() {
             .catch((e) => {throw e})
             
     }
-    useEffect(() => {
-        apiClient.readConfig(CONFIG_FILE)
-            .then(res => setContent(res))
-            .catch((e) => {
-                console.log(e);
-            });
-    }, []);
+    // useEffect(() => {
+    //     apiClient.readConfig(CONFIG_FILE)
+    //         .then(res => setContent(res))
+    //         .catch((e) => {
+    //             console.log(e);
+    //         });
+    // }, []);
     return(
-        <Box>
-            <ConfigEditor
-            content={content}
-            setContent={setContent}
-            save={save}
-        />
-        <Button
-            onClick={() => navigate("/")}
-        >Back to login</Button>
+        <Box
+            sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+        >
+            <Box sx={{ height: "80%", flexGrow: 1}}>
+                <ConfigEditor
+                content={content}
+                setContent={setContent}
+                save={save}
+            />
+            </Box>
+            <Box sx={{ height: "20%", flexGrow: 1}}>
+                <Button
+                    onClick={() => navigate("/")}
+                >Back to login</Button>
+            </Box>
+            
         </Box>
         
     )

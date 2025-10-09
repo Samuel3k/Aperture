@@ -77,6 +77,9 @@ function Dev() {
             <PanelGroup direction="vertical">
               <Panel minSize={10} className="Panel" defaultSize={70}>
                 <DevPanel>
+                  <Box
+                  sx={{ height: "100%", overflow: "scroll" }}
+                  >
                   <Editor
                     value={code}
                     onValueChange={(code) => setCode(code)}
@@ -86,11 +89,11 @@ function Dev() {
                     style={{
                       fontFamily: '"JetBrains Mono", monospace',
                       fontSize: 12,
-                      height: "100%",
-                      overflow: "auto",
                     }}
                     className="editor"
                   />
+                  </Box>
+                  
                 </DevPanel>
               </Panel>
               <PanelResizeHandle />
@@ -125,7 +128,7 @@ const SideBarButton = styled(IconButton)(() => ({
   margin: "8px 0",
 }));
 
-function lineNumbers(code: string) {
+export function lineNumbers(code: string) {
   return highlight(code, languages.js)
     .split("\n")
     .map(

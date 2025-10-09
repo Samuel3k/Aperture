@@ -1,0 +1,21 @@
+ .editor {
+    counter-reset: line;
+  }
+
+  .editor #codeArea {
+    outline: none;
+    padding-left: 50px !important;
+  }
+
+  .editor pre {
+    padding-left: 50px !important;
+  }
+
+  .editor .editorLineNumber {
+    position: absolute;
+    left: 0px;
+    color: #cccccc;
+    text-align: right;
+    width: 30px;
+    font-weight: 100;
+  }

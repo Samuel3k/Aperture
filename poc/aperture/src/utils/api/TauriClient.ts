@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke } from '@tauri-apps/api/core';
 
 import { ApiClient } from './ApiClient';
 
@@ -18,10 +18,11 @@ export class TauriClient implements ApiClient {
     // return invoke('register_command', { email, password });
   }
   public async saveConfig(content: string, fileName: string): Promise<any> {
-     return invoke('saveConfig', { content, fileName }).catch((e: any) => {throw e});
+    return invoke('save_config', { content, fileName }).catch((e: any) => {throw e});
   }
   public async readConfig(fileName: string): Promise<string> {
-    return invoke('readConfig', { fileName }).catch((e: any) => {throw e});
+    console.log("here")
+    return invoke('read_config', { fileName }).catch((e: any) => {throw e}) as Promise<string>;
   }
 }
 
