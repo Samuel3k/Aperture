@@ -1,5 +1,3 @@
-package org.aperture.session
-
 import java.io.File
 
 class ActiveFile(content: String) {

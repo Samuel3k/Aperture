@@ -1,4 +1,4 @@
-package org.aperture.session.lsp
+package lsp
 
 import org.aperture.session.Plugin
 

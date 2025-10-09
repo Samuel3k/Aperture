@@ -1,4 +1,4 @@
-package org.aperture.session.executor
+package executor
 
 import org.aperture.session.Plugin
 

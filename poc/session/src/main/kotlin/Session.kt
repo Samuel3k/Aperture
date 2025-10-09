@@ -1,7 +1,7 @@
 package org.aperture.session
 
-import org.aperture.session.executor.ExecutorPort
-import org.aperture.session.lsp.LspPort
+import executor.ExecutorPort
+import lsp.LspPort
 import java.io.File
 import java.net.URLClassLoader
 
