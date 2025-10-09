@@ -2,14 +2,15 @@ package fs
 
 import java.io.File
 
-class ActiveFile(path: String, content: String) {
-    val file = File(path)
+open class ActiveFile(override val path: String, initContent: String?) : ApertureFile() {
+    val file = File(this.path)
 
     var dirty = false
         private set
 
-    var content = content
-       private set
+    init {
+        content = initContent ?: ""
+    }
 
     companion object {
         fun fromPath(path: String): ActiveFile {
@@ -19,18 +20,19 @@ class ActiveFile(path: String, content: String) {
         }
     }
 
-    fun insertText(position: Int, text: String) {
-        content = content.substring(0, position) + text + content.substring(position, content.length)
+    override fun insertText(position: Int, text: String) {
+        super.insertText(position, text)
         dirty = true
     }
 
-    fun removeTest(start: Int, end: Int) {
-        content = content.substring(0, start) + content.substring(end, content.length)
+    override fun removeText(startOffset: Int, endOffset: Int) {
+        super.removeText(startOffset, endOffset)
         dirty = true
     }
 
-    fun commit() {
+    override fun commit():String {
         if (dirty) file.writeText(content)
         dirty = false
+        return content
     }
 }

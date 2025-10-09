@@ -49,7 +49,7 @@ fun main() {
 
                 val savingJob = launch {
                     while (true) {
-                        delay(5.seconds)
+                        delay(2.5.seconds)
                         session.commitActiveFiles()
                     }
                 }
@@ -59,9 +59,7 @@ fun main() {
                         if (frame is Frame.Text) {
                             println("received ${frame.readText()}")
                             val request = json.decodeFromString<Request>(frame.readText())
-
                             val response = session.processRequest(request)
-
                             messageResponseFlow.emit(response)
                         }
                     }

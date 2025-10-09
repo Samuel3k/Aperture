@@ -1,22 +1,18 @@
 package session
 
 import fs.ActiveFile
+import fs.ApertureFile
+import fs.VirtualFile
 import plugin.Plugin
 import java.io.File
 import java.net.URLClassLoader
 
-/**
- * session.Session class containing
- */
-internal class Session(
-//    private val lspPorts: Map<plugin.Language, LspPort>,
-//    private val execPort: Map<plugin.Language, ExecutorPort>
-) {
+internal class Session() {
     private val plugins = mutableListOf<Plugin>()
 
-    private val activeFiles = mutableMapOf<String, ActiveFile>()
+    private val activeFiles = mutableMapOf<String, ApertureFile>()
 
-    fun openReadFile(filePath: String): ActiveFile {
+    fun openReadFile(filePath: String): ApertureFile {
         if (activeFiles[filePath] == null) activeFiles[filePath] = ActiveFile.fromPath(filePath)
 
         return activeFiles[filePath]!!
@@ -43,9 +39,18 @@ internal class Session(
 
     /**
      * Virtual file that only lives in memory
+     * @return the file itself for testing purposes
      */
-    fun createVirtualFile(name: String) {
-        activeFiles[name] = ActiveFile("__VIRT__", "")
+    fun createVirtualFile(name: String, initContent: String? = null): VirtualFile {
+        val virtedName = "__VIRT__/$name"
+        val current = activeFiles[virtedName]
+
+        if (current != null) return current as? VirtualFile ?:
+            throw IllegalStateException("File on path __VIRT__/$name was not virtual file.")
+
+        activeFiles[virtedName] = VirtualFile(name, initContent)
+
+        return activeFiles[virtedName]!! as VirtualFile
     }
 
     fun processRequest(request: Request): GenericResponse {
@@ -57,7 +62,7 @@ internal class Session(
             }
             is RemoveFromFile -> {
                 val activeFile = activeFiles[request.path] ?: return GenericResponse(request.seq, "Not found")
-                activeFile.removeTest(request.startOffset, request.endOffset)
+                activeFile.removeText(request.startOffset, request.endOffset)
                 return GenericResponse(request.seq, "ok")
             }
             is CreateFileRequest -> {
