@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/tauri';
+
 
 import { ApiClient } from './ApiClient';
 
@@ -10,11 +10,11 @@ import { ApiClient } from './ApiClient';
  * bridge. The Rust backend is responsible for all direct network communication.
  */
 export class TauriClient implements ApiClient {
-  public async login(email: string, password: string): Promise<any> {
+  public async login(_email: string, _password: string): Promise<any> {
     // return invoke('login_command', { email, password });
   }
 
-  public async register(email: string, password: string): Promise<any> {
+  public async register(_email: string, _password: string): Promise<any> {
     // return invoke('register_command', { email, password });
   }
 }
