@@ -50,8 +50,8 @@ fn create_default_config(config_path: PathBuf) -> Result<(), String> {
 #[tauri::command]
 fn open_config(
     state: State<'_, Mutex<AppState>>,
-    config_path: PathBuf,
-) -> Result<(), String> {
+    config_path: String,
+) -> Result<String, String> {
     let mut app_state = state.lock().unwrap();
     app_state.config_edit_session = match ConfigEditSession::new(config_path.clone()) {
         Ok(session) => Some(session),
@@ -61,32 +61,10 @@ fn open_config(
         }
     };
 
-    Ok(())
+    Ok(app_state.config_edit_session.cur_string.clone())
 }
 
-#[tauri::command]
-fn save_config(state: State<'_, Mutex<AppState>>) -> Result<(), String> {
-    let app_state = state.lock().unwrap();
-    match &app_state.config_edit_session {
-        Some(session) => {
-            session.save().map_err(|e| e.to_string())?;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
-    }
-}
 
-#[tauri::command]
-fn discard_config(state: State<'_, Mutex<AppState>>) -> Result<(), String> {
-    let app_state = state.lock().unwrap();
-    match &app_state.config_edit_session {
-        Some(session) => {
-            session.discard().map_err(|e| e.to_string())?;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
-    }
-}
 
 #[tauri::command]
 fn update_config_string(

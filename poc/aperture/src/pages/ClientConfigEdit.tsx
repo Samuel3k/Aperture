@@ -10,17 +10,17 @@ function ClientConfigEdit() {
     const [content, setContent] = useState<string>("")
     const navigate = useNavigate();
     async function save() {
-        apiClient.saveConfig(content, CONFIG_FILE)
+        apiClient.commitConfig()
             .catch((e) => {throw e})
             
     }
-    // useEffect(() => {
-    //     apiClient.readConfig(CONFIG_FILE)
-    //         .then(res => setContent(res))
-    //         .catch((e) => {
-    //             console.log(e);
-    //         });
-    // }, []);
+    useEffect(() => {
+        apiClient.readConfig(CONFIG_FILE)
+            .then(res => setContent(res))
+            .catch((e) => {
+                console.log(e);
+            });
+    }, []);
     return(
         <Box
             sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
@@ -28,13 +28,21 @@ function ClientConfigEdit() {
             <Box sx={{ height: "80%", flexGrow: 1}}>
                 <ConfigEditor
                 content={content}
-                setContent={setContent}
+                setContent={async (newContent) => {
+                    setContent(newContent);
+                    apiClient.updateConfigString(newContent)
+                        .catch((e) => console.log(e));
+                }}
                 save={save}
+                validate={apiClient.validateConfig}
             />
             </Box>
             <Box sx={{ height: "20%", flexGrow: 1}}>
                 <Button
-                    onClick={() => navigate("/")}
+                    onClick={() => {
+                        apiClient.endConfigSession();
+                        navigate("/");
+                    }}
                 >Back to login</Button>
             </Box>
             

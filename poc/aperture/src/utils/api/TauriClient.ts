@@ -17,13 +17,22 @@ export class TauriClient implements ApiClient {
   public async register(email: string, password: string): Promise<any> {
     // return invoke('register_command', { email, password });
   }
-  public async saveConfig(content: string, fileName: string): Promise<any> {
-    return invoke('save_config', { content, fileName }).catch((e: any) => {throw e});
+  public async commitConfig(): Promise<any> {
+    return invoke('commit_config').catch((e: any) => {throw e});
   }
   public async readConfig(fileName: string): Promise<string> {
-    console.log("here")
-    return invoke('read_config', { fileName }).catch((e: any) => {throw e}) as Promise<string>;
+    return invoke('open_config', { fileName }).catch((e: any) => {throw e}) as Promise<string>;
   }
+  public async updateConfigString(content: string): Promise<any> {
+    return invoke('update_config_string', { content });
+  }
+  public async validateConfig(): Promise<any> {
+    return invoke('validate_config')
+  }
+  public endConfigSession(): void {
+    invoke('end_config_session');
+  }
+
 }
 
 //TODO: Update types for responses

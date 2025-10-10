@@ -30,8 +30,6 @@ pub struct ConfigEditSession<C: Serialize + DeserializeOwned + PartialEq> {
     /// original config content
     /// (used to check if changes were made to the original file)
     pub original_config: C,
-    /// path to the swap file
-    pub swap_file_path: PathBuf,
     /// the currently edited string
     pub cur_string: String,
 }
@@ -43,14 +41,6 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
             return Err(FeError::FileNotFound);
         }
 
-        // make a copy of the config path with .swap appended
-        let swap_file_path = with_swap_extension(&config_path);
-        if swap_file_path.exists() {
-            return Err(FeError::SwapFileExists);
-        }
-        // copy the content
-        std::fs::copy(&config_path, &swap_file_path).map_err(FeError::Io)?;
-
         // read the original config
         let config_str = std::fs::read_to_string(&config_path).map_err(FeError::Io)?;
         let original_config: C = Config::from_string(&config_str)
@@ -58,21 +48,9 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
 
         Ok(Self {
             original_config,
-            swap_file_path,
             config_path,
             cur_string: config_str,
         })
-    }
-
-    /// save the current string to the swap file
-    /// (this does not validate the config, just saves the string)
-    pub fn save(&self) -> Result<(), FeError> {
-        std::fs::write(&self.swap_file_path, &self.cur_string).map_err(FeError::Io)
-    }
-
-    /// discard the changes by removing the swap file
-    pub fn discard(&self) -> Result<(), FeError> {
-        std::fs::remove_file(&self.swap_file_path).map_err(FeError::Io)
     }
 
     /// validate the current string as config
@@ -96,8 +74,7 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
         }
     }
 
-    /// commit the changes by replacing the original file with the swap file
-    /// * will remove the swap file
+    /// commit the changes by writing to the original file
     /// * will validate the config before committing
     pub fn commit(&self) -> Result<(), FeError> {
         // validate the current string
@@ -108,11 +85,7 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
             return Err(FeError::OriginalChanged);
         }
 
-        // remove the original file
-        std::fs::remove_file(&self.config_path).map_err(FeError::Io)?;
-
-        // replace the original file with the swap file
-        std::fs::rename(&self.swap_file_path, &self.config_path).map_err(FeError::Io)
+        std::fs::write(&self.config_path, &self.cur_string).map_err(FeError::Io)
     }
 }
 

@@ -24,19 +24,35 @@ export interface ApiClient {
   register(email: string, password: string): Promise<any>;
 
   /**
-   * Saves a client config
-   * @param {string} content - The text content that should be saved to the config file.
-   * @param {string} fileName - The name of the config file to write to.
+   * Saves the client config that is currently being edited
    * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
    */
-  saveConfig(content: string, fileName: string): Promise<any>;
+  commitConfig(): Promise<any>;
 
   /**
-   * Retrieve client config
+   * Retrieve client config and start a config editing session
    * @param {string} fileName - The name of the config file to read
    * @returns {Promise<string>} - The content of the config file
    */
   readConfig(fileName: string): Promise<string>;
+
+  /**
+   * Update the content of the config that is currently being edited
+   * @param {string} content - This will be the new content of the config
+   * @returns {Promise<any>} - Promise that resolves in success after writing or in error if not editing anything
+   */
+  updateConfigString(content: string): Promise<any>;
+
+  /**
+   * Validate that the config currently being edited is valid
+   * @returns {Promise<any>} - Promise that resolves in success or in error if the config is invalid
+   */
+  validateConfig(): Promise<any>;
+
+  /**
+   * Ends the current client config editing session
+   */
+  endConfigSession(): void;
 
 }
 

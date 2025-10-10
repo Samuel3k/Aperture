@@ -8,7 +8,8 @@ import { lineNumbers } from "../pages/Dev";
 interface ConfigEditorProps {
     save: () => Promise<void>,
     content: string,
-    setContent: (x: string) => void
+    setContent: (x: string) => Promise<void>
+    validate: () => Promise<boolean>
 }
 
 export const ConfigEditor = (props: ConfigEditorProps) => {
