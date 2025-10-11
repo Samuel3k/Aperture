@@ -3,30 +3,24 @@ import { ConfigEditor } from "../components/ConfigEditor";
 import apiClient from "../utils/api/ApiClientFactory";
 import { Box, Button } from "@mui/material";
 import { useNavigate } from "react-router";
-import { warn, debug, trace, info, error } from '@tauri-apps/plugin-log';
+import { error } from '@tauri-apps/plugin-log';
 
 const CONFIG_FILE: string = "default.conf";
+
+
 
 function ClientConfigEdit() {
     const [content, setContent] = useState<string>("")
     const navigate = useNavigate();
-    async function save() {
-        apiClient.commitConfig()
-            .catch((e) => {throw e}); 
-    }
     useEffect(() => {
-        error("here");
         apiClient.readConfig(CONFIG_FILE)
-            .then((res) =>{
-                error("got here");
-                setContent(res);
-            } )
-            .catch((e) => {
-                error(e);
+            .then(setContent)
+            .catch((_) => {
                 apiClient.createDefaultConfig(CONFIG_FILE).then(() => {
                     apiClient.readConfig(CONFIG_FILE)
-                    .then(res => setContent(res))
-                })
+                    .then(setContent)
+                    .catch(e => error("Cannot read default config: " + e))
+                }).catch(e => error("Cannot create default config at " + CONFIG_FILE + ": " + e));
                 
             });
     }, []);
@@ -42,17 +36,8 @@ function ClientConfigEdit() {
                     apiClient.updateConfigString(newContent)
                         .catch((e) => error(e));
                 }}
-                save={save}
-                validate={async () => {
-                    try {
-                        await apiClient.validateConfig();
-                        return true;
-                    } catch (e: any) {
-                        error(e.toString());
-                        return false;
-                    }
-                    }
-                }
+                save={apiClient.commitConfig}
+                validate={apiClient.validateConfig}
             />
             </Box>
             <Box sx={{ height: "20%", flexGrow: 1}}>

@@ -7,7 +7,6 @@
 use std::error::Error;
 use std::fmt::Display;
 use std::fmt::Formatter;
-use std::path::Path;
 use std::path::PathBuf;
 
 use aperture_lib::config::Config;
@@ -85,18 +84,11 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
             return Err(FeError::OriginalChanged);
         }
 
-        std::fs::write(&self.config_path, &self.cur_string).map_err(FeError::Io)
+        std::fs::write(&self.config_path, &self.cur_string).map_err(FeError::Io)?;
+        Ok(())
     }
 }
 
-fn with_swap_extension(path: &Path) -> PathBuf {
-    let new_name = path
-        .file_name()
-        .and_then(|n| n.to_str())
-        .map(|n| format!("{n}.swap"))
-        .expect("invalid UTF-8 in file name");
-    path.with_file_name(new_name)
-}
 
 impl Display for FeError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {

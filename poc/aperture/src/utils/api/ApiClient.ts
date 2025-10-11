@@ -57,6 +57,8 @@ export interface ApiClient {
 
   /**
    * Create a default config
+   * @param {string} filePath - The path where the default config should be created
+   * @returns {Promise<any>} - Promise that resolves in success or in error if config cannot be written
    */
   createDefaultConfig(filePath: string): Promise<void>;
 

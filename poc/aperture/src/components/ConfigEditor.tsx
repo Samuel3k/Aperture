@@ -8,15 +8,16 @@ interface ConfigEditorProps {
   save: () => Promise<void>;
   content: string;
   setContent: (x: string) => Promise<void>;
-  validate: () => Promise<boolean>;
+  validate: () => Promise<void>;
 }
 
-export const ConfigEditor = (props: ConfigEditorProps) => {
+export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEditorProps) => {
   const [openSuccess, setOpenSuccess] = useState<boolean>(false);
   const [openError, setOpenError] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
-  const [isValid, setIsValid] = useState<boolean | null>(null);
+  const [isValid, setIsValid] = useState<boolean>(true);
+  const [unsaved, setUnsaved] = useState<boolean>(false);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const VALIDATION_DELAY = 800;
@@ -27,26 +28,22 @@ export const ConfigEditor = (props: ConfigEditorProps) => {
     }
 
     typingTimeoutRef.current = setTimeout(() => {
-      props
-        .validate()
-        .then((valid) => setIsValid(valid))
-        .catch((e) => {
-          setIsValid(false);
-          console.error("Validation error:", e);
-        });
+      validate()
+        .then(() => setIsValid(true))
+        .catch(() => setIsValid(false));
     }, VALIDATION_DELAY);
 
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
-  }, [props.content]);
+  }, [content, validate]);
 
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <Box sx={{ flexGrow: 1, overflow: "scroll" }}>
         <Editor
-          value={props.content}
-          onValueChange={props.setContent}
+          value={content}
+          onValueChange={handleChange}
           style={{
             fontFamily: '"JetBrains Mono", monospace',
             fontSize: 12,
@@ -58,12 +55,19 @@ export const ConfigEditor = (props: ConfigEditorProps) => {
           textareaId="codeArea"
         />
       </Box>
-      {isValid
-        ? <Typography color="sucess">Config is valid!</Typography>
-        : <Typography color="error">Config invalid</Typography>
-      }
+      {isValid ? (
+        <Typography color="success">Config is valid!</Typography>
+      ) : (
+        <Typography color="error">Config invalid!</Typography>
+      )}
+      {unsaved ? (
+        <Typography color="error">*You have unsaved changes!</Typography>
+      ) : (
+        <Typography>All changes saved</Typography>
+      )}
       <Button
         onClick={handleSave}
+        disabled={!unsaved}
         variant="contained"
         sx={{ mt: 1, alignSelf: "flex-start" }}
       >
@@ -75,32 +79,45 @@ export const ConfigEditor = (props: ConfigEditorProps) => {
         onClose={() => setOpenSuccess(false)}
       >
         <Alert
-    onClose={() => setOpenSuccess(false)}
-    severity="success"
-    variant="filled"
-    sx={{ width: '100%' }}
-  >
-    This is a success Alert inside a Snackbar!
-  </Alert>
-        </Snackbar>
+          onClose={() => setOpenSuccess(false)}
+          severity="success"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          Successfully saved config!
+        </Alert>
+      </Snackbar>
       <Snackbar
         open={openError}
         autoHideDuration={2000}
         onClose={() => setOpenError(false)}
-        message={"Error saving config:" + errorMessage}
-        color="error"
       >
-        </Snackbar>
+        <Alert
+          onClose={() => setOpenError(false)}
+          severity="error"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {"Error saving config:" + errorMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 
   function handleSave(): void {
-    props
-      .save()
-      .then(() => setOpenSuccess(true))
+    save()
+      .then(() => {
+        setOpenSuccess(true);
+        setUnsaved(false);
+      })
       .catch((e) => {
         setErrorMessage(e.toString());
         setOpenError(true);
       });
+  }
+
+  function handleChange(newContent: string) {
+    setUnsaved(true);
+    setContent(newContent);
   }
 };

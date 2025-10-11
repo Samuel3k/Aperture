@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
 import { ApiClient } from './ApiClient';
-import { info } from '@tauri-apps/plugin-log';
+import { error, info } from '@tauri-apps/plugin-log';
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -19,13 +19,12 @@ export class TauriClient implements ApiClient {
     // return invoke('register_command', { email, password });
   }
   public async commitConfig(): Promise<any> {
-    return invoke('commit_config').catch((e: any) => {throw e});
+    return invoke('commit_config');
   }
   public async readConfig(fileName: string): Promise<string> {
     return invoke('open_config', { configPath: fileName }).catch((e: any) => {throw e}) as Promise<string>;
   }
   public async updateConfigString(content: string): Promise<any> {
-    info("updatecontent")
     return invoke('update_config_string', { newString: content });
   }
   public async validateConfig(): Promise<any> {
