@@ -65,6 +65,13 @@ internal data class OpenFileRequest(
     override val seq: Int,
 ) : FileRequest
 
+@SerialName("file.close")
+@Serializable
+internal data class CloseFileRequest(
+    override val path: String,
+    override val seq: Int,
+) : FileRequest
+
 /*
  *
  * Responses
