@@ -17,6 +17,7 @@ pub mod state;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_log::Builder::new().build())
         .setup(|app| {
             app.manage(Mutex::new(AppState::default()));
             Ok(())
@@ -25,8 +26,6 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             create_default_config,
             open_config,
-            save_config,
-            discard_config,
             update_config_string,
             validate_config,
             commit_config,
@@ -43,7 +42,8 @@ fn create_default_config(config_path: PathBuf) -> Result<(), String> {
     let config_str = Config::format_string(&default_config).unwrap();
 
     let mut file = std::fs::File::create(config_path).map_err(|e| e.to_string())?;
-    file.write_all(config_str.as_bytes()).map_err(|e| e.to_string())?;
+    file.write_all(config_str.as_bytes())
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -53,7 +53,8 @@ fn open_config(
     config_path: String,
 ) -> Result<String, String> {
     let mut app_state = state.lock().unwrap();
-    app_state.config_edit_session = match ConfigEditSession::new(config_path.clone()) {
+    app_state.config_edit_session = match ConfigEditSession::new(config_path.clone().into())
+    {
         Ok(session) => Some(session),
         Err(e) => {
             debug!("Error opening config: {:?}", e);
@@ -61,10 +62,13 @@ fn open_config(
         }
     };
 
-    Ok(app_state.config_edit_session.cur_string.clone())
+    Ok(app_state
+        .config_edit_session
+        .as_ref()
+        .unwrap()
+        .cur_string
+        .clone())
 }
-
-
 
 #[tauri::command]
 fn update_config_string(

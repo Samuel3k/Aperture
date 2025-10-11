@@ -1,3 +1,4 @@
+import { info } from '@tauri-apps/plugin-log';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -43,6 +44,9 @@ export class WebApiClient implements ApiClient {
   }
   public async updateConfigString(_content: string): Promise<any> {
     
+  }
+  public async createDefaultConfig(_filePath: string): Promise<void> {
+      
   }
 }
 

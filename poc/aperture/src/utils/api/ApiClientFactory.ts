@@ -14,7 +14,7 @@ declare global {
  * @returns {boolean} True if in Tauri, false otherwise.
  */
 const isTauri = (): boolean => {
-  return window.__TAURI__ !== undefined;
+  return '__TAURI_INTERNALS__' in window;
 };
 
 /**

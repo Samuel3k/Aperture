@@ -54,6 +54,13 @@ export interface ApiClient {
    */
   endConfigSession(): void;
 
+
+  /**
+   * Create a default config
+   */
+  createDefaultConfig(filePath: string): Promise<void>;
+
+
 }
 
 //TODO: Update types for responses

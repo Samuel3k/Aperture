@@ -3,6 +3,7 @@ import { ConfigEditor } from "../components/ConfigEditor";
 import apiClient from "../utils/api/ApiClientFactory";
 import { Box, Button } from "@mui/material";
 import { useNavigate } from "react-router";
+import { warn, debug, trace, info, error } from '@tauri-apps/plugin-log';
 
 const CONFIG_FILE: string = "default.conf";
 
@@ -11,14 +12,22 @@ function ClientConfigEdit() {
     const navigate = useNavigate();
     async function save() {
         apiClient.commitConfig()
-            .catch((e) => {throw e})
-            
+            .catch((e) => {throw e}); 
     }
     useEffect(() => {
+        error("here");
         apiClient.readConfig(CONFIG_FILE)
-            .then(res => setContent(res))
+            .then((res) =>{
+                error("got here");
+                setContent(res);
+            } )
             .catch((e) => {
-                console.log(e);
+                error(e);
+                apiClient.createDefaultConfig(CONFIG_FILE).then(() => {
+                    apiClient.readConfig(CONFIG_FILE)
+                    .then(res => setContent(res))
+                })
+                
             });
     }, []);
     return(
@@ -31,10 +40,19 @@ function ClientConfigEdit() {
                 setContent={async (newContent) => {
                     setContent(newContent);
                     apiClient.updateConfigString(newContent)
-                        .catch((e) => console.log(e));
+                        .catch((e) => error(e));
                 }}
                 save={save}
-                validate={apiClient.validateConfig}
+                validate={async () => {
+                    try {
+                        await apiClient.validateConfig();
+                        return true;
+                    } catch (e: any) {
+                        error(e.toString());
+                        return false;
+                    }
+                    }
+                }
             />
             </Box>
             <Box sx={{ height: "20%", flexGrow: 1}}>
