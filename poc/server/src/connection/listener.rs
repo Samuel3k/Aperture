@@ -1,15 +1,15 @@
-//! connection handler daemon process
+//! connection handler listening process
 
 use anyhow::Result;
 use anyhow::anyhow;
-use aperture_server::config::ServerConfig;
-use aperture_server::connection::handler::ConnectionHandler;
 use tokio::net::TcpListener;
 use tracing::info;
 use tracing::log::debug;
 
-#[tokio::main]
-async fn main() -> Result<()> {
+use crate::config::ServerConfig;
+use crate::connection::handler::ConnectionHandler;
+
+pub async fn run() -> Result<()> {
     // Initialize tracing subscriber for logging
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::DEBUG)
