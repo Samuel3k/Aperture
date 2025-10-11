@@ -6,7 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import session.*
 import java.io.File
 
-internal class FileManager(val fileOpDelay: Long = 0) {
+internal class FileManager(private val fileOpDelay: Long = 0) {
     private val openedFiles = mutableMapOf<String, ApertureFile>()
 
     /**
@@ -54,6 +54,9 @@ internal class FileManager(val fileOpDelay: Long = 0) {
             }
         }
     }
+
+    fun readOpenedFile(path: String, isVirtualFile: Boolean = false): String? =
+        if (isVirtualFile) openedFiles["$VIRT_PSEUDO_ROOT/$path"]?.content else openedFiles[path]?.content
 
     /**
      *

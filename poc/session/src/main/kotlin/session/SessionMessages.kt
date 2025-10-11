@@ -10,16 +10,20 @@ internal sealed interface Request {
 
 @SerialName("lsp")
 @Serializable
-internal sealed interface LSPRequest : Request {
-    val lspVersion: Int
+internal sealed interface LspRequest : Request {
+    val language: String
+    val isVirtualFile: Boolean
 }
 
 @SerialName("lsp.definition")
 @Serializable
-internal data class LSPDefinitionRequest(
-    override val lspVersion: Int,
+internal data class LspDefinitionRequest(
     override val seq: Int,
-) : LSPRequest
+    override val language: String,
+    override val isVirtualFile: Boolean,
+    val varName: String,
+    val path: String,
+) : LspRequest
 
 /*
  *
