@@ -1,12 +1,39 @@
 package fs
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
 /**
  * File managed by Aperture session.
  */
-internal abstract class ApertureFile {
+internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0) {
     abstract val path: String
     var content: String = ""
         protected set
+
+    val job: Job = cs.launch {
+        try {
+            while (isActive) {
+                if (hasPendingOperations) {
+                    val res = executeNextOperation()
+                    // operation was executed
+                    if (res != null) {
+                        operations.forEach {
+                            if (it.offset >= res.mutatingPosition) it.updateOffset(res.mutatedLength)
+                        }
+                    }
+                }
+                delay(10 + executeDelay)
+            }
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+
+    fun dispose() = job.cancel()
 
     /**
      * set of pseudo-atomic operations
@@ -19,7 +46,7 @@ internal abstract class ApertureFile {
     /**
      * Enqueues an operation if the operation is valid at the moment
      */
-    open fun addOperation(operation: FileOperation) {
+    fun addOperation(operation: FileOperation) {
         operations.add(operation)
     }
 
@@ -27,23 +54,29 @@ internal abstract class ApertureFile {
      * Executes the next operation if it is not empty.
      * If the operation that is polled is not valid, it will be dropped
      */
-    fun executeNextOperation() = operations.removeFirstOrNull()?.let {
-        if (it.validFor(this)) it.execute(this)
+    open suspend fun executeNextOperation(): ExecutionResult? = operations.removeFirstOrNull()?.let {
+        return if (it.validFor(this)) it.execute(this) else null
     }
 
     /**
      * Commit changes to the (virtual) file system.
      */
-    abstract fun commit(): String
+    abstract suspend fun commit(): String
 
     internal interface FileOperation {
+        val offset: Int
         /**
          * @return the
          */
-        fun execute(file: ApertureFile)
-        fun updateOffset(newOffset: Int)
+        fun execute(file: ApertureFile): ExecutionResult
+        fun updateOffset(offsetDelta: Int)
         fun validFor(file: ApertureFile): Boolean
     }
+
+    internal class ExecutionResult(
+        val mutatingPosition: Int,
+        val mutatedLength: Int
+    )
 
     /**
      * Insert text at a position at the file
@@ -53,15 +86,20 @@ internal abstract class ApertureFile {
         offset: Int,
         val text: String
     ): FileOperation {
-        var offset = offset
+        override var offset = offset
             private set
 
-        override fun execute(file: ApertureFile) {
+        override fun execute(file: ApertureFile): ExecutionResult {
             file.content = file.content.substring(0, offset) + text + file.content.substring(offset, file.content.length)
+
+            return ExecutionResult(
+                offset,
+                text.length
+            )
         }
 
-        override fun updateOffset(newOffset: Int) {
-            offset = newOffset
+        override fun updateOffset(offsetDelta: Int) {
+            offset += offsetDelta
         }
 
         override fun validFor(file: ApertureFile): Boolean = offset >= 0 && offset <= file.content.length
@@ -74,21 +112,30 @@ internal abstract class ApertureFile {
      */
     internal class Deletion(
         startOffset: Int,
-        val endOffset: Int
+        endOffset: Int
     ): FileOperation {
-        var startOffset = startOffset
+        override var offset = startOffset
             private set
 
-        override fun execute(file: ApertureFile) {
+        var endOffset = endOffset
+            private set
+
+        override fun execute(file: ApertureFile): ExecutionResult {
             file.content =
-                file.content.substring(0, startOffset) + file.content.substring(endOffset, file.content.length)
+                file.content.substring(0, offset) + file.content.substring(endOffset, file.content.length)
+
+            return ExecutionResult(
+                offset,
+                -(endOffset-offset)
+            )
         }
 
-        override fun updateOffset(newOffset: Int) {
-            startOffset = newOffset
+        override fun updateOffset(offsetDelta: Int) {
+            offset += offsetDelta
+            endOffset += offsetDelta
         }
 
         override fun validFor(file: ApertureFile): Boolean =
-            startOffset in 0 ..< endOffset && endOffset < file.content.length
+            offset in 0 ..< endOffset && endOffset < file.content.length
     }
 }

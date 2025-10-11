@@ -1,14 +1,18 @@
-package session
+package fs
 
-import fs.FileManager
-import fs.toVirtedPath
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Timeout
+import session.AddInFileRequest
+import session.RemoveFromFile
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FileRequestTest {
 
     @Test
-    fun `create a file and edit it`() {
+    @Timeout(value = 500, unit = TimeUnit.MILLISECONDS)
+    fun `create a file and edit it`() = runBlocking {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file")
         val request = AddInFileRequest("file".toVirtedPath(), 1, 0, "Some content in the file.")
@@ -17,10 +21,12 @@ class FileRequestTest {
         while (tested.hasPendingOperations) tested.executeNextOperation()
 
         assertEquals("Some content in the file.", tested.content)
+        tested.dispose()
     }
 
     @Test
-    fun `create a file and edit multiple times`() {
+    @Timeout(value = 500, unit = TimeUnit.MILLISECONDS)
+    fun `create a file and edit multiple times`() = runBlocking {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file.js")
         val path = "file.js".toVirtedPath()
@@ -38,10 +44,12 @@ class FileRequestTest {
             a += 12;
             console.log(a);
         """.trimIndent(), tested.content)
+        tested.dispose()
     }
 
     @Test
-    fun `remove content from a file`() {
+    @Timeout(value = 500, unit = TimeUnit.MILLISECONDS)
+    fun `remove content from a file`() = runBlocking {
         val fileManager = FileManager()
         val path = "file.js".toVirtedPath()
         val tested = fileManager.createVirtualFile("file.js", """
@@ -60,10 +68,12 @@ class FileRequestTest {
                 name: "Kiril"
             }
         """.trimIndent(), tested.content)
+        tested.dispose()
     }
 
     @Test
-    fun `remove content from a file and write new content`() {
+    @Timeout(value = 500, unit = TimeUnit.MILLISECONDS)
+    fun `remove content from a file and write new content`() = runBlocking {
         val fileManager = FileManager()
         val path = "file.js".toVirtedPath()
         val tested = fileManager.createVirtualFile("file.js", """
@@ -84,5 +94,6 @@ class FileRequestTest {
                 age: 21
             }
         """.trimIndent(), tested.content)
+        tested.dispose()
     }
 }

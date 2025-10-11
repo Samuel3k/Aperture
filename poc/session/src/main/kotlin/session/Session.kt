@@ -10,7 +10,7 @@ internal class Session(
 ) {
     private val plugins = mutableListOf<Plugin>()
 
-    fun processRequest(request: Request): GenericResponse {
+    suspend fun processRequest(request: Request): GenericResponse {
         when (request) {
             is FileRequest -> return fileManager.handle(request)
             else -> throw Exception("NOT SUPPORTED ")
@@ -28,5 +28,9 @@ internal class Session(
             plugins.add(pluginInstance)
         }
         return plugins
+    }
+
+    fun stop() {
+        fileManager.dispose()
     }
 }

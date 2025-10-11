@@ -16,6 +16,7 @@ import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
+import java.lang.Exception
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {
@@ -50,10 +51,12 @@ fun main() {
                 }
 
                 val savingJob = launch {
-                    while (true) {
-                        delay(2.5.seconds)
-                        session.fileManager.commitActiveFiles()
-                    }
+                    try {
+                        while (true) {
+                            delay(2.5.seconds)
+                            session.fileManager.commitActiveFiles()
+                        }
+                    } catch (e: Exception) {}
                 }
 
                 runCatching {
