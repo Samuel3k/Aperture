@@ -2,7 +2,7 @@ import { Box, Snackbar, Button, Typography, Alert } from "@mui/material";
 import Editor from "react-simple-code-editor";
 import { useEffect, useRef, useState } from "react";
 import "./ConfigEditor.css";
-import { lineNumbers } from "../pages/Dev";
+import { lineNumbers } from "../pages/dev/Dev";
 import { DevPanel } from "./DevPanel";
 
 interface ConfigEditorProps {
