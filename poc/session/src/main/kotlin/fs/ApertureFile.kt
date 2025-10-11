@@ -26,7 +26,7 @@ abstract class ApertureFile {
     }
 
     /**
-     * Commit changes to (virtual) file system.
+     * Commit changes to the (virtual) file system.
      */
     abstract fun commit(): String
 }

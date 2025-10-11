@@ -2,6 +2,10 @@ package fs
 
 import java.io.File
 
+/**
+ * File loaded in memory and managed by Aperture session paired to an exising file in the file system.
+ * @see VirtualFile for a file purely existing in memory (for tests or lightweight text-editor operations)
+ */
 open class ActiveFile(override val path: String, initContent: String?) : ApertureFile() {
     val file = File(this.path)
 
