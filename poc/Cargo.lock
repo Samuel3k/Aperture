@@ -133,13 +133,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "aperture_session"
-version = "0.0.1"
-dependencies = [
- "aperture_lib",
-]
-
-[[package]]
 name = "arrayvec"
 version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"

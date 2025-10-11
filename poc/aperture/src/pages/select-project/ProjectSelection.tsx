@@ -14,8 +14,8 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { AvatarMenu } from "../components/AvatarMenu";
-import { NewProjectModal } from "../components/NewProjectModal";
+import { AvatarMenu } from "../../components/AvatarMenu";
+import { NewProjectModal } from "./NewProjectModal";
 
 // Mock data for projects
 const projects = [
