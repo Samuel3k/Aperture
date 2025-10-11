@@ -3,6 +3,7 @@ import Editor from "react-simple-code-editor";
 import { useEffect, useRef, useState } from "react";
 import "./ConfigEditor.css";
 import { lineNumbers } from "../pages/Dev";
+import { DevPanel } from "./DevPanel";
 
 interface ConfigEditorProps {
   save: () => Promise<void>;
@@ -41,6 +42,7 @@ export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEdit
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <Box sx={{ flexGrow: 1, overflow: "scroll" }}>
+        <DevPanel>
         <Editor
           value={content}
           onValueChange={handleChange}
@@ -54,6 +56,8 @@ export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEdit
           className="editor"
           textareaId="codeArea"
         />
+        </DevPanel>
+        
       </Box>
       {isValid ? (
         <Typography color="success">Config is valid!</Typography>

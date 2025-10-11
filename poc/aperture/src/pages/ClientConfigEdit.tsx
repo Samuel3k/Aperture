@@ -26,7 +26,7 @@ function ClientConfigEdit() {
     }, []);
     return(
         <Box
-            sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+            sx={{ height: "100vh", display: "flex", flexDirection: "column", padding: "10px" }}
         >
             <Box sx={{ height: "80%", flexGrow: 1}}>
                 <ConfigEditor
@@ -39,13 +39,15 @@ function ClientConfigEdit() {
                 save={apiClient.commitConfig}
                 validate={apiClient.validateConfig}
             />
+                
             </Box>
-            <Box sx={{ height: "20%", flexGrow: 1}}>
+            <Box sx={{ height: "20%", flexGrow: 1, marginTop: "16px"}}>
                 <Button
                     onClick={() => {
                         apiClient.endConfigSession();
                         navigate("/");
                     }}
+                    variant="contained"
                 >Back to login</Button>
             </Box>
             

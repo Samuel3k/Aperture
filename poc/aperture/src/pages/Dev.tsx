@@ -20,6 +20,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import HomeIcon from "@mui/icons-material/Home";
 
 import { DevTerminal } from "../components/DevTerminal";
+import { DevPanel } from "../components/DevPanel";
 
 function Dev() {
   const navigate = useNavigate();
@@ -113,15 +114,6 @@ function Dev() {
   );
 }
 
-const DevPanel = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
-  height: "100%",
-  width: "100%",
-  borderColor: theme.palette.divider,
-  borderWidth: 1,
-  borderStyle: "solid",
-  overflow: "hidden",
-}));
 
 const SideBarButton = styled(IconButton)(() => ({
   borderRadius: 8,
