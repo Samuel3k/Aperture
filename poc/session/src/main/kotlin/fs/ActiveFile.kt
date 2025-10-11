@@ -6,7 +6,7 @@ import java.io.File
  * File loaded in memory and managed by Aperture session paired to an exising file in the file system.
  * @see VirtualFile for a file purely existing in memory (for tests or lightweight text-editor operations)
  */
-open class ActiveFile(override val path: String, initContent: String?) : ApertureFile() {
+internal class ActiveFile(override val path: String, initContent: String?) : ApertureFile() {
     val file = File(this.path)
 
     var dirty = false
@@ -24,14 +24,9 @@ open class ActiveFile(override val path: String, initContent: String?) : Apertur
         }
     }
 
-    override fun insertText(position: Int, text: String) {
-        super.insertText(position, text)
+    override fun addOperation(operation: FileOperation) {
         dirty = true
-    }
-
-    override fun removeText(startOffset: Int, endOffset: Int) {
-        super.removeText(startOffset, endOffset)
-        dirty = true
+        super.addOperation(operation)
     }
 
     override fun commit():String {

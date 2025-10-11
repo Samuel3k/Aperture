@@ -3,11 +3,11 @@ package fs
 /**
  * Virtual file that does not exist on the file system. Used for tests or simple editors
  * which do not represent any stored file.
- * @param path is the key for identifying the file. This will live under a pseudo-existing __VIRT__ root.
+ * @param path is the key for identifying the file. This will live under a pseudo-existing [VIRT_PSEUDO_ROOT] root.
  * @see ActiveFile for an existing file that does
  */
-class VirtualFile(path: String, initContent: String? = null) : ApertureFile() {
-    override val path: String = "__VIRT__/$path"
+internal class VirtualFile(path: String, initContent: String? = null) : ApertureFile() {
+    override val path: String = path.toVirtedPath()
 
     init {
         content = initContent ?: ""

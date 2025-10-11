@@ -17,37 +17,37 @@ internal class FileManager {
      */
     fun handle(request: FileRequest): GenericResponse {
         when (request) {
-            is AddInFileRequest -> {
-                val activeFile = openedFiles[request.path] ?: return GenericResponse(request.seq, "Not found")
-                activeFile.insertText(request.offset, request.content)
-                return GenericResponse(request.seq, "added ${request.content} at ${request.offset}")
+            is AddInFileRequest -> with(request) {
+                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                activeFile.addOperation(ApertureFile.Insertion(offset, content))
+                return GenericResponse(request.seq, "added $content at $offset")
             }
-            is RemoveFromFile -> {
-                val activeFile = openedFiles[request.path] ?: return GenericResponse(request.seq, "Not found")
-                activeFile.removeText(request.startOffset, request.endOffset)
+            is RemoveFromFile -> with(request) {
+                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                 return GenericResponse(
                     request.seq,
-                    "Text range [${request.startOffset}, ${request.endOffset}] removed"
+                    "Text range [$startOffset, $endOffset] removed"
                 )
             }
-            is CreateFileRequest -> {
+            is CreateFileRequest -> with(request) {
                 println("creating file")
-                val res = createFsFile(request.path, request.name)
+                val res = createFsFile(path, name)
 
                 return if (res)
-                    GenericResponse(request.seq, "File created")
+                    GenericResponse(seq, "File created")
                 else
-                    GenericResponse(request.seq, "File already exist")
+                    GenericResponse(seq, "File already exist")
             }
-            is OpenFileRequest -> {
+            is OpenFileRequest -> with(request) {
                 println("opening file")
-                openFsFile(request.path)
-                return GenericResponse(request.seq, "File opened")
+                openFsFile(path)
+                return GenericResponse(seq, "File opened")
             }
-            is CloseFileRequest -> {
+            is CloseFileRequest -> with(request) {
                 println("closing file")
-                closeFile(request.path)
-                return GenericResponse(request.seq, "File closed")
+                closeFile(path)
+                return GenericResponse(seq, "File closed")
             }
         }
     }
@@ -55,24 +55,24 @@ internal class FileManager {
     /**
      *
      */
-    fun openFsFile(filePath: String): ActiveFile {
-        if (filePath.startsWith("__VIRT__"))
+    fun openFsFile(path: String): ActiveFile {
+        if (path.startsWith(VIRT_PSEUDO_ROOT))
             throw IllegalArgumentException("Attempted to load an Aperture virtual file")
 
-        if (openedFiles[filePath] == null)
-            openedFiles[filePath] = ActiveFile.fromPath(filePath)
+        if (openedFiles[path] == null)
+            openedFiles[path] = ActiveFile.fromPath(path)
 
-        return openedFiles[filePath]!! as ActiveFile
+        return openedFiles[path]!! as ActiveFile
     }
 
     /**
      * Commits the [ApertureFile] and closes it. For [ActiveFile] this means writing the file to fs.
      * [VirtualFile]s are entirely removed and lost forever.
      */
-    fun closeFile(filePath: String) {
-        openedFiles[filePath]?.let {
+    fun closeFile(path: String) {
+        openedFiles[path]?.let {
             it.commit()
-            openedFiles.remove(filePath)
+            openedFiles.remove(path)
         }
     }
 
@@ -83,8 +83,8 @@ internal class FileManager {
     /**
      * Created files will be immediately loaded in active files.
      */
-    fun createFsFile(filePath: String, name: String): Boolean {
-        val pathname = "$filePath/$name"
+    fun createFsFile(path: String, name: String): Boolean {
+        val pathname = "$path/$name"
         val success = File(pathname).createNewFile()
 
         if (success) openFsFile(pathname)
@@ -97,12 +97,12 @@ internal class FileManager {
      * @return the file itself for testing purposes
      */
     fun createVirtualFile(name: String, initContent: String? = null): VirtualFile {
-        val virtedName = "__VIRT__/$name"
+        val virtedName = name.toVirtedPath()
         val current = openedFiles[virtedName]
 
         if (current != null) return current as? VirtualFile ?:
         // this should never happen
-        throw IllegalStateException("File on path __VIRT__/$name was not virtual file.")
+        throw IllegalStateException("File on path $VIRT_PSEUDO_ROOT/$name was not virtual file.")
 
         openedFiles[virtedName] = VirtualFile(name, initContent)
 
