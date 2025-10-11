@@ -1,4 +1,3 @@
-import { info } from '@tauri-apps/plugin-log';
 import { ApiClient } from './ApiClient';
 
 /**

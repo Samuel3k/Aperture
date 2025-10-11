@@ -12,7 +12,12 @@ interface ConfigEditorProps {
   validate: () => Promise<void>;
 }
 
-export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEditorProps) => {
+export const ConfigEditor = ({
+  save,
+  content,
+  setContent,
+  validate,
+}: ConfigEditorProps) => {
   const [openSuccess, setOpenSuccess] = useState<boolean>(false);
   const [openError, setOpenError] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -21,12 +26,10 @@ export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEdit
   const [unsaved, setUnsaved] = useState<boolean>(false);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const VALIDATION_DELAY = 800;
+  const VALIDATION_DELAY = 500;
 
-  useEffect(() => {
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
+  useEffect(() => { // Only validate content if user has not been typing for some time 
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     typingTimeoutRef.current = setTimeout(() => {
       validate()
@@ -41,23 +44,22 @@ export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEdit
 
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box sx={{ flexGrow: 1, overflow: "scroll" }}>
+      <Box sx={{ flexGrow: 1, overflow: "scroll", marginBottom: "8px" }}>
         <DevPanel>
-        <Editor
-          value={content}
-          onValueChange={handleChange}
-          style={{
-            fontFamily: '"JetBrains Mono", monospace',
-            fontSize: 12,
-            width: "100%",
-          }}
-          padding={10}
-          highlight={lineNumbers}
-          className="editor"
-          textareaId="codeArea"
-        />
+          <Editor
+            value={content}
+            onValueChange={handleChange}
+            style={{
+              fontFamily: '"JetBrains Mono", monospace',
+              fontSize: 12,
+              width: "100%",
+            }}
+            padding={10}
+            highlight={lineNumbers}
+            className="editor"
+            textareaId="codeArea"
+          />
         </DevPanel>
-        
       </Box>
       {isValid ? (
         <Typography color="success">Config is valid!</Typography>
@@ -102,7 +104,7 @@ export const ConfigEditor = ({ save, content, setContent, validate }: ConfigEdit
           variant="filled"
           sx={{ width: "100%" }}
         >
-          {"Error saving config:" + errorMessage}
+          {"Error saving config: " + errorMessage}
         </Alert>
       </Snackbar>
     </Box>

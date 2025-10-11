@@ -89,7 +89,6 @@ impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
     }
 }
 
-
 impl Display for FeError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
