@@ -1,3 +1,4 @@
+import fs.FileManager
 import session.ApertureJson.json
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -20,7 +21,8 @@ import kotlin.time.Duration.Companion.seconds
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
     val sharedFlow = messageResponseFlow.asSharedFlow()
-    val session = Session()
+    val fileManager = FileManager()
+    val session = Session(fileManager)
 
     val server = embeddedServer(Netty, port = 8080) {
         install(WebSockets) {
@@ -50,7 +52,7 @@ fun main() {
                 val savingJob = launch {
                     while (true) {
                         delay(2.5.seconds)
-                        session.commitActiveFiles()
+                        session.fileManager.commitActiveFiles()
                     }
                 }
 

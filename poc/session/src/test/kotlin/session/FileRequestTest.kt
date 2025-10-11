@@ -1,29 +1,30 @@
 package session
 
+import fs.FileManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class SessionTest {
+class FileRequestTest {
 
     @Test
     fun `create a file and edit it`() {
-        val session = Session()
-        val tested = session.createVirtualFile("file")
+        val fileManager = FileManager()
+        val tested = fileManager.createVirtualFile("file")
         val req = AddInFileRequest("__VIRT__/file", 1, 0, "Some content in the file.")
-        session.processRequest(req)
+        fileManager.handle(req)
 
         assertEquals("Some content in the file.", tested.content)
     }
 
     @Test
     fun `create a file and edit multiple times`() {
-        val session = Session()
-        val tested = session.createVirtualFile("file.js")
+        val fileManager = FileManager()
+        val tested = fileManager.createVirtualFile("file.js")
         val path = "__VIRT__/file.js"
-        session.processRequest(AddInFileRequest(path, 1, 0, "let a = 132;\n"))
-        session.processRequest(AddInFileRequest(path, 2, 13, "a += 12;\n"))
-        session.processRequest(AddInFileRequest(path, 3, 22, "console.log(a);"))
-        session.processRequest(AddInFileRequest(path, 4, 13, "a -= 12;\n"))
+        fileManager.handle(AddInFileRequest(path, 1, 0, "let a = 132;\n"))
+        fileManager.handle(AddInFileRequest(path, 2, 13, "a += 12;\n"))
+        fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);"))
+        fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n"))
 
         // language=JavaScript
         assertEquals("""
@@ -36,16 +37,16 @@ class SessionTest {
 
     @Test
     fun `remove content from a file`() {
-        val session = Session()
+        val fileManager = FileManager()
         val path = "__VIRT__/file.js"
-        val tested = session.createVirtualFile("file.js", """
+        val tested = fileManager.createVirtualFile("file.js", """
             const person = {
                 name: "Kiril",
                 age: 22
             }
         """.trimIndent())
 
-        session.processRequest(RemoveFromFile(path, 1, 34, 47))
+        fileManager.handle(RemoveFromFile(path, 1, 34, 47))
 
         assertEquals("""
             const person = {
@@ -56,17 +57,17 @@ class SessionTest {
 
     @Test
     fun `remove content from a file and write new content`() {
-        val session = Session()
+        val fileManager = FileManager()
         val path = "__VIRT__/file.js"
-        val tested = session.createVirtualFile("file.js", """
+        val tested = fileManager.createVirtualFile("file.js", """
             const person = {
                 name: "Kiril",
                 age: 22
             }
         """.trimIndent())
 
-        session.processRequest(RemoveFromFile(path, 1, 45, 47))
-        session.processRequest(AddInFileRequest(path, 1, 45, "21"))
+        fileManager.handle(RemoveFromFile(path, 1, 45, 47))
+        fileManager.handle(AddInFileRequest(path, 1, 45, "21"))
 
         assertEquals("""
             const person = {
