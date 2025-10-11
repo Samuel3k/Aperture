@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["aperture_lib", "server", "session", "aperture/backend"]
+members = ["aperture_lib", "server", "aperture/backend"]
 
 
 [workspace.dependencies]
