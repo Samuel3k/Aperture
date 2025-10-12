@@ -20,10 +20,8 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 
 ## Adoption of selected architectural development techniques
 
-Having chosen the main architectural design...
+Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session and transport layer.
 
-
-- Select and justify architectural analysis techniques
 - References for techinques
 - Add component view for each subsection https://c4model.com/diagrams/component
 
@@ -41,6 +39,8 @@ These views will be accessible to the user through three distinct ways. The nati
 
 The benefits of this architecture are that each user will receive what they need, new views could be easily added, existing ones could be extended, and we abide by the principle of separation of concerns.
 
+**An alternative** would be to make one single client with different interchangeable views - for developer, QA, DevOps etc. This way one single application would be able to access any view resulting in simpler packaging and distribution. However, we will succumb to bigger install sizes for our applications (since they will also have to handle the files for all other views) whilst the user will most likely use only one of them. Additionally, we will violate the DRY principle by having to implement the same logic for CLI, Web and native views. 
+
 In the following section, we will introduce the module responsible for communication between the client and the orchestrating server.
 
 ### Custom RPC and transportation layer
@@ -51,7 +51,7 @@ Different client platforms have different technical capabilities. For example, b
 
 Our architecture solves this by defining an abstract Transporter interface. The application logic will code against this simple interface, allowing the concrete implementation to be swapped based on the client's environment.
 
-For native clients, we will have a TCPTransporter implementation with a high-performance implementation. It connects directly via a TCP socket, bypassing the overhead of the HTTP upgrade and WebSocket framing. Then, for clients running in a browser, we will implement a WebSocketTransporter handling the WebSocket handshake, message framing, and security automatically. This is universal and focused on compatibility. For request-response interactions or as a fallback, we will also have an HTTPSTransporter.
+**An alternative** would be to simply support only web socket implementation and bind our whole infrastructure to that, by eliminating the transport layer as its own component. Whilst this may result in simpler implementation, we may miss out on the benefits in what different environments give us. For native clients, we can have a TCPTransporter implementation with a high-performance implementation. It will connect directly via a TCP socket, bypassing the overhead of the HTTP upgrade and WebSocket framing. Then, for clients running in a browser, we can implement a WebSocketTransporter handling the WebSocket handshake, message framing, and security automatically. This is universal and focused on compatibility. For request-response interactions or as a fallback, we can also have an HTTPSTransporter.
 
 This design allows us to support browser-based clients, which is crucial for accessibility. Additionally, we leverage the optimal transportation mechanism for each environment, and we maintain a clean application-level protocol across the entire ecosystem.
 
@@ -61,26 +61,30 @@ In the following section, we will cover the orchestration of sessions.
 
 Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
 
-Nix allows for **declarative** configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set.
+Nix allows for **declarative** (as described in the solution analysis section - a highly desired characteristic to have) configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set. From an architectural viewpoint, nix works by storing packages in one global store (called nix-store). It pairs package and version together allowing the system to hold multiple versions of the same package. Those combinations are then identified by a unique id. The configuration file will create symlinks for the binary executables by pointing them to the implementations in those packages in the nix store.
 
-_(This will be combined with the security features of sandboxing sessions in containers [...])_
+The server will orchestrate those sessions using docker and running them inside own containers. This brings additional safety benefits as those projects are run in isolation between each other on their own components. Another benefit of this approach is that we can define hard hardware resource limits to prevent improper resource allocation or even system takeovers. Finally, one big convenience is that we can easily have one implementation of a session that will run in each container and expose its API on one particular port. Because containers allow for port to port mapping where we map the internal container port to an external host one, we can expose each session on a free port of the server and tell provide this port for the clients to connect to. 
+
+**As alternative** would be to have all projects and configurations live on the server filesystem itself at the same time. This way, packages would not be duplicated in different isolated containers and overall less disk space will be used. Also, since the same system will be used, startup time will be negligibly low. 
+
+However, we lose on several other aspects we believe the optimal system would have (described in the solution analysis chapter). First, we will heavily lose on the reproducibility of environments as we no longer have small unit-like configurations for each project but instead replicate the behaviour on a user's personal computer or laptop: one system where all packages and dependencies for many different projects live. Second, being able to run the environment on different operating systems/(simulated) architectures becomes virtually impossible as we lock ourselves to whatever architecture and operating system the server has. If we replicate the server on different virtual machines, we lose on one of the few benefits this solution has: reducing package duplication.
 
 ### Microkernel session
 
-Finally, given that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate a whole subsystem - a microkernel - written in Kotlin. The microservice takes care of file operations 
+Finally, comes the session. We define a session to be the running entity inside those nix-powered isolated containers. The session has to provide the features needed by the client **inside this configured environment**. Given the fact that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate the feature implementation to this session by implementing it as a microkernel.
 
-_TODO: Explain the port-adapters infra for this_
+The session will be a process that with a port-adapter structure. On its own, it does very little number of things:
+- it decides when the files that are being edited are to be saved
+- it decides how to respond to requests by the client
 
-- ticket/project management port: Jira, Todoist etc.
-- git hosting: our own, GitHub mirror etc.
-- LSP port
+However, the session has several ports on which many different implementations may be extended. For example, it keeps a map of entities that implement the LSP Port. The map connects languages to a particular Language Server implementation for this particular language. Idem for code execution. Since the session is written in Kotlin, the plugin system would utilise the JVM class loader to dynamically load classes that implement another plugin interface. The plugin interface can load extend the available language servers or overwrite the existing ones if the client desires an implementation that they deem superior over the Aperture managed system. This whole strategy will work identically for code execution, code linting etc. Via the plugin system, external open-source developers may also connect external ticket tools (e.g. Jira, GitHub issues, YouTrack).
 
-...
-
+**An alternative** could be to have microservices-esque architecture where we put different language features in their own microservices: e.g. Java microservice which will have the java compiler, java language server etc. This would reduce disk space usage and provide different way of plugin implementation, where people can develop their own entire microservice that abides by some API rules used by the server. This implementation however has several significant drawbacks: latency would be increases as we no longer use resources in the same container. Additionally, we lose on the key benefit of the declarative environment system we described by not allowing it to also manage the language servers and execution environments. 
 
 ## Critical selection of relevant open source components - Daniel
 - Map architecture's elements to open source components, documenting the choice’s criteria between reasonable alternatives.
 - Tauri
+- nix!!!!
 - y.js and y-rs
 
 ## Assessment of impact of cloud vs on premises deployment - Samuel

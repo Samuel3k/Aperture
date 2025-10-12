@@ -75,11 +75,11 @@ Additionally, the server must allow for a _configurable and enforcable_ distribu
 
 ### Reproducible environments
 
-As stated above, session take on the responsibility of ensuring good experience of the different types of users. One such core necessety of good experience are the reproducible environments.
+As stated above, session take on the responsibility of ensuring good experience of the different types of users. One such core necessity of good experience are the reproducible environments.
 
-An optimal implementation of a provider for reproducible environments would allow for easy to read and import/export configuration/specification based on which the environment will be created. Ideally, this should happen declartively, as when using imperative style, the order of which different commands for set up are executed may produce different outputs. The produced environments should be tied to the sessions which the user is operating in.
+An optimal implementation of a provider for reproducible environments would allow for easy to read and import/export configuration/specification based on which the environment will be created. Ideally, this should happen declaratively, as when using imperative style, the order of which different commands for set up are executed may produce different outputs. The produced environments should be tied to the sessions which the user is operating in.
 
-Additionally, if the produced output of the environment is often times identical to previous ones, the system should support caching of this environment to reduce startup times and subsequently user furstration.
+Additionally, if the produced output of the environment is often times identical to previous ones, the system should support caching of this environment to reduce startup times and subsequently user frustration.
 
 Finally, software development often does not target only one particular host system as build target. Products are available on wide set of devices, operating systems, CPU architectures and viewports. Therefore, a strong bonus would be the ability for development teams to define their build targets.
 
