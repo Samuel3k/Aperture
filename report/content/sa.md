@@ -6,7 +6,6 @@ We distinguish four main modules inside the bigger architecture:
 - the client
 - the orchestrating server
 - the session entity connecting and persisting the connection between the server and the client
-- the transportation middleware between
 
 In particular we describe the quality attributes our system should have as a whole and its pricing model. Then we take a closer look into what characteristics an optimal implementation of the server, client, session and transport layer posses.
 
@@ -42,7 +41,17 @@ Therefore, Aperture will subsidise itself by providing users with the option to 
 
 Additionally, the clients for QAs, DevOp engineers and Project Managers (which are proprietary) will be paid features unless used in development for open-source software. This is because usually those positions are only relevant within companies, which have the budget to acquire the tools necessary for their employees.
 
-## Different Clients on Different Views
+## Desired System
+Now, we want to map our insights from the stakeholder analysis and the quality attributes to a high-level overview of the system. We will achieve this
+by utilizing the C4 model by Simon Bronw @brown_c4model. This way, we are able to showcase the most essential interactions between components, and gain 
+a better understanding of the flow of the system. In the following subsections, we will go over the desirable qualities for each element in our system.
+
+<figure>
+  <img src="../assets/context-view.png" alt="Context view">
+  <figcaption>Context view diagram</figcaption>
+</figure>
+
+### Different Clients on Different Views
 
 We are able to conclude from our [problem analysis](#problem-analysis) that our system must accommodate the needs of a variety of stakeholders. Based on our [scenarios](#scenarios), there are different use cases for each target group. Firstly, a programmer requires all functionality related to development, but also access to projects tasks and tickets. The project manager does not want to code - they want to have an overview of the project's progress and be in charge of it. The QA tester has similar needs to the programmer, but they also require additional functionality for ensuring code quality and correctness of the product. Lastly, the DevOps enginner wants to orchestrate pipelines and create automations. Based on all of these different use cases, we can see that a single interface would not be optimal. Even though there are common requirements, an ideal system would implement the functionality for each stakeholder in an isolated view.
 
@@ -50,7 +59,7 @@ Additionally, we should be able to provide all of these views and functionalitie
 
 Naturally, while [compatibility is vital](#the-necessity-of-compatibility), many problems can arise from it, if not dealt with correctly. What happens if there is an overlap between functionality? For example, both the programmer and the QA tester need a code editor. How do we avoid unnecessary feature duplication for base features (e.g., connecting to the server), but also for ones, which might become shared in the future? How do we ensure a consistent experience arcoss the entire ecosystem? We will answer these questions in the following chapter.
 
-## Server
+### Server
 
 Remote development naturally involves a server, the device upon which the code is hosted and accessed from. A RemDev setup includes both the programs that a system administrator will run on the server, in order to allow for users to remotely connect and work with it, and a structure to allow for multiple users to safely and securely share the same hardware. We will use the terminology "server" and "session" to show division of responsibilities: the server involves the software that infrastructure management can concern themselves with, and a session is tied to a each developer's/QA/DevOps/PM experience.
 
@@ -58,7 +67,7 @@ As the core of the infrastructure, the server is responsible for safety, privacy
 
 Additionally, the server must allow for a _configurable and enforcable_ distribution of hardware resources, for example between a varying number of expected clients, or clients of different status (senior dev vs. intern). If so desired, this allocation should also function as a usage limit, to prevent, for example, a single session's memory leak from taking down the company server.
 
-## Reproducible environments
+### Reproducible environments
 
 As stated above, session take on the responsibility of ensuring good experience of the different types of users. One such core necessety of good experience are the reproducible environments.
 
@@ -68,7 +77,7 @@ Additionally, if the produced output of the environment is often times identical
 
 Finally, software development often does not target only one particular host system as build target. Products are available on wide set of devices, operating systems, CPU architectures and viewports. Therefore, a strong bonus would be the ability for development teams to define their build targets.
 
-## Reliable communication between server and client
+### Reliable communication between server and client
 
 We established that our system should allow various clients to communicate with the server. One of the most fundamental problems in networking is latency. It is essential for each of our stakeholders that we provide a seamless experience. For the CLI view, it is a requirement that the server does not allow a user to perform actions before their previous command has fully executed. Without proper safeguards, the remote shell coupled with latency is an excellent way to break a project.
 
