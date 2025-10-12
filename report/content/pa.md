@@ -20,28 +20,32 @@ Lastly, collaborating on software development can often prove a challenge. Tradi
  -->
 
 ## Stakeholders
-We have identified the following stakeholders for our project:
+Based on our analysis of the problem, we identified the following stakeholders for our project:
 
-- **Developers** - These will be the main users of the IDE. They will use it during most of their workday to develop software.
-- **Project management** - Project managers are also a major user group, using our system to track developer progress and create tickets.
-- **QA** - QA engineers will use the built-in analysis tools in our system to monitor software quality and functionality.
-- **Mentors/onboarding** - Reproducible, declarative environments speed up onboarding of new employees.
-- **DevOps** - DevOps engineers will be able to use the same reproducible environments as the developers to run CI/CD processes.
-- **Infrastructure management** - If companies opt to self-host the system, infrastructure management will have to deploy it to their servers. They want a solution that is easy to set up and requires little mainenance.
-- **Open-source contributors** - Since our project is open-source, there will be users who want to contribute to its codebase. These contributors benefit from a high-quality codebase which follows conventions.
-- **Company management** - Management will generally grant final approval for software license purchases. They should be convinced our product is a worthwhile investment.
-- **Extension developers** - These are developers - both internal and external - wrote write extensions that interact with our API. Their most important concern is that the API is stable and easy to use.
+| User Group | Description |
+| :--- | :--- |
+| **Developers** | These will be the main users of the IDE. They will use it during most of their workday to develop software. |
+| **Project management** | Project managers are also a major user group, using our system to track developer progress and create tickets. |
+| **QA** | QA engineers will use the built-in analysis tools in our system to monitor software quality and functionality. |
+| **Mentors/onboarding** | Reproducible, declarative environments speed up onboarding of new employees. |
+| **DevOps** | DevOps engineers will be able to use the same reproducible environments as the developers to run CI/CD processes. |
+| **Infrastructure management** | If companies opt to self-host the system, infrastructure management will have to deploy it to their servers. They want a solution that is easy to set up and requires little maintenance. |
+| **Open-source contributors** | Since our project is open-source, there will be users who want to contribute to its codebase. These contributors benefit from a high-quality codebase which follows conventions. |
+| **Company management** | Management will generally grant final approval for software license purchases. They should be convinced our product is a worthwhile investment. |
+| **Extension developers** | These are developers - both internal and external - who write extensions that interact with our API. Their most important concern is that the API is stable and easy to use. |
 
-## Power-interest grid
-This model distributes stakeholders in 4 different categories based on their power and interest in our project. The stakeholders with the highest interest will be the ones most impacted by the choices we make when designing our product. In this case, a stakeholder's power is mostly determined by how much their opinion is considered when deciding whether or not to purchase our software system. 
+Then, we distributed them in four different categories based on their power and interest in our project. The stakeholders with the highest interest will be the ones most impacted by the choices we make when designing our product. In this case, a stakeholder's power is mostly determined by how much their opinion is considered when deciding whether or not to purchase our software system.
 
-![Power-interest grid](../assets/powergrid.png)
+<figure>
+  <img src="../assets/powergrid.png" alt="Power-interest grid">
+  <figcaption>The power-interest grid.</figcaption>
+</figure>
 
-**Company management** is a stakeholder which decides if Aperture is to be run and used in their company. This makes them both a very powerful stakeholder.
+**Company management** is a stakeholder which decides if the system is to be run and used in their company. This makes them both a very powerful stakeholder.
 
-**End-users** (developers, PMs, QAs, Dev Op engineers) are fundamentally stakeholders with a lot of interest in Aperture, given that they are the people to actually use the platform. Their concerns are of big importance for Aperture, since if they decide that it does not provide for what they need in order to effectively work, then likely stop using Aperture.
+**End-users** (developers, PMs, QAs, Dev Op engineers) are fundamentally stakeholders with a lot of interest in the system, given that they are the people to actually use the platform. Their concerns are of big importance for the system, since if they decide that it does not provide for what they need in order to effectively work, then likely stop using the system.
 
-**Open-source contributors/Extension developers** have strong interest over the project, as they contributions can be as powerful and useful as the ones made by the core team. However, they are not as powerful as the team, as their contributions have to be first approved by the maintainers of Aperture
+**Open-source contributors/Extension developers** have strong interest over the project, as they contributions can be as powerful and useful as the ones made by the core team. However, they are not as powerful as the team, as their contributions have to be first approved by the maintainers of the system
 
 **Mentors/Onboarding** have strong interest over the project, as the ease of onboarding new employees/contributors directly impacts the complexity of their work. However, in their position of onboarders, often they might not have the necessary power to choose which systems will be used in the company.
 
@@ -83,10 +87,10 @@ As a **DevOps engineer**, I want to:
 
 As an **Infrastructure Manager**, I want to:
 
-- Easily host a remote development server on my company's hardware in order to deploy Aperture for usage in my company.
+- Easily host a remote development server on my company's hardware in order to deploy the system for usage in my company.
 - Configure usage limits for different users in order to prevent possible resource sinks 
-- Use a variety of distributed hardware in order to easily deploy Aperture on wide range of hardware
-- Be able to debug output of Aperture in order to troubleshoot problems if they arise
+- Use a variety of distributed hardware in order to easily deploy the system on wide range of hardware
+- Be able to debug output of the system in order to troubleshoot problems if they arise
 
 ## Similar Existing Products
 
@@ -100,7 +104,7 @@ While this solution has the great benefits of integrating professional IDEs (arm
 
 ### Coder
 
-Coder is an open-source tool that provides self-hostable environments that can be deployed on various instrastructure. This allows for easy adoption from both enterprises and smaller teams. Additionnally, they monetize their service by providing a premium version with better features like automatically stopping idle development environments, audit logs, external auth integrations, resource quotas and limitations, etc. The features of self-hosting and robust deployability are ones we also aim to implement in Aperture.
+Coder is an open-source tool that provides self-hostable environments that can be deployed on various instrastructure. This allows for easy adoption from both enterprises and smaller teams. Additionnally, they monetize their service by providing a premium version with better features like automatically stopping idle development environments, audit logs, external auth integrations, resource quotas and limitations, etc. The features of self-hosting and robust deployability are ones we also aim to implement in the system.
 
 ### Codespaces
 
