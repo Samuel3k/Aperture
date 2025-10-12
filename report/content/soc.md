@@ -9,18 +9,19 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 ```
 -->
 
-## Description of architecture addressing problem statement + quality goals
+## Description of architecture addressing problem statement + quality attribute goals - Kiril
 
-## For architectural style formulate and elaborate:
+## For architectural style formulate and elaborate: - Andreas
   - Formulate hypotheses underlying architectural decisions
   - Four serious options (Modular Monolith, Microservices, Event-Driven, Serverless)
-  - An analysis of trade-offs based on quality goals (qualitative analysis)
+  - An analysis of trade-offs based on quality attribute goals (qualitative analysis)
   - A motivation for picking one as preferred
 - Anti-pattern: General list of pros/cons of micro-service
 
-## Adoption of selected architectural development techniques (C4 model continued)
+## Adoption of selected architectural development techniques (C4 model continued) - Kiril
 - Select and justify architectural analysis techniques
 - References for techinques
+- Add component view for each subsection https://c4model.com/diagrams/component
 
 ### Bridge pattern for the Client/View UI
 
@@ -76,10 +77,12 @@ _TODO: Explain the port-adapters infra for this_
 ...
 
 
-## Critical selection of relevant open source components
+## Critical selection of relevant open source components - Daniel
 - Map architecture's elements to open source components, documenting the choice’s criteria between reasonable alternatives.
+- Tauri
+- y.js and y-rs
 
-## Assessment of impact of cloud vs on premises deployment
+## Assessment of impact of cloud vs on premises deployment - Samuel
 
-## Discussion of a proof-of-concept
+## Discussion of a proof-of-concept - Samuel
 - Demonstrating feasibility, risks and impact of challenging design choice
