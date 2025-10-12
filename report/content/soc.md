@@ -9,7 +9,20 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 ```
 -->
 
-## Bridge pattern for the Client/View UI
+## Description of architecture addressing problem statement + quality goals
+
+## For architectural style formulate and elaborate:
+  - Formulate hypotheses underlying architectural decisions
+  - Four serious options (Modular Monolith, Microservices, Event-Driven, Serverless)
+  - An analysis of trade-offs based on quality goals (qualitative analysis)
+  - A motivation for picking one as preferred
+- Anti-pattern: General list of pros/cons of micro-service
+
+## Adoption of selected architectural development techniques (C4 model continued)
+- Select and justify architectural analysis techniques
+- References for techinques
+
+### Bridge pattern for the Client/View UI
 
 As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of upmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
 
@@ -25,7 +38,7 @@ The benefits of this architecture are that each user will receive what they need
 
 In the following section, we will introduce the module responsible for communication between the client and the orchestrating server.
 
-## Custom RPC and transportation layer
+### Custom RPC and transportation layer
 
 Our system requires a robust, high-performance communication channel between each client and the orchestrating server. Therefore, we believe that a layered design is most suitable. In the application layer, we will define a language between the two parties, which establishes the appropriate commands and corresponding data structures which can be transmitted. The transport layer will handle the delivery mechanism for language communication. As a result, the language itself is agnostic to how messages are exchanged.
 
@@ -39,7 +52,7 @@ This design allows us to support browser-based clients, which is crucial for acc
 
 In the following section, we will cover the orchestration of sessions.
 
-## Orchestration of sessions and reproducible environments
+### Orchestration of sessions and reproducible environments
 
 Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
 
@@ -47,7 +60,7 @@ Nix allows for **declarative** configuration of development environments. This m
 
 _(This will be combined with the security features of sandboxing sessions in containers [...])_
 
-## Plugin system
+### Plugin system
 
 Finally, given that the industry uses many different tools that are made
 for a particular context (e.g. tools for Project Management, CI/CD, programming
@@ -61,3 +74,12 @@ _TODO: Explain the port-adapters infra for this_
 - LSP port
 
 ...
+
+
+## Critical selection of relevant open source components
+- Map architecture's elements to open source components, documenting the choice’s criteria between reasonable alternatives.
+
+## Assessment of impact of cloud vs on premises deployment
+
+## Discussion of a proof-of-concept
+- Demonstrating feasibility, risks and impact of challenging design choice
