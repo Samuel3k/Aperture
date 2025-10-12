@@ -9,16 +9,20 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 ```
 -->
 
-## Description of architecture addressing problem statement + quality attribute goals - Kiril
+[//]: # (Quality attributes were already described in their entirety in previous chapter)
 
 ## For architectural style formulate and elaborate: - Andreas
   - Formulate hypotheses underlying architectural decisions
   - Four serious options (Modular Monolith, Microservices, Event-Driven, Serverless)
   - An analysis of trade-offs based on quality attribute goals (qualitative analysis)
   - A motivation for picking one as preferred
-- Anti-pattern: General list of pros/cons of micro-service
+- Antipattern: General list of pros/cons of microservice
 
-## Adoption of selected architectural development techniques (C4 model continued) - Kiril
+## Adoption of selected architectural development techniques
+
+Having chosen the main architectural design...
+
+
 - Select and justify architectural analysis techniques
 - References for techinques
 - Add component view for each subsection https://c4model.com/diagrams/component
@@ -61,12 +65,9 @@ Nix allows for **declarative** configuration of development environments. This m
 
 _(This will be combined with the security features of sandboxing sessions in containers [...])_
 
-### Plugin system
+### Microkernel session
 
-Finally, given that the industry uses many different tools that are made
-for a particular context (e.g. tools for Project Management, CI/CD, programming
-languages), Aperture has to provide low-level extensibility to support a plethora of 
-those tools - a plugin system.
+Finally, given that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate a whole subsystem - a microkernel - written in Kotlin. The microservice takes care of file operations 
 
 _TODO: Explain the port-adapters infra for this_
 
