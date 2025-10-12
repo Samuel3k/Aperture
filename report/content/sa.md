@@ -7,31 +7,35 @@ We distinguish four main modules inside the bigger architecture:
 - the orchestrating server
 - the session entity connecting and persisting the connection between the server and the client
 
-In particular we describe the quality attributes our system should have as a whole and its pricing model. Then we take a closer look into what characteristics an optimal implementation of the server, client, session and transport layer posses.
+In particular, we describe the quality attributes our system should have as a whole and its pricing model. Then we take a closer look into what characteristics an optimal implementation of the server, client, session and transport layer posses.
 
 ## Quality Attributes (and Trade Offs)
 
-Given the analysed problems in the sections on Stakeholders and Scenarios we identify several key quality attributes: Ease of integration, Customizability, and Transparency.
+Given the analysed problems in the sections on Stakeholders and Scenarios we identify several key quality attributes: Ease of integration, extensibility, compatibility, and reliability.
 
-### The necessity of Ease of integration and Customisability
+### The necessity of Ease of integration and extensibility
 
-From an external viewpoint, in the modern software development world, we see a lot of different discpilines being involved and tightly working together: software engineers in mid to large sized companies rarely work on their own without interacting with QA Engineers and project managers. **However,** those practicioners often work with established industry-standard solutions: e.g. Jira, YouTrack etc. Therefore, ensuring compatibility with virtually any such solution can bring great benefit to the users.
+From an external viewpoint, in the modern software development world, we see a lot of different disciplines being involved and tightly working together: software engineers in mid to large sized companies rarely work on their own without interacting with QA Engineers and project managers. **However,** those practitioners often work with established industry-standard solutions: e.g. Jira, YouTrack etc. Therefore, ensuring compatibility with virtually any such solution can bring great benefit to the users.
 
-In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the funcionality of Aperture.
+In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the functionality of Aperture.
 
 As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future. 
 
 ### The necessity of Compatibility
 
-Another "feature" of the current state of the software development world are the multiple standardised hosts for development, a.k.a. operating systems. The notorious phrase "It works on my machine" reflects on the issues related to this charateristic. One of the main unique selling points of Aperture is the provided reproducibilty of executions and builds of the software under development. 
+Another "feature" of the current state of the software development world are the multiple standardised hosts for development, a.k.a. operating systems. The notorious phrase "It works on my machine" reflects on the issues related to this characteristic. One of the main unique selling points of Aperture is the provided reproducibility of executions and builds of the software under development. 
 
 Therefore, the Aperture client should be compatible with modern hosts (be it in terms of device or operating system) and the orchestrating server should provide compatibility to different configurations (targets) for which the software product under development should build to.
 
 As a downside, this will prolong the time-to-market attribute in the beginning, since making an architecture that allows for compatibility with multiple systems would require more comprehensive infrastructure to run on. However, the initial investment of time into such an infrastructure will mitigate future problems with compatibility, thus the result justifies the means.
 
-### Transparency and Collaboration (Open Source)
+### The necessity of Reliability
 
-Aperture is open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Additionally, anyone can contribute directly to the project and fix security vulnerabilities, provide (suggests for) features, translations etc.
+Working on software alone is a burdensome task. We have seen a lot of companies in industry trying their best to lift off any additional burden off the developers - JetBrains IDEs providing a lot fo inspections that fix common code problems, GitHub's dependabot scanning for vulnerable dependencies etc. A non-reliable connection and file editing would be a huge problems for the developers as it would result in additional cognitive stress. Therefore, reliability is an important necessity in the system. 
+
+Additionally, Aperture is open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Additionally, anyone can contribute directly to the project and fix security vulnerabilities, provide (suggests for) features, translations etc.
+
+[//]: # (TODO: @drachev pls fill in the tradeoff here)
 
 ## Pricing model (and Architectural Implications)
 
