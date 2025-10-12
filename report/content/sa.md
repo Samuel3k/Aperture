@@ -48,8 +48,10 @@ a better understanding of the flow of the system. In the following subsections, 
 
 <figure>
   <img src="../assets/context-view.png" alt="Context view">
-  <figcaption>Context view diagram</figcaption>
+  <figcaption>Context view diagram.</figcaption>
 </figure>
+
+<!-- TODO: Fix rendering. --->
 
 ### Different Clients on Different Views
 

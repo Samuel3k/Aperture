@@ -34,6 +34,8 @@ Based on our analysis of the problem, we identified the following stakeholders f
 | **Company management** | Management will generally grant final approval for software license purchases. They should be convinced our product is a worthwhile investment. |
 | **Extension developers** | These are developers - both internal and external - who write extensions that interact with our API. Their most important concern is that the API is stable and easy to use. |
 
+<!--- TODO: Style this better so there are borders between rows.--->
+
 Then, we distributed them in four different categories based on their power and interest in our project. The stakeholders with the highest interest will be the ones most impacted by the choices we make when designing our product. In this case, a stakeholder's power is mostly determined by how much their opinion is considered when deciding whether or not to purchase our software system.
 
 <figure>
