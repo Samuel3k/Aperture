@@ -22,17 +22,17 @@ Lastly, collaborating on software development can often prove a challenge. Tradi
 ## Stakeholders
 Based on our analysis of the problem, we identified the following stakeholders for our project:
 
-| User Group | Description |
-| :--- | :--- |
-| **Developers** | These will be the main users of the IDE. They will use it during most of their workday to develop software. |
-| **Project management** | Project managers are also a major user group, using our system to track developer progress and create tickets. |
-| **QA** | QA engineers will use the built-in analysis tools in our system to monitor software quality and functionality. |
-| **Mentors/onboarding** | Reproducible, declarative environments speed up onboarding of new employees. |
-| **DevOps** | DevOps engineers will be able to use the same reproducible environments as the developers to run CI/CD processes. |
+| User Group                    | Description                                                                                                                                                                               |
+|:------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Developers**                | These will be the main users of the IDE. They will use it during most of their workday to develop software.                                                                               |
+| **Project management**        | Project managers are also a major user group, using our system to track developer progress and create tickets.                                                                            |
+| **QA**                        | QA engineers will use the built-in analysis tools in our system to monitor software quality and functionality.                                                                            |
+| **Mentors/onboarding**        | Reproducible, declarative environments speed up onboarding of new employees.                                                                                                              |
+| **DevOps**                    | DevOps engineers will be able to use the same reproducible environments as the developers to run CI/CD processes.                                                                         |
 | **Infrastructure management** | If companies opt to self-host the system, infrastructure management will have to deploy it to their servers. They want a solution that is easy to set up and requires little maintenance. |
-| **Open-source contributors** | Since our project is open-source, there will be users who want to contribute to its codebase. These contributors benefit from a high-quality codebase which follows conventions. |
-| **Company management** | Management will generally grant final approval for software license purchases. They should be convinced our product is a worthwhile investment. |
-| **Extension developers** | These are developers - both internal and external - who write extensions that interact with our API. Their most important concern is that the API is stable and easy to use. |
+| **Open-source contributors**  | Since our project is open-source, there will be users who want to contribute to its codebase. These contributors benefit from a high-quality codebase which follows conventions.          |
+| **Company management**        | Management will generally grant final approval for software license purchases. They should be convinced our product is a worthwhile investment.                                           |
+| **Extension developers**      | These are developers - both internal and external - who write extensions that interact with our API. Their most important concern is that the API is stable and easy to use.              |
 
 <!--- TODO: Style this better so there are borders between rows.--->
 
