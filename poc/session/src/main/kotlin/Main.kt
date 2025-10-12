@@ -1,3 +1,4 @@
+import fs.FileManager
 import session.ApertureJson.json
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -15,12 +16,14 @@ import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
+import java.lang.Exception
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
     val sharedFlow = messageResponseFlow.asSharedFlow()
-    val session = Session()
+    val fileManager = FileManager()
+    val session = Session(fileManager)
 
     val server = embeddedServer(Netty, port = 8080) {
         install(WebSockets) {
@@ -48,10 +51,12 @@ fun main() {
                 }
 
                 val savingJob = launch {
-                    while (true) {
-                        delay(2.5.seconds)
-                        session.commitActiveFiles()
-                    }
+                    try {
+                        while (true) {
+                            delay(2.5.seconds)
+                            session.fileManager.commitActiveFiles()
+                        }
+                    } catch (e: Exception) {}
                 }
 
                 runCatching {
