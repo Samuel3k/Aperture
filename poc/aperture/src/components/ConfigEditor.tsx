@@ -23,7 +23,7 @@ export const ConfigEditor = ({
   const [errorMessage, setErrorMessage] = useState<string>("");
 
   const [isValid, setIsValid] = useState<boolean>(true);
-  const [unsaved, setUnsaved] = useState<boolean>(false);
+  const [saved, setSaved] = useState<boolean>(true);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const VALIDATION_DELAY = 500;
@@ -66,14 +66,14 @@ export const ConfigEditor = ({
       ) : (
         <Typography color="error">Config invalid!</Typography>
       )}
-      {unsaved ? (
-        <Typography color="error">*You have unsaved changes!</Typography>
-      ) : (
+      {saved ? (
         <Typography>All changes saved</Typography>
+      ) : (
+        <Typography color="error">*You have unsaved changes!</Typography>
       )}
       <Button
         onClick={handleSave}
-        disabled={!unsaved}
+        disabled={saved}
         variant="contained"
         sx={{ mt: 1, alignSelf: "flex-start" }}
       >
@@ -114,7 +114,7 @@ export const ConfigEditor = ({
     save()
       .then(() => {
         setOpenSuccess(true);
-        setUnsaved(false);
+        setSaved(true);
       })
       .catch((e) => {
         setErrorMessage(e.toString());
@@ -123,7 +123,7 @@ export const ConfigEditor = ({
   }
 
   function handleChange(newContent: string) {
-    setUnsaved(true);
+    setSaved(false);
     setContent(newContent);
   }
 };
