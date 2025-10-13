@@ -162,7 +162,7 @@ export const LoginForm = () => {
           </Link>
         </Typography>
       </motion.div>
-      <motion.div>
+      <motion.div variants={itemVariants}>
         <Button
           onClick={() => navigate("/client-config")}
         >
