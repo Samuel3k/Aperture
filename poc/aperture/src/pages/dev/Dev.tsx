@@ -12,13 +12,13 @@ import { TreeViewBaseItem } from "@mui/x-tree-view/models";
 import React from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import Editor from "react-simple-code-editor";
-import { styled } from "@mui/material/styles";
 import { Box } from "@mui/material";
 
 import SettingsIcon from "@mui/icons-material/Settings";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import HomeIcon from "@mui/icons-material/Home";
 
+import { DevPanel } from "../../components/DevPanel";
 import { DevTerminal } from "../../components/DevTerminal";
 import { SideBarButton } from "../../components/SideBarButton";
 
@@ -78,6 +78,9 @@ function Dev() {
             <PanelGroup direction="vertical">
               <Panel minSize={10} className="Panel" defaultSize={70}>
                 <DevPanel>
+                  <Box
+                  sx={{ height: "100%", overflow: "scroll" }}
+                  >
                   <Editor
                     value={code}
                     onValueChange={(code) => setCode(code)}
@@ -87,11 +90,11 @@ function Dev() {
                     style={{
                       fontFamily: '"JetBrains Mono", monospace',
                       fontSize: 12,
-                      height: "100%",
-                      overflow: "auto",
                     }}
                     className="editor"
                   />
+                  </Box>
+                  
                 </DevPanel>
               </Panel>
               <PanelResizeHandle />
@@ -111,17 +114,9 @@ function Dev() {
   );
 }
 
-const DevPanel = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
-  height: "100%",
-  width: "100%",
-  borderColor: theme.palette.divider,
-  borderWidth: 1,
-  borderStyle: "solid",
-  overflow: "hidden",
-}));
 
-function lineNumbers(code: string) {
+
+export function lineNumbers(code: string) {
   return highlight(code, languages.js)
     .split("\n")
     .map(

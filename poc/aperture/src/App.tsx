@@ -10,6 +10,7 @@ import ProjectManagement from "./pages/pm/ProjectManagement";
 import ProjectMembers from "./pages/pm/ProjectMembers";
 import ProjectSettings from "./pages/pm/ProjectSettings";
 import Register from "./pages/Register";
+import ClientConfigEdit from "./pages/ClientConfigEdit";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
 
@@ -31,6 +32,7 @@ function App() {
           <Route path="/select-view" element={<ViewSelection />} />
 
           <Route path="/dev" element={<Dev />} />
+          <Route path="/client-config" element={<ClientConfigEdit /> } />
 
           <Route path="/pm" element={<ProjectLayout />}>
             <Route index element={<ProjectManagement />} />
