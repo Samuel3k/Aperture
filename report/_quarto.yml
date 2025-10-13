@@ -16,6 +16,7 @@ book:
     - references.qmd
   appendices:
     - appendices/requirements.md
+    - appendices/system_overview.qmd
 
 format:
   pdf:
