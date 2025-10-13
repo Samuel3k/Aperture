@@ -1,24 +1,83 @@
 # Aperture IDE
 
-Aperture is an open-source self-hostable remote development IDE with specialised software engineers, 
-quality assurance professionals, project managers etc.
+Aperture is an open-source self-hostable remote development IDE with specialised software engineers, quality assurance professionals, project managers etc.
 
 ## Installation and development
 
-Before contributing to or testing Aperture you must make sure you have all the dependencies necessary for starting the
-project. To enable easier development, we have made a `flake.nix` file with the nix package manager that contains all required configurations. To open a shell that has all dependencies installed and configured for the PATH of the shell, run:
+Before contributing to or testing Aperture, you must ensure you have all the necessary dependencies. You can either use the provided `flake.nix` file with the Nix package manager or follow the manual installation instructions below.
+
+### Minimum Requirements
+
+The following tools are required to build and run the Aperture IDE demo:
+
+*   **Rust**: The core of Aperture is written in Rust. You will need `rustc` and `cargo` to compile the project.
+*   **Bun**: A fast JavaScript runtime and toolkit used for the frontend.
+*   **Tauri**: A framework for building desktop apps with web technologies. `cargo-tauri` is required.
+*   A C compiler, such as **GCC** or **Clang**.
+*   **pkg-config**: A helper tool used to find information about installed libraries.
+
+### System-Specific Dependencies
+
+#### For WSL (Ubuntu/Debian)
+
+You will need to install several development libraries. Open a terminal and run the following command:
 
 ```shell
-# run inside the team-100/poc
-nix develop
+sudo apt update
+sudo apt install libwebkit2gtk-4.0-dev \
+    build-essential \
+    curl \
+    wget \
+    file \
+    libxdo-dev \
+    libssl-dev \
+    libgtk-3-dev \
+    librsvg2-dev \
+    libayatana-appindicator3-dev \
+    librsvg2-dev \
+    pkg-config
 ```
-## Runnig the Demo
+
+#### For macOS
+
+You can use [Homebrew](https://brew.sh/) to install the necessary dependencies.
+
+```shell
+# Install command-line tools
+xcode-select --install
+
+# Install dependencies with Homebrew
+brew install openssl librsvg pkg-config webkitgtk
+```
+
+### Installation Steps
+
+1.  **Install Rust**:
+    It is recommended to install Rust using `rustup`.
+    ```shell
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+    This command will install the latest stable version of Rust. After installation, you'll also have access to Cargo, the Rust build tool and package manager.
+
+2.  **Install Bun**:
+    You can install Bun using the following command:
+    ```shell
+    curl -fsSL https://bun.com/install | bash
+    ```
+
+3.  **Install Tauri CLI**:
+    Once Cargo is installed, you can install the Tauri CLI with the following command:
+    ```shell
+    cargo install tauri-cli
+    ```
+
+## Running the Demo
 
 After setting up our environment, you simply need to run the demo. This can be done in the following way:
 
-1. Navigate to the `/team-100/poc/aperture/` folder.
-2. Run the command `bun run tauri dev`.
-3. Play around with the demo. Enjoy!
+1.  Navigate to the `/team-100/poc/aperture/` folder.
+2.  Run the command `bun run tauri dev`.
+3.  Play around with the demo. Enjoy!
 
 <!-- TODO: Incorporate back into README.md or remove
 ## to-remove
