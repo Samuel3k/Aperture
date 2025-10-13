@@ -34,7 +34,7 @@ This leaves splitting the developer domain any further a suboptimal decision. Th
 
 
 
-Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible microkernel pieces of software. 
+Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible "microkernel-style" pieces of software. 
 
 ## Adoption of selected architectural development techniques
 

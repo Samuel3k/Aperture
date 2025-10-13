@@ -2,10 +2,11 @@
 
 This section focuses on more isolated parts of the solution and continues the problem analysis on identified smaller (but not detailed) scopes. 
 
-We distinguish four main modules inside the bigger architecture: 
+We distinguish three main modules inside the bigger architecture: 
+
 - the client
 - the orchestrating server
-- the session entity connecting and persisting the connection between the server and the client
+- the session instance
 
 In particular, we describe the quality attributes our system should have as a whole and its pricing model. Then we take a closer look into what characteristics an optimal implementation of the server, client, session and transport layer posses.
 
@@ -69,7 +70,7 @@ Naturally, while [compatibility is vital](#the-necessity-of-compatibility), many
 
 Remote development naturally involves a server, the device upon which the code is hosted and accessed from. A RemDev setup includes both the programs that a system administrator will run on the server, in order to allow for users to remotely connect and work with it, and a structure to allow for multiple users to safely and securely share the same hardware. We will use the terminology "server" and "session" to show division of responsibilities: the server involves the software that infrastructure management can concern themselves with, and a session is tied to a each developer's/QA/DevOps/PM experience.
 
-As the core of the infrastructure, the server is responsible for safety, privacy, and security of all the components and actors involved. Safety implies that Aperture will be designed to minimise damage caused by faulty server hardware, lossy connections, or client-side crashes. Security implies that an external threat actor cannot compromise the Aperture system, but also that a malicious (internal) user cannot compromise other users' sessions or the server at large. Lastly, privacy adds onto the [reliable communication](#Reliable-communication-between-server-and-client) requirement by ensuring that access to sessions and to existing files follows some heirarchical authorisation structure, which would, for example, prevent an intern from accessing the CEOs personal files.
+As the core of the infrastructure, the server is responsible for safety, privacy, and security of all the components and actors involved. Safety implies that Aperture will be designed to minimise damage caused by faulty server hardware, lossy connections, or client-side crashes. Security implies that an external threat actor cannot compromise the Aperture system, but also that a malicious (internal) user cannot compromise other users' sessions or the server at large. Privacy adds onto the [reliable communication](#Reliable-communication-between-server-and-client) requirement by ensuring that access to sessions and to existing files follows some heirarchical authorisation structure, which would, for example, prevent an intern from accessing the CEOs personal files.
 
 Additionally, the server must allow for a _configurable and enforcable_ distribution of hardware resources, for example between a varying number of expected clients, or clients of different status (senior dev vs. intern). If so desired, this allocation should also function as a usage limit, to prevent, for example, a single session's memory leak from taking down the company server.
 
