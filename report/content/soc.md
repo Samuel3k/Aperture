@@ -87,6 +87,8 @@ However, the session has several ports on which many different implementations m
 - nix!!!!
 - y.js and y-rs
 
+Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
+
 ## Assessment of impact of cloud vs on premises deployment - Samuel
 
 ## Discussion of a proof-of-concept - Samuel
