@@ -62,9 +62,35 @@ My work this week included the template for the report, writing the project desc
 
 ## week 5
 
-[...]
+This week was not exceptionally busy, with just two shorter team meetings and a guest lecture by Meta.
+I continued working on the backend of the client,
+making the logic required to edit the declarative configuration files throught the frontend.
+
 
 ### tasks
 
-- ...
-- 
+- Team meetings
+- PoC config edit backend
+- tradeoffs for session-client connection
+
+## week 6
+
+This course has started causing me unreasonable suffering. 
+I spend my time resolving conflicts because we are not allowed to rebase (????),
+with each pull/push from/to gitlab taking several minutes.
+These conflicts of course occur only in the report,
+since reviewing and others' text cannot possibly take place with merge requests 
+(for no reason other than gitlab will crash from people using it).
+
+This week I spend the majority of my time working on the server,
+writing the code for the connection (handling state, multiple clients), the orchestrator
+(launching, overseeing, killing containers), the session handler (keeping track of sessions,
+permissions, connections, projects, and storage), and the database for persistence.
+
+
+## week 7
+
+this week started off with the heron deadline, where I finished off the architecture sections of the report,
+adding the additional insight gained from implementing the PoC.
+
+

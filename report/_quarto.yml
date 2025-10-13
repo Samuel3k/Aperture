@@ -15,7 +15,8 @@ book:
     - content/soc.md
     - references.qmd
   appendices:
-    - appendices/heron_todo.md
+    - appendices/requirements.md
+    - appendices/system_overview.qmd
 
 format:
   pdf:
