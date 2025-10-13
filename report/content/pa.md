@@ -38,10 +38,7 @@ Based on our analysis of the problem, we identified the following stakeholders f
 
 Then, we distributed them in four different categories based on their power and interest in our project. The stakeholders with the highest interest will be the ones most impacted by the choices we make when designing our product. In this case, a stakeholder's power is mostly determined by how much their opinion is considered when deciding whether or not to purchase our software system.
 
-<figure>
-  <img src="../assets/powergrid.png" alt="Power-interest grid">
-  <figcaption>The power-interest grid.</figcaption>
-</figure>
+![image](../assets/powergrid.png)
 
 **Company management** is a stakeholder which decides if the system is to be run and used in their company. This makes them both a very powerful stakeholder.
 
