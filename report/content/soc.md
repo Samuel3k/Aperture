@@ -16,7 +16,25 @@ of which is still not widely standardised in the industry (e.g. Tauri).
   - Four serious options (Modular Monolith, Microservices, Event-Driven, Serverless)
   - An analysis of trade-offs based on quality attribute goals (qualitative analysis)
   - A motivation for picking one as preferred
-- Antipattern: General list of pros/cons of microservice
+  - Antipattern: General list of pros/cons of microservice
+
+### Modular monolith
+
+### Microservices
+
+When separating a software architecture into microservices, a common strategy is to employ domain driven design. In our case we have several domains: developer domain, project management domain, authentication domain with the developer domain being possibly split into further extensible-on-their-own domains for code execution, language servers etc. However, splitting the developer domain would also separate different dependencies from each other which would otherwise work very elegantly if they lived on the same system, e.g. many language servers use the same binaries that would otherwise execute the project. If we separate them, we will lose on the reproducibility, and we might end up in very frustrating situations where the tools used for the language server differ from the ones used for building/executing them. The non-identical toolset could result in erroneous suggestions by the language server. 
+
+This leaves splitting the developer domain any further a suboptimal decision. The rest of the domains alone are too small to make sense to exist on their own.
+
+### Event-driven
+
+### Serverless
+
+### Tradeoffs, considerations and our final choice
+
+
+
+Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible microkernel pieces of software. 
 
 ## Adoption of selected architectural development techniques
 
