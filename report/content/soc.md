@@ -1,4 +1,4 @@
-# System of choice
+# System of Choice
 
 This section describes the solutions provided to the problems described above. Each choice presented with argumentation together with comparison to an alternative (inferior) choice. We will begin with a [description of the system](#project-description). Then, we will cover the [properties of the orchestrating server](#server-the-single-source-of-truth). Consequently, we will discuss how sessions will incorporate [reproducible environments](#reproducible-environments) and [how the client will accommodate our various stakeholders](#different-clients-on-different-views). Lastly, we will go over the [communication between the client and the server](#transportation-layer) and our vision for an extensible [plugin system](#plugin-system).
 
@@ -34,6 +34,7 @@ The architectures we consider include:
   - A motivation for picking one as preferred
   - Antipattern: General list of pros/cons of microservice
 -->
+
 ### Microservices
 
 When separating a software architecture into microservices, a common strategy is to employ domain driven design. In our case we have several domains: developer domain, project management domain, authentication domain with the developer domain being possibly split into further extensible-on-their-own domains for code execution, language servers etc. However, splitting the developer domain would also separate different dependencies from each other which would otherwise work very elegantly if they lived on the same system, e.g. many language servers use the same binaries that would otherwise execute the project. If we separate them, we will lose on the reproducibility, and we might end up in very frustrating situations where the tools used for the language server differ from the ones used for building/executing them. The non-identical toolset could result in erroneous suggestions by the language server. 
@@ -105,11 +106,11 @@ we favour integrity over customisability, while still permiting the latter throu
 
 Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible "microkernel-style" pieces of software. 
 
-## Adoption of selected architectural development techniques
+## Component Deep Dive
 
-Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session and transport layer.
+Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session and transport layer. We achieve this by adapting the container and component views of the C4 model @brown_c4model.
 
-### Bridge pattern for the Client/View UI
+### Bridge Pattern for the Client/View UI
 
 As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of upmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
 
@@ -127,11 +128,13 @@ The benefits of this architecture are that each user will receive what they need
 
 In the following section, we will introduce the module responsible for communication between the client and the orchestrating server.
 
-### Custom RPC and transportation layer
+### Custom RPC and Transportation Layer
 
 Our system requires a robust, high-performance communication channel between each client and the orchestrating server. Therefore, we believe that a layered design is most suitable. In the application layer, we will define a language between the two parties, which establishes the appropriate commands and corresponding data structures which can be transmitted. The transport layer will handle the delivery mechanism for language communication. As a result, the language itself is agnostic to how messages are exchanged.
 
 Different client platforms have different technical capabilities. For example, browser-based clients are sandboxed and are restricted to WebSockets for real-time, bidirectional communication. On the other hand, native clients have unrestricted network access and can use more fundamental protocols like raw TCP.
+
+![image](../assets/transport.png)
 
 Our architecture solves this by defining an abstract Transporter interface. The application logic will code against this simple interface, allowing the concrete implementation to be swapped based on the client's environment.
 
@@ -170,11 +173,13 @@ coupled with the sessions it manages.
 
 
 
-### Orchestration of sessions and reproducible environments
+### Orchestration of Sessions and Reproducible Environments
 
 Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
 
 Nix allows for **declarative** (as described in the solution analysis section - a highly desired characteristic to have) configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set. From an architectural viewpoint, nix works by storing packages in one global store (called nix-store). It pairs package and version together allowing the system to hold multiple versions of the same package. Those combinations are then identified by a unique id. The configuration file will create symlinks for the binary executables by pointing them to the implementations in those packages in the nix store.
+
+![image](../assets/server.png)
 
 The server will orchestrate those sessions using docker and running them inside own containers. This brings additional safety benefits as those projects are run in isolation between each other on their own components. Another benefit of this approach is that we can define hard hardware resource limits to prevent improper resource allocation or even system takeovers. Finally, one big convenience is that we can easily have one implementation of a session that will run in each container and expose its API on one particular port. Because containers allow for port to port mapping where we map the internal container port to an external host one, we can expose each session on a free port of the server and tell provide this port for the clients to connect to. 
 
@@ -183,9 +188,11 @@ The server will orchestrate those sessions using docker and running them inside 
 However, we lose on several other aspects we believe the optimal system would have (described in the solution analysis chapter). First, we will heavily lose on the reproducibility of environments as we no longer have small unit-like configurations for each project but instead replicate the behaviour on a user's personal computer or laptop: one system where all packages and dependencies for many different projects live. Second, being able to run the environment on different operating systems/(simulated) architectures becomes virtually impossible as we lock ourselves to whatever architecture and operating system the server has. If we replicate the server on different virtual machines, we lose on one of the few benefits this solution has: reducing package duplication.
 
 
-### Microkernel session
+### Microkernel Session
 
 Finally, comes the session. We define a session to be the running entity inside those nix-powered isolated containers. The session has to provide the features needed by the client **inside this configured environment**. Given the fact that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate the feature implementation to this session by implementing it as a microkernel.
+
+![image](../assets/microkernel.png)
 
 The session will be a process that with a port-adapter structure. On its own, it does very little number of things:
 
