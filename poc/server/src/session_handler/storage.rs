@@ -1,0 +1,45 @@
+//! functionality relating to reusing sessions
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use anyhow::Result;
+use anyhow::anyhow;
+use aperture_lib::projects::Project;
+use aperture_lib::session::SessionSummary;
+use aperture_lib::token::ProjectId;
+use aperture_lib::token::SessionId;
+use serde::Deserialize;
+use serde::Serialize;
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SessionStorage {
+    #[serde(default)]
+    pub projects: BTreeMap<ProjectId, Project>,
+    #[serde(default)]
+    pub sessions: BTreeMap<SessionId, SessionSummary>,
+    /// dirty bit:
+    /// 0 |-> saved to file
+    /// 1 |-> unsaved changes
+    /// 2 |-> not initialised
+    #[serde(default)]
+    pub state: u8,
+}
+
+impl SessionStorage {
+    pub fn from_file(file: &PathBuf) -> Result<Self> {
+        anyhow::ensure!(file.is_file(), "database file not found");
+
+        // read the file lossy since we have the utf8 invariant from serde
+        let content = std::fs::read_to_string(file)?;
+
+        // deserialise "database"
+        toml::from_str(&content).map_err(|e| anyhow!("session storage is corrupted: {e}"))
+    }
+
+    pub fn save(&mut self, to: &PathBuf) -> Result<()> {
+        self.state = 0;
+        std::fs::write(to, toml::to_string_pretty(self)?)
+            .map_err(|e| anyhow!("error saving session storage: {e}"))
+    }
+}

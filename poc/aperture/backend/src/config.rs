@@ -1,5 +1,8 @@
 //! client side config
 
+use aperture_lib::config::Config;
+use aperture_lib::token;
+use aperture_lib::token::AuthToken;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -8,6 +11,8 @@ pub struct ClientConfig {
     /// server address, e.g. "wss://aperture.example.com/socket"
     pub server_addr: String,
     pub sub_path: String,
+    pub auth_token: AuthToken,
+    pub shared: Config,
 }
 
 impl Default for ClientConfig {
@@ -15,6 +20,8 @@ impl Default for ClientConfig {
         ClientConfig {
             server_addr: "ws://127.0.0.1:8080".to_string(),
             sub_path: "/aperture".to_string(),
+            auth_token: token(),
+            shared: Config::default(),
         }
     }
 }

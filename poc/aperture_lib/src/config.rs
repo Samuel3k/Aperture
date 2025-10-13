@@ -12,7 +12,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 /// universal config for aperture.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy, Serialize, Deserialize, Debug)]
 pub struct Config {
     /// WS heartbeat timeout for all connections
     pub heartbeat_ms: u64,
@@ -104,7 +104,7 @@ impl Display for Version {
 }
 
 /// read some config from a declarative config file
-pub fn read_config_file<'a, C: DeserializeOwned>(path: &Path) -> Result<C> {
+pub fn read_config_file<C: DeserializeOwned>(path: &Path) -> Result<C> {
     if !path.exists() {
         return Err(anyhow::anyhow!("config file {:?} does not exist", path));
     }

@@ -9,7 +9,7 @@ use tracing::log::debug;
 use crate::config::ServerConfig;
 use crate::connection::handler::ConnectionHandler;
 
-pub async fn run() -> Result<()> {
+pub async fn run(server_config: ServerConfig) -> Result<()> {
     // Initialize tracing subscriber for logging
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::DEBUG)
@@ -18,7 +18,6 @@ pub async fn run() -> Result<()> {
     info!("Starting server");
 
     // create a [`ConnectionHandler`] instance with the server config
-    let server_config = ServerConfig::default(); // default for now
     let handler = ConnectionHandler::new(server_config.clone());
 
     // Build router and start server

@@ -3,7 +3,9 @@
 use serde::Deserialize;
 use serde::Serialize;
 
+use crate::token;
 use crate::token::SessionId;
+use crate::token::UserId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SessionState {
@@ -15,7 +17,19 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
+    pub owner: UserId,
+    pub with_access: Vec<UserId>,
     pub session_id: SessionId,
-    pub project_ref: String,
     pub state: SessionState,
+}
+
+impl SessionSummary {
+    pub fn new(user: UserId) -> Self {
+        Self {
+            owner: user,
+            with_access: vec![],
+            session_id: token(),
+            state: SessionState::Unborn,
+        }
+    }
 }
