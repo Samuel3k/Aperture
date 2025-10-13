@@ -2,11 +2,12 @@
 
 This section focuses on more isolated parts of the solution and continues the problem analysis on identified smaller (but not detailed) scopes. 
 
-We distinguish three main modules inside the bigger architecture: 
+We distinguish four main modules inside the bigger architecture: 
 
 - the client
 - the orchestrating server
 - the session instance
+- the transport layer between them
 
 In particular, we describe the quality attributes our system should have as a whole and its pricing model. Then we take a closer look into what characteristics an optimal implementation of the server, client, session and transport layer posses.
 
@@ -76,9 +77,9 @@ Additionally, the server must allow for a _configurable and enforcable_ distribu
 
 ### Reproducible environments
 
-As stated above, session take on the responsibility of ensuring good experience of the different types of users. One such core necessity of good experience are the reproducible environments.
+As stated above, sessions take on the responsibility of ensuring good experience of the different types of users. One such core necessity of good experience are *reproducible environments*.
 
-An optimal implementation of a provider for reproducible environments would allow for easy to read and import/export configuration/specification based on which the environment will be created. Ideally, this should happen declaratively, as when using imperative style, the order of which different commands for set up are executed may produce different outputs. The produced environments should be tied to the sessions which the user is operating in.
+An optimal implementation for a provider of reproducible environments would allow for easy to read and import/export configuration/specification based on which the environment will be created. Ideally, this should happen declaratively, as when using imperative style, the order of which different commands for set up are executed may produce different outputs. The produced environments should be tied to the sessions which the user is operating in.
 
 Additionally, if the produced output of the environment is often times identical to previous ones, the system should support caching of this environment to reduce startup times and subsequently user frustration.
 

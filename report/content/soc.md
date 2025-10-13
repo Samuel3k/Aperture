@@ -11,27 +11,96 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 
 [//]: # (Quality attributes were already described in their entirety in previous chapter)
 
-## For architectural style formulate and elaborate: - Andreas
-  - Formulate hypotheses underlying architectural decisions
+## Architecture
+<!-- For architectural style formulate and elaborate: - Andreas -->
+
+To turn this idea into code, we must first choose how to distribute functionality. 
+For this, we begin by discussing some well-known architectural styles, how they translate to our system,
+and what are their strenghts and weaknesses. 
+Then, we will take the high-level description of the system,
+and describe the flow of the application through it.
+
+The architectures we consider include:
+
+- Microservices,
+- Monolithic,
+- Peer-to-peer,
+- Microkernel.
+
+<!--
+- Formulate hypotheses underlying architectural decisions
   - Four serious options (Modular Monolith, Microservices, Event-Driven, Serverless)
   - An analysis of trade-offs based on quality attribute goals (qualitative analysis)
   - A motivation for picking one as preferred
   - Antipattern: General list of pros/cons of microservice
-
-### Modular monolith
-
+-->
 ### Microservices
 
 When separating a software architecture into microservices, a common strategy is to employ domain driven design. In our case we have several domains: developer domain, project management domain, authentication domain with the developer domain being possibly split into further extensible-on-their-own domains for code execution, language servers etc. However, splitting the developer domain would also separate different dependencies from each other which would otherwise work very elegantly if they lived on the same system, e.g. many language servers use the same binaries that would otherwise execute the project. If we separate them, we will lose on the reproducibility, and we might end up in very frustrating situations where the tools used for the language server differ from the ones used for building/executing them. The non-identical toolset could result in erroneous suggestions by the language server. 
 
 This leaves splitting the developer domain any further a suboptimal decision. The rest of the domains alone are too small to make sense to exist on their own.
 
-### Event-driven
+### Monolithic
+Since our system inherently requires multiple significant components (i.e. a client separated from the server), 
+a true monolithic architecture is not possible. Nevertheless, our principles of integrity and reliability
+strongly align with the strengths of a monolithic architecture, so we can consider applying it to the **server component**.
 
-### Serverless
+Strengths:
+ 
+- Minimal code duplication: all logic lives in the same codebase, can be reused effectively,
+- Integrity, reliability: few moving parts, allows for heavy optimisation in the long run,
 
-### Tradeoffs, considerations and our final choice
+Weaknesses:
 
+- Extensibility (lack thereof): both for core developers and plugin developers, scaling a monolithic system is often much harder than alternatives such as microkernel.
+- Maintainability: onboarding new developers with the entire system codebase takes more effort than with smaller loosely coupled services.
+- Limited horizontal scaling: if the orchestrator and session live in the same system, scaling up with distributed hardware is not an option.
+
+### Peer-to-peer
+
+A peer-to-peer architecture would involve the editor serving as the source of truth, 
+while servers act as relays, and are solely responsible for providing computing power.
+
+Strengths:
+
+- lower server cost,
+- offline editing.
+
+Weaknesses: 
+
+- violates the principle of "server as the single source of truth",
+- complicates authentication, 
+- and reduces collaboration ability, as now the entire system's reliability is tied to that of the hosting client.
+
+Central orchestration is a requirement for multi-user isolation and policy control,
+thus a peer-to-peer system will not be considered.
+
+
+### Microkernel
+
+A microkernel architecture would mean that each domain (client, server, session) 
+implements only the necessary functionality, and provides ports to be extended with plugins.
+
+Strengths:
+
+- flexibility: with only the system's core fixed, different arrangements of extensions can allow it to serve wildly different purposes.
+- scaling: not all functionality is the burden of the developers, extensions can be created easily by open-source contributors,
+
+Weaknesses: 
+
+- integrity/security: bugs, issues and vulnerabilities trickle down from every installed plugin, affecting the entire system.
+
+Using both the knowledge that microkernel design is a great fit for IDEs, 
+and that we are not building only an IDE,
+we chose to adopt this design for the two components that the user interacts directly with:
+
+- the session is a true microkernel: the base implementation only features necessary functionality (connecting to the client, tracking file operations, etc), while allowing developers to write plugins that provide any additional functionality they need.
+- the client will also feature a plugin system, especially since this is where developers often expect the greatest level of customisability.
+
+Since the orchestrating server is intended to be supervised and (directly) used by only a handful of system administrators,
+we favour integrity over customisability, while still permiting the latter through open-source contribution.
+
+-----
 
 
 Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible "microkernel-style" pieces of software. 
@@ -72,6 +141,35 @@ This design allows us to support browser-based clients, which is crucial for acc
 
 In the following section, we will cover the orchestration of sessions.
 
+### Structure of the Orchestrating Server
+
+Fundamentally, the server supplies:
+
+- computation power
+- a single source of truth
+
+These two are inherently contradicting: scaling computation power will eventually require a distributed system,
+while maintaining consistency strongly favours a centralised design.
+In an effort to address this, we split the consistency that must be upkept into 2: the real-time status of the users' files,
+and the persistence after they are done. The first is passed on to the **session**, which, for security, among other reasons,
+runs in an isolated (containerised) environment, and can thus be ran on separate hardware. **Alternatively**, 
+it would be simpler to simply run everything on a single set of hardware, with an upper limit on scalability.
+
+But what if we mimicked this practice for the other components of the server,
+such as authentication, storage, connection handling, session handling, and orchestration?
+This would tend closer to a microservices architecture, and thus permit even more horizontal scaling.
+Why this is not a good idea was something we learnt when trying to actually implement it:
+these components are highly inter-connected, and thus need a very large API to use each other effectively.
+The combination of the code-duplication downside of microservice architecture and the overhead every
+component interaction has to go through proved very impractical for this system.
+
+**Instead** the chosen architecture (as a refactoring in our proof-of-concept) consists of 
+_a centralised server process_, which is in its own a **monolithic** system, loosely
+coupled with the sessions it manages.
+
+
+
+
 ### Orchestration of sessions and reproducible environments
 
 Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
@@ -84,11 +182,13 @@ The server will orchestrate those sessions using docker and running them inside 
 
 However, we lose on several other aspects we believe the optimal system would have (described in the solution analysis chapter). First, we will heavily lose on the reproducibility of environments as we no longer have small unit-like configurations for each project but instead replicate the behaviour on a user's personal computer or laptop: one system where all packages and dependencies for many different projects live. Second, being able to run the environment on different operating systems/(simulated) architectures becomes virtually impossible as we lock ourselves to whatever architecture and operating system the server has. If we replicate the server on different virtual machines, we lose on one of the few benefits this solution has: reducing package duplication.
 
+
 ### Microkernel session
 
 Finally, comes the session. We define a session to be the running entity inside those nix-powered isolated containers. The session has to provide the features needed by the client **inside this configured environment**. Given the fact that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate the feature implementation to this session by implementing it as a microkernel.
 
 The session will be a process that with a port-adapter structure. On its own, it does very little number of things:
+
 - it decides when the files that are being edited are to be saved
 - it decides how to respond to requests by the client
 
