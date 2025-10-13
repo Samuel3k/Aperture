@@ -4,7 +4,7 @@ This section focuses on the analysis of the problem, its inherent environment, s
 
 ## Problem description
 
-Developer workflows regularly include Integrated Development Environments (IDEs) for working with codebases. These editors usually provide additional information about code (syntax highlighting, annotations, documentation), additional tools for running or debugging, and a top-level overview of the codebase via a filesystem. We have identified and analysed several commonplace issues with developer workflows, specifically with respect to IDE usage.
+Developer workflows regularly include Integrated Development Environments (IDEs) for working with codebases. These editors usually provide additional information about code (syntax highlighting, annotations, documentation), additional tools for running or debugging, a top-level overview of the codebase via a filesystem, plugin support, and for more advanced editors, tools for tracking progress on different tasks. We have identified and analysed several commonplace issues with developer workflows, specifically with respect to IDE usage.
 
 ### Resource Constraints
 
@@ -27,7 +27,7 @@ Based on our analysis of the problem, we identified the following stakeholders f
 | **Developers**                | These will be the main users of the IDE. They will use it during most of their workday to develop software.                                                                               |
 | **Project management**        | Project managers are also a major user group, using our system to track developer progress and create tickets.                                                                            |
 | **QA**                        | QA engineers will use the built-in analysis tools in our system to monitor software quality and functionality.                                                                            |
-| **Mentors/onboarding**        | Reproducible, declarative environments speed up onboarding of new employees.                                                                                                              |
+| **Mentors / onboarding**        | Reproducible, declarative environments speed up onboarding of new employees.                                                                                                              |
 | **DevOps**                    | DevOps engineers will be able to use the same reproducible environments as the developers to run CI/CD processes.                                                                         |
 | **Infrastructure management** | If companies opt to self-host the system, infrastructure management will have to deploy it to their servers. They want a solution that is easy to set up and requires little maintenance. |
 | **Open-source contributors**  | Since our project is open-source, there will be users who want to contribute to its codebase. These contributors benefit from a high-quality codebase which follows conventions.          |

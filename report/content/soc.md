@@ -34,14 +34,11 @@ This leaves splitting the developer domain any further a suboptimal decision. Th
 
 
 
-Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible microkernel pieces of software. 
+Thus, we arrive at our implementation - a hybrid structure that separates server and client whilst having the server orchestrate individual sessions which on themselves are extensible "microkernel-style" pieces of software. 
 
 ## Adoption of selected architectural development techniques
 
 Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session and transport layer.
-
-- References for techinques
-- Add component view for each subsection https://c4model.com/diagrams/component
 
 ### Bridge pattern for the Client/View UI
 
@@ -99,15 +96,32 @@ However, the session has several ports on which many different implementations m
 
 **An alternative** could be to have microservices-esque architecture where we put different language features in their own microservices: e.g. Java microservice which will have the java compiler, java language server etc. This would reduce disk space usage and provide different way of plugin implementation, where people can develop their own entire microservice that abides by some API rules used by the server. This implementation however has several significant drawbacks: latency would be increases as we no longer use resources in the same container. Additionally, we lose on the key benefit of the declarative environment system we described by not allowing it to also manage the language servers and execution environments. 
 
-## Critical selection of relevant open source components - Daniel
-- Map architecture's elements to open source components, documenting the choice’s criteria between reasonable alternatives.
-- Tauri
-- nix!!!!
-- y.js and y-rs
+## Open-Source Components
+The effectiveness of our architecture heavily depends on open-source software. For each component of our system, we evaluated reasonable alternatives and made a concrete choice. Now, we will highlight the most important decisions.
+
+**Tauri for the Native Desktop Client**
+
+To provide a rich user experience for our native client, we chose the Tauri framework. The client plays a critical role in our architecture - it provides the primary interface for developers, QA / DevOps engineers, and project managers. As a consequence, we were looking for way to create a high-performance and memory-efficient application while also utilize modern web technologies for UI development.
+
+The most common alternative for this type of application is Electron. However, Electron applications often suffer from large bundle sizes and high memory consumption because they bundle a full Chromium browser instance. For a tool that developers will run all day, this performance overhead is a significant drawback.
+
+In contrast, Tauri provides a superior alternative. It utilizes a Rust backend and also the operating system’s native webview. This results in applications that are significantly smaller in size, faster, and more memory-efficient. The Rust backend ensures memory safety and performance for core logic, while still allowing us to build the user interface with standard web frameworks, giving us the best of both worlds.
+
+**Y-CRDT for Real-Time Collaboration**
+
+A core feature of our system is allowing multiple users to work together in the same environment simultaneously. To synchronize file states for collaborative editing, we selected `y-js` and, more concretely, its Rust port, `y-rs`. It provides a powerful implementation of Conflict-free Replicated Data Types (CRDTs).
+
+First, a traditional alternative for real-time collaboration is Operational Transformation (OT). However, it is very well known for being complex to implement correctly, and demands a thorough reading of many research papers. Alternatively, It would also be possible to build a custom synchronization mechanism using WebSockets, but this approach requires handling of many edge cases.
+
+On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the seesion. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
+
+<!-- TODO: Add references for OT and CRDTs, and maybe `y.js` --->
+
+**Nix for Reproducible Environments**
 
 Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
 
-## Assessment of impact of cloud vs on premises deployment
+## Customer choice between managed cloud and self-hosting
 The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
 
 Choosing the Aperture-managed cloud option means minimal setup and no maintenance for the customer. It is also more scalable, which is important as more computing power is regularly needed when hiring new developers and as projects get heavier over time. While the managed version of Aperture requires a paid subscription, this cost will be offset by the savings in server hardware and maintenance staff in most organizations.
@@ -142,4 +156,5 @@ Our second experiment tests reliability by connecting 2 clients to 1 session and
 While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
 
 Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well. 
+
 

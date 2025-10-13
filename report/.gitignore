@@ -8,3 +8,5 @@ site_libs/
 # quarto render produces the following:
 _book/
 # to save a version, move the generated pdf to ./versions/
+
+**/*.quarto_ipynb
