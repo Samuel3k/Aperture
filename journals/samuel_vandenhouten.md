@@ -39,3 +39,20 @@ Meetings
 Improve main dev view
 Review merge requests
 Work on presentation slides
+
+# Week 5
+After we completed the project description and had gotten feedback on it, we were able to focus entirely on the solution. This included making more architectural decisions and formalizing requirements. I worked on this by creating requirements for the different views of our application from a user perspective. I also set up a gitlab pipeline which builds and tests our code on every push. This included setting up a custom docker image to use as a builder.
+
+## Tasks done
+Attend lectures
+Prepare for meta lecture
+Set up gitlab pipeline
+Write requirements from user perspective
+
+# Week 6
+This week resulted in major progress on our PoC and report in preparation for the Heron release. I mainly worked on a config editor for the client config. This editor is reusable, which means we will be able to use it to create configs for sessions as well. On the report, I worked on parts describing deployment strategies and the limitations of our PoC.
+
+## Tasks done
+Attend lecture
+Create (client) config editor
+Contribute to report
