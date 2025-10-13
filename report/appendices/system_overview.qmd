@@ -1,0 +1,289 @@
+## System overview
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant UI as Client View (UI)
+    participant BE as Client Backend
+    participant CH as Connection Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    UI->>BE: authenticate(server)
+
+    BE->>CH: client hello(client_version, features)
+    CH-->>BE: server hello(capabilities, heartbeat_ms)
+
+    BE->>CH: authenticate(access_token)
+    
+    BE->>CH: requestSessions(user)
+    CH->>SH: request existing sessions(user)
+    SH-->>CH: sessions
+    CH-->>BE: sessions
+    BE-->>UI: sessions
+
+
+    alt New Session
+        UI->>BE: request session(new)
+        BE->>CH: create session(project_ref, idempotency_key)
+        CH->>SH: create session(user, params)
+        SH->>OR: create container(image, resources, config)
+        OR->>SC: boot container
+    else Attach to existing
+        UI->>BE: request session(session_id)
+        BE->>CH: attach(session_id, project_ref, idempotency_key)
+        CH->>SH: attach(user, params)
+        SH->>CH: validate session(session_id)
+    end
+
+    SC->>SH: session register(session_id, pod_uid, agent_token)
+    Note left of OR: agent token gives access to the microkernel inside the container
+    CH->>SH: session ready(session_id)
+
+    SH-->>CH: issue SAT(session_id, scope, exp)
+    CH-->>BE: session ready(session_id, sat)
+
+    BE->>CH: attach(session_id, sat)
+    CH<<->>SC: bridge(stream via reverse tunnel)
+
+    BE<<->>SC: streams: PTY/LSP/FS/ports
+    BE->>UI: LSP, FS
+    UI->>BE: keystrokes, actions
+
+    par Health
+        BE->>CH: heartbeat
+        Note left of CH: revoke session if client dies  
+        BE->>SC: heartbeat
+        SC-->>BE: 
+        SC-->>SH: heartbeats/metrics
+    end
+
+    BE->>CH: close
+    CH->>SH: release session
+    SH->>OR: stop container
+    OR->>SC: graceful shutdown
+    SC->>SH: persist files/exit
+
+```
+
+now, in smaller figures
+
+### main actors 
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    box Client
+        participant UI as Client UI
+        participant BE as Client BE
+    end
+    box Control Plane
+        participant CH as Conn Handler
+        participant SH as Session Handler
+        participant OR as Orchestrator
+    end
+    box Runtime
+        participant SC as Session Container
+    end
+    
+    UI->>BE: authenticate
+    BE->>CH: hello/auth
+    CH-->>BE: capabilities/sessions
+    BE-->>UI: sessions
+    UI->>BE: request session
+    BE->>CH: create or attach
+    CH->>SH: create or attach
+    alt New
+        SH->>OR: create container
+        OR->>SC: boot
+        SC->>CH: register
+        CH->>SH: ready
+    else Resume
+        SH->>CH: validate session
+    end
+    SH-->>CH: issue SAT
+    CH-->>BE: session ready
+    BE->>CH: attach
+    CH<<->>SC: bridge
+    BE<<->>SC: streams
+    par Health
+        BE->>CH: heartbeats
+        SC-->>SH: heartbeats/metrics
+    end
+    BE->>CH: close
+    CH->>SH: release
+    SH->>OR: stop
+    OR->>SC: graceful shutdown
+    SC->>SH: persist/exit
+```
+
+### handshake
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    
+    UI->>BE: authenticate(server)
+    BE->>CH: clientHello
+    Note right of BE: client version, features, ...
+    CH-->>BE: serverHello
+    Note left of CH: capabilities, heartbeat ms
+    BE->>CH: authenticate(access token)
+
+```
+
+### session discovery
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    BE->>CH: requestSessions(user)
+    CH->>SH: request existing sessions(user)
+    SH-->>CH: sessions
+    CH-->>BE: sessions
+    BE-->>UI: sessions
+
+```
+
+### user requests a session
+
+```{mermaid}
+%%| fig-width: 6
+
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    alt Create Session
+        UI->>BE: request session(new)
+        BE->>CH: create session(project_ref, idem_key)
+        CH->>SH: create session(user, params)
+    else Attach to Session
+        UI->>BE: request session(session_id)
+        BE->>CH: attach session(session_id, project_ref, idem_key)
+        CH->>SH: attach session(user, params)
+    end
+
+
+```
+
+### routing the new/existing session
+
+```{mermaid}
+%%| fig-width: 6
+
+
+sequenceDiagram
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    alt New Session
+        SH->>OR: create_container(image, resources, config)
+        OR->>SC: boot container
+    else Resume Session
+        SH->>OR: validate_session(session_id)
+    end
+
+    SC->>SH: session_register(session_id, pod_uid, agent_token)
+```
+
+### issuing SAT
+
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    
+    CH->>SH: session_ready(session_id)
+    SH-->>CH: issue SAT(session_id, scope, exp)
+    CH-->>BE: session ready(session_id, SAT)
+```
+
+### client attaches to container
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SC as Session Container
+    
+    BE->>CH: attach(session_id, SAT)
+    CH<<->>SC: bridge
+    Note right of CH: stream via reverse tunnel
+
+```
+
+
+### data plane
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant UI as Client UI
+    participant BE as Client BE
+    participant SC as Session Container
+    
+    BE<<->>SC: streams: PTY / LSP / FS / ports
+    BE->>UI: LSP, FS
+    UI->>BE: keystrokes, actions
+
+```
+
+
+### health check + metrics
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant SC as Session Container
+    
+    par Health
+        BE->>SC: heartbeat
+        BE->>SC: heartbeats
+        SC-->>BE: 
+        SC-->>SH: heartbeats/metrics
+    end
+
+```
+
+### teardown + persistence
+
+```{mermaid}
+%%| fig-width: 6
+sequenceDiagram
+    participant BE as Client BE
+    participant CH as Conn Handler
+    participant SH as Session Handler
+    participant OR as Orchestrator
+    participant SC as Session Container
+
+    BE->>CH: close
+    CH->>SH: release session
+    SH->>OR: stop container
+    OR->>SC: graceful shutdown
+    SC->>SH: persist files / exit
+
+```
