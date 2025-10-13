@@ -35,8 +35,9 @@ export class TauriClient implements ApiClient {
   public async createDefaultConfig(filePath: string): Promise<void> {
       return invoke('create_default_config', { configPath: filePath });
   }
-
-
+  public async hoverWord(hoveredWord: string): Promise<string> {
+      return invoke("handle_hover", { hoveredWord });
+  }
 }
 
 //TODO: Update types for responses

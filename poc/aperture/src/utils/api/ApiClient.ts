@@ -62,7 +62,12 @@ export interface ApiClient {
    */
   createDefaultConfig(filePath: string): Promise<void>;
 
-
+  /**
+   * Send a request for a hoevered word.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(hoveredWord: string): Promise<string>;
 }
 
 //TODO: Update types for responses
