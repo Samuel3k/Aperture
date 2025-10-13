@@ -241,10 +241,7 @@ The self-hosted version does have clear advantages as well. An on-premise soluti
 ## Discussion of a proof-of-concept
 Our Proof of Concept (PoC) is an implementation of a subset of our solution. It serves to prove the novelty of our proposed solution and to demonstrate that our chosen architecture is suitable for achieving our quality goals. In order to finish our PoC on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
 
-<figure>
-  <img src="../assets/implemented.png" alt="Implemented components">
-  <figcaption>Implemented components</figcaption>
-</figure>
+![image](../assets/implemented.png)
 
 We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 
