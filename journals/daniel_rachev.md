@@ -52,3 +52,23 @@ Week 5 was mostly uneventful, except for the guest lecture with engineers and re
 - Team meetings
 - Finalizing initial requirements document
 - Working on PM view
+
+## Week 6
+Week 6 started with me finishing my work on the project management view. I added a modal for creating an issue with some options based on my database schemas. Then, I created a view, which would allow users to see the details of an issue and edit them. Additionally, I made some UI adjustments and added pages for managing settings and users of a project. In preparation for the Heron report, I looked through the example documents provided on Brightspace, as well as the feedback we received on our Finch release and the labwork slides. This allowed me to create a structure, which we then used to distribute tasks.
+
+### Tasks
+- Lectures
+- Team meetings
+- Finishing PM view
+- Code reviews
+- Devised database schemas for the project management functionality
+- Creating a structure for the Heron report
+
+
+## Week 7
+...
+
+### Tasks
+- Code reviews
+- Improving the first part of the report based on TA feedback
+- Writing parts of second part of report

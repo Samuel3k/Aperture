@@ -1,0 +1,45 @@
+[package]
+name = "aperture_client"
+version = "0.0.1"
+description = "aperture developer client"
+authors = ["you"]
+edition = "2021"
+default-run = "aperture_client"
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "aperture_client"
+path = "src/main.rs"
+
+[[bin]]
+name = "aperture_client_cli"
+path = "src/cli.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.0.0-beta", features = [] }
+
+[dependencies]
+# tauri for desktop application (and possibly web later, with wasm)
+tauri = { version = "2.0.0-beta", features = [] }
+tauri-plugin-opener = "2.0.0-beta"
+# websocket client (not needed for server)
+tokio-tungstenite = "0.28"
+
+# local library
+aperture_lib = { path = "../../aperture_lib" }
+
+# workspace dependencies
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+futures = { workspace = true }
+tracing-subscriber = { workspace = true }
+inquire = { version = "0.9.1" }
+tracing = { workspace = true, features = ["log"] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"

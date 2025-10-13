@@ -8,13 +8,14 @@ import { ApiClient } from './ApiClient';
  * will be used when the application is deployed as a website.
  */
 export class WebApiClient implements ApiClient {
+  // @ts-ignore
   private baseUrl: string;
 
   constructor(baseUrl: string = 'https://api.aperture.dev') {
     this.baseUrl = baseUrl;
   }
 
-  public async login(email: string, password: string): Promise<any> {
+  public async login(_email: string, _password: string): Promise<any> {
     // const response = await fetch(`${this.baseUrl}/auth/login`, {
     //   method: 'POST',
     //   headers: { 'Content-Type': 'application/json' },
@@ -23,9 +24,28 @@ export class WebApiClient implements ApiClient {
     // return response.json();
   }
 
-  public async register(email: string, password: string): Promise<any> {
+  public async register(_email: string, _password: string): Promise<any> {
     // This would use the `fetch` API to make a POST request to the
     // server's registration endpoint.
+  }
+  
+  public async validateConfig(): Promise<any> {
+    
+  }
+  public async commitConfig(): Promise<any> {
+    
+  }
+  public async readConfig(_fileName: string): Promise<string> {
+    return new Promise(() => {});
+  }
+  public endConfigSession(): void {
+    
+  }
+  public async updateConfigString(_content: string): Promise<any> {
+    
+  }
+  public async createDefaultConfig(_filePath: string): Promise<void> {
+      
   }
 }
 
