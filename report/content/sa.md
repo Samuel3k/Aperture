@@ -41,7 +41,7 @@ Additionally, Aperture is open-source. This builds trust in the users as they kn
 
 As said above Aperture is open-source and self-hostable (and thus fundamentally free). One downside of open source software is the difficulties with monetizing your product. Any business model revolving around advertisements is impossible due to the fact that a soft-fork of the project without ads will inevitably be created. 
 
-Therefore, Aperture will subsidise itself by providing users with the option to pay us for hosting their entire service, as well as donations. We will provide an one-click solution to the otherwise combersome process of self-hosting and acquiring and setting up a computationally powerful server. 
+Therefore, Aperture will subsidise itself by providing users with the option to pay us for hosting their entire service, as well as donations. We will provide an one-click solution to the otherwise cumbersome process of self-hosting and acquiring and setting up a computationally powerful server. 
 
 Additionally, the clients for QAs, DevOp engineers and Project Managers (which are proprietary) will be paid features unless used in development for open-source software. This is because usually those positions are only relevant within companies, which have the budget to acquire the tools necessary for their employees.
 

@@ -107,7 +107,39 @@ However, the session has several ports on which many different implementations m
 
 Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
 
-## Assessment of impact of cloud vs on premises deployment - Samuel
+## Assessment of impact of cloud vs on premises deployment
+The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
 
-## Discussion of a proof-of-concept - Samuel
-- Demonstrating feasibility, risks and impact of challenging design choice
+Choosing the Aperture-managed cloud option means minimal setup and no maintenance for the customer. It is also more scalable, which is important as more computing power is regularly needed when hiring new developers and as projects get heavier over time. While the managed version of Aperture requires a paid subscription, this cost will be offset by the savings in server hardware and maintenance staff in most organizations.
+
+The self-hosted version does have clear advantages as well. An on-premise solution will always results in the lowest latency which, given the constant synchronization between client and server, can result in better responsiveness. It is also the most suitable version for organizations with strict confidentiality requirements, as storing their code on an externally managed cloud can be a risk.
+
+
+
+
+## Discussion of a proof-of-concept
+Our Proof of Concept (PoC) is an implementation of a subset of our solution. It serves to prove the novelty of our proposed solution and to demonstrate that our chosen architecture is suitable for achieving our quality goals. In order to finish our PoC on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
+
+<figure>
+  <img src="../assets/implemented.png" alt="Implemented components">
+  <figcaption>Implemented components</figcaption>
+</figure>
+
+We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
+
+Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, that being the remote editing, building and execution of code.
+
+
+### Proving our design achieves quality goals
+Using our PoC, we set up experiments to prove that our architecture is able to meet our quality goals. 
+
+Our first experiment tests compatibility by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests reliability by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+
+### Risks
+While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
+
+Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well. 
+
