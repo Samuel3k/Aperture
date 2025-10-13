@@ -51,12 +51,7 @@ Now, we want to map our insights from the stakeholder analysis and the quality a
 by utilizing the C4 model by Simon Bronw @brown_c4model. This way, we are able to showcase the most essential interactions between components, and gain 
 a better understanding of the flow of the system. In the following subsections, we will go over the desirable qualities for each element in our system.
 
-<figure>
-  <img src="../assets/context-view.png" alt="Context view">
-  <figcaption>Context view diagram.</figcaption>
-</figure>
-
-<!-- TODO: Fix rendering. --->
+![image](../assets/context-view.png)
 
 ### Different Clients on Different Views
 
