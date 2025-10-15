@@ -28,6 +28,28 @@ export class WebApiClient implements ApiClient {
     // This would use the `fetch` API to make a POST request to the
     // server's registration endpoint.
   }
+  
+  public async validateConfig(): Promise<any> {
+    
+  }
+  public async commitConfig(): Promise<any> {
+    
+  }
+  public async readConfig(_fileName: string): Promise<string> {
+    return new Promise(() => {});
+  }
+  public endConfigSession(): void {
+    
+  }
+  public async updateConfigString(_content: string): Promise<any> {
+    
+  }
+  public async createDefaultConfig(_filePath: string): Promise<void> {
+      
+  }
+  public async hoverWord(_hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
 }
 
 // TODO: Update types for responses.

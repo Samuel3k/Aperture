@@ -10,16 +10,20 @@ internal sealed interface Request {
 
 @SerialName("lsp")
 @Serializable
-internal sealed interface LSPRequest : Request {
-    val lspVersion: Int
+internal sealed interface LspRequest : Request {
+    val language: String
+    val isVirtualFile: Boolean
 }
 
 @SerialName("lsp.definition")
 @Serializable
-internal data class LSPDefinitionRequest(
-    override val lspVersion: Int,
+internal data class LspDefinitionRequest(
     override val seq: Int,
-) : LSPRequest
+    override val language: String,
+    override val isVirtualFile: Boolean,
+    val varName: String,
+    val path: String,
+) : LspRequest
 
 /*
  *
@@ -53,9 +57,11 @@ internal data class RemoveFromFile(
 @SerialName("file.create")
 @Serializable
 internal data class CreateFileRequest(
-    override val path: String,
     override val seq: Int,
-    val name: String
+    override val path: String,
+    val name: String,
+    val initContent: String,
+    val virtual: Boolean
 ) : FileRequest
 
 @SerialName("file.open")
@@ -64,6 +70,20 @@ internal data class OpenFileRequest(
     override val path: String,
     override val seq: Int,
 ) : FileRequest
+
+@SerialName("file.close")
+@Serializable
+internal data class CloseFileRequest(
+    override val path: String,
+    override val seq: Int,
+) : FileRequest
+
+@SerialName("file.sync")
+@Serializable
+internal data class FileSyncRequest(
+    override val path: String,
+    override val seq: Int,
+): FileRequest
 
 /*
  *

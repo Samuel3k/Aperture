@@ -1,78 +1,136 @@
 package session
 
+import fs.FileManager
+import fs.toVirtedPath
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Timeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.time.Duration.Companion.seconds
 
 class SessionTest {
 
     @Test
-    fun `create a file and edit it`() {
-        val session = Session()
-        val tested = session.createVirtualFile("file")
-        val req = AddInFileRequest("__VIRT__/file", 1, 0, "Some content in the file.")
-        session.processRequest(req)
+    @Timeout(3)
+    fun `subsequent insert operations are influenced by previous insert operations`():Unit = runBlocking {
+        val fileManager = FileManager(500)
+        val path = "folder/file.js".toVirtedPath()
+        val session = Session(fileManager)
 
-        assertEquals("Some content in the file.", tested.content)
+        session.processRequest(CreateFileRequest(
+            1,
+            "folder",
+            "file.js",
+            """
+                let c = 123;
+            """.trimIndent(),
+            true
+        ))
+
+        // one cursor at position 5 - changes the variable name
+        session.processRequest(AddInFileRequest(path, 3, 5, "hislo"))
+
+        // one cursor at position 11 - changes the number literal
+        session.processRequest(AddInFileRequest(path, 4, 11, "45"))
+
+        delay(2.seconds)
+
+        // this should result in
+        // `let chislo = 12345`
+        // since the cursor that changes the number got pushed from the left
+        val resp = session.processRequest(FileSyncRequest(path, 1))
+
+        // here i am explicitly making sure we are not breaking the order
+        assertNotEquals("""
+            let chislo 45= 123;
+        """.trimIndent(), resp.content,
+            "previous request indeed did not move the cursor for the following one"
+        )
+
+        assertEquals("""
+            let chislo = 12345;
+        """.trimIndent(), resp.content)
+        session.stop()
     }
 
     @Test
-    fun `create a file and edit multiple times`() {
-        val session = Session()
-        val tested = session.createVirtualFile("file.js")
-        val path = "__VIRT__/file.js"
-        session.processRequest(AddInFileRequest(path, 1, 0, "let a = 132;\n"))
-        session.processRequest(AddInFileRequest(path, 2, 13, "a += 12;\n"))
-        session.processRequest(AddInFileRequest(path, 3, 22, "console.log(a);"))
-        session.processRequest(AddInFileRequest(path, 4, 13, "a -= 12;\n"))
+    @Timeout(4)
+    fun `insert operations influence next delete operations`():Unit = runBlocking {
+        val fileManager = FileManager(500)
+        val path = "folder/file.js".toVirtedPath()
+        val session = Session(fileManager)
 
-        // language=JavaScript
+        session.processRequest(CreateFileRequest(
+            1,
+            "folder",
+            "file.js",
+            """
+                let c = 123456789;
+            """.trimIndent(),
+            true
+        ))
+
+        // one cursor at position 5 - changes the variable name
+        session.processRequest(AddInFileRequest(path, 3, 5, "hislo"))
+
+        // one cursor at position 11 - we will delete the next 6 chars (the rest of the digits in the literal)
+        session.processRequest(RemoveFromFile(path, 4, 11, 17))
+
+        delay(2.seconds)
+
+        // this should result in
+        // `let chislo = 123;`
+        // since the cursor that changes the number got pushed from the left
+        val resp = session.processRequest(FileSyncRequest(path, 1))
+
+        // here i am explicitly making sure we are not breaking the order
+        assertNotEquals("""
+            let chislo 6789;
+        """.trimIndent(), resp.content,
+            "previous request indeed did not move the cursor for the following one"
+        )
+
         assertEquals("""
-            let a = 132;
-            a -= 12;
-            a += 12;
-            console.log(a);
-        """.trimIndent(), tested.content)
+            let chislo = 123;
+        """.trimIndent(), resp.content)
+        session.stop()
     }
 
     @Test
-    fun `remove content from a file`() {
-        val session = Session()
-        val path = "__VIRT__/file.js"
-        val tested = session.createVirtualFile("file.js", """
-            const person = {
-                name: "Kiril",
-                age: 22
-            }
-        """.trimIndent())
+    @Timeout(4)
+    fun `remove operations influence next insert operations`():Unit = runBlocking {
+        val fileManager = FileManager(500)
+        val path = "folder/file.js".toVirtedPath()
+        val session = Session(fileManager)
 
-        session.processRequest(RemoveFromFile(path, 1, 34, 47))
+        session.processRequest(CreateFileRequest(
+            1,
+            "folder",
+            "file.js",
+            """
+                let chislo = 123;
+            """.trimIndent(),
+            true
+        ))
 
-        assertEquals("""
-            const person = {
-                name: "Kiril"
-            }
-        """.trimIndent(), tested.content)
-    }
+        // one cursor at position 5 - deletes the `hislo` from the var name
+        session.processRequest(RemoveFromFile(path, 3, 5, 10))
 
-    @Test
-    fun `remove content from a file and write new content`() {
-        val session = Session()
-        val path = "__VIRT__/file.js"
-        val tested = session.createVirtualFile("file.js", """
-            const person = {
-                name: "Kiril",
-                age: 22
-            }
-        """.trimIndent())
+        // one cursor at position 16 - changes the number literal to append 45
+        session.processRequest(AddInFileRequest(path, 4, 16, "45"))
 
-        session.processRequest(RemoveFromFile(path, 1, 45, 47))
-        session.processRequest(AddInFileRequest(path, 1, 45, "21"))
+        delay(2.seconds)
+
+        // this should result in
+        // `let c = 12345`
+        // since the cursor that changes the number got pushed from the left
+        val resp = session.processRequest(FileSyncRequest(path, 1))
 
         assertEquals("""
-            const person = {
-                name: "Kiril",
-                age: 21
-            }
-        """.trimIndent(), tested.content)
+            let c = 12345;
+        """.trimIndent(), resp.content)
+        session.stop()
     }
 }

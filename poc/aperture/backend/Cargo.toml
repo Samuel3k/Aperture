@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "aperture developer client"
 authors = ["you"]
 edition = "2021"
-
+default-run = "aperture_client"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
@@ -41,3 +41,5 @@ futures = { workspace = true }
 tracing-subscriber = { workspace = true }
 inquire = { version = "0.9.1" }
 tracing = { workspace = true, features = ["log"] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"
