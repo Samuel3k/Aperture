@@ -4,12 +4,15 @@
 
 use std::fmt::Display;
 use std::path::Path;
+use std::path::PathBuf;
+use std::str::FromStr;
 
 use anyhow::Context;
 use anyhow::Result;
 use serde::Deserialize;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use tracing::debug;
 
 /// universal config for aperture.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq)]
@@ -131,4 +134,36 @@ pub fn create_default_config_file<C: Serialize + Default>(path: &Path) -> Result
         .context("Could not serialize the config to toml.")?;
     std::fs::write(path, toml).context("Could not write the config file to disk.")?;
     Ok(())
+}
+
+pub fn try_detect_conf_path(env_var: &str, file_name: &str) -> Option<PathBuf> {
+    match std::env::var(env_var) {
+        Ok(s) => match PathBuf::from_str(&s) {
+            Ok(path) => {
+                debug!("config file found: {}", path.display());
+                return Some(path);
+            }
+            Err(e) => debug!("could not parse config var {s:?}: {e:?}"),
+        },
+        Err(e) => debug!("no environment variable for config path found: {e:?}"),
+    }
+
+    match std::env::var("HOME") {
+        Ok(home) => {
+            let default_path = PathBuf::from_str(&home)
+                .expect("misleading home variable")
+                .join(".config")
+                .join("aperture")
+                .join(&format!("{file_name}.toml"));
+            if default_path.is_file() {
+                debug!("config file found: {}", default_path.display());
+                return Some(default_path);
+            } else {
+                debug!("no file found at {}", default_path.display());
+            }
+        }
+        Err(e) => debug!("no home variable?? {e:?}"),
+    }
+
+    None
 }

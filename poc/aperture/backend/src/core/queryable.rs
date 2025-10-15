@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::str::FromStr;
 
+use aperture_lib::config::try_detect_conf_path;
 use aperture_lib::token;
 use aperture_lib::token::ClientId;
 use serde::Serialize;
@@ -69,36 +69,11 @@ impl Default for QueryableState {
 
 impl QueryableState {
     fn try_detect_conf_path(&mut self) -> bool {
-        match std::env::var("APERTURE_CLIENT_CONF") {
-            Ok(s) => match PathBuf::from_str(&s) {
-                Ok(path) => {
-                    debug!("config file found: {}", path.display());
-                    self.config_path = Some(path);
-                    return true;
-                }
-                Err(e) => debug!("could not parse config var {s:?}: {e:?}"),
-            },
-            Err(e) => debug!("no environment variable for config path found: {e:?}"),
+        if let Some(p) = try_detect_conf_path("APERTURE_CLIENT_CONF", "client") {
+            self.config_path = Some(p);
+            true
+        } else {
+            false
         }
-
-        match std::env::var("HOME") {
-            Ok(home) => {
-                let default_path = PathBuf::from_str(&home)
-                    .expect("misleading home variable")
-                    .join(".config")
-                    .join("aperture")
-                    .join("client.toml");
-                if default_path.is_file() {
-                    debug!("config file found: {}", default_path.display());
-                    self.config_path = Some(default_path);
-                    return true;
-                } else {
-                    debug!("no file found at {}", default_path.display());
-                }
-            }
-            Err(e) => debug!("no home variable?? {e:?}"),
-        }
-
-        false
     }
 }
