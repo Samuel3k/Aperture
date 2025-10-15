@@ -10,7 +10,7 @@ use serde::Serialize;
 /// a token, generic for now, later we might want to generate it based on salts
 /// or env info
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Token(pub u128);
+pub struct Token(pub u64);
 
 /// token sent by client to authorise access to a session.
 /// can be hash of uname + pwd ?
@@ -37,7 +37,7 @@ impl Token {
             std::time::SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos(),
+                .as_nanos() as u64,
         )
     }
 }
@@ -52,7 +52,7 @@ impl TryFrom<&str> for Token {
     type Error = ();
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
-        let v: u128 = value.parse().map_err(|_| ())?;
+        let v: u64 = value.parse().map_err(|_| ())?;
         Ok(Token(v))
     }
 }
@@ -61,7 +61,7 @@ impl TryFrom<&String> for Token {
     type Error = ();
 
     fn try_from(value: &String) -> Result<Self, Self::Error> {
-        let v: u128 = value.parse().map_err(|_| ())?;
+        let v: u64 = value.parse().map_err(|_| ())?;
         Ok(Token(v))
     }
 }

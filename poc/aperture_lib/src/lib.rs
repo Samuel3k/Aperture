@@ -15,3 +15,18 @@ pub mod token;
 pub fn token() -> Token {
     Token::new_random()
 }
+
+pub trait DiscardResult: Sized {
+    fn okay(self);
+}
+
+impl<T: Sized, E: std::fmt::Debug> DiscardResult for Result<T, E> {
+    fn okay(self) {
+        match self {
+            Ok(_) => {}
+            Err(e) => {
+                tracing::error!("tried to discard error: {e:?}")
+            }
+        }
+    }
+}

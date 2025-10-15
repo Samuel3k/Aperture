@@ -1,18 +1,23 @@
 //! client side config
 
-use aperture_lib::config::Config;
 use aperture_lib::token;
 use aperture_lib::token::AuthToken;
 use serde::Deserialize;
 use serde::Serialize;
 
+/// declarative configuration for the client
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ClientConfig {
-    /// server address, e.g. "wss://aperture.example.com/socket"
+    /// server address, e.g. "wss://aperture.example.com"
     pub server_addr: String,
+    /// e.g. /ws or /aperture
     pub sub_path: String,
+
+    /// the token to send to the server to prove who we are
     pub auth_token: AuthToken,
-    pub shared: Config,
+
+    // not implemneted for PoC
+    // pub shared: Config,
     /// optional max file size in bytes, if set files larger than this will be
     /// rejected
     ///
@@ -27,7 +32,6 @@ impl Default for ClientConfig {
             server_addr: "ws://127.0.0.1:8080".to_string(),
             sub_path: "/aperture".to_string(),
             auth_token: token(),
-            shared: Config::default(),
             max_file_size: Some(10 * 1024 * 1024), // 10 MB
         }
     }

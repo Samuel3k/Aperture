@@ -23,6 +23,7 @@ pub enum FeError {
     Other(String),
 }
 
+#[derive(Debug, Serialize)]
 pub struct ConfigEditSession<C: Serialize + DeserializeOwned + PartialEq> {
     /// path to the original config file
     pub config_path: PathBuf,

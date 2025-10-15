@@ -4,6 +4,8 @@ use serde::Deserialize;
 use serde::Serialize;
 
 use crate::token;
+use crate::token::AuthToken;
+use crate::token::ClientId;
 use crate::token::SessionId;
 use crate::token::UserId;
 
@@ -32,4 +34,14 @@ impl SessionSummary {
             state: SessionState::Unborn,
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum ClientToSession {
+    Attach { client_id: ClientId, sat: AuthToken },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum SessionToClient {
+    Attach { client_id: ClientId, sat: AuthToken },
 }

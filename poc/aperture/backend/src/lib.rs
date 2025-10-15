@@ -1,117 +1,66 @@
-use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::Arc;
 
-use aperture_lib::config::Config;
+use aperture_lib::DiscardResult;
+use tauri::Emitter;
 use tauri::Manager;
-use tauri::State;
-use tracing::debug;
 
-use crate::config_edit::ConfigEditSession;
-use crate::state::AppState;
+#[allow(unused_imports)]
+use crate::commands::*;
+use crate::core::Core;
+use crate::core::Event;
+use crate::spawning::TauriSpawner;
 
+pub mod commands;
 pub mod config;
-pub mod config_edit;
-pub mod connection;
-pub mod state;
+pub mod core;
+pub mod spawning;
+
+#[derive(Clone)]
+pub struct AppState {
+    core: Arc<Core>,
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_log::Builder::new().build())
-        .setup(|app| {
-            app.manage(Mutex::new(AppState::default()));
+        .setup(move |app| {
+            let core = Core::new(TauriSpawner);
+            let mut rx = core.subscribe();
+            let app_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                while let Ok(ev) = rx.recv().await {
+                    match ev {
+                        Event::Debug(t) => {
+                            app_handle.emit("debug", t).okay();
+                        }
+                        Event::Error(t) => {
+                            app_handle.emit("error", t).okay();
+                        }
+                        _ => {}
+                    }
+                }
+            });
+            app.manage(AppState { core });
             Ok(())
         })
+        // .on_window_event(|e| {
+        //     if let tauri::WindowEvent::CloseRequested { .. } = e.event() {
+        //         if let Some(state) = e.window().::<AppState>() {
+        //             state.core.shutdown();
+        //         }
+        //     }
+        // })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            create_default_config,
-            open_config,
-            update_config_string,
-            validate_config,
-            commit_config,
-            end_config_session
+            commands::create_default_config,
+            commands::open_config,
+            commands::update_config_string,
+            commands::validate_config,
+            commands::commit_config,
+            commands::end_config_session
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
-}
-
-#[tauri::command]
-fn create_default_config(config_path: PathBuf) -> Result<(), String> {
-    use std::io::Write;
-    let default_config = config::ClientConfig::default();
-    let config_str = Config::format_string(&default_config).unwrap();
-
-    let mut file = std::fs::File::create(config_path).map_err(|e| e.to_string())?;
-    file.write_all(config_str.as_bytes())
-        .map_err(|e| e.to_string())?;
-    Ok(())
-}
-
-#[tauri::command]
-fn open_config(
-    state: State<'_, Mutex<AppState>>,
-    config_path: String,
-) -> Result<String, String> {
-    let mut app_state = state.lock().unwrap();
-    app_state.config_edit_session = match ConfigEditSession::new(config_path.clone().into())
-    {
-        Ok(session) => Some(session),
-        Err(e) => {
-            debug!("Error opening config: {:?}", e);
-            return Err(e.to_string());
-        }
-    };
-
-    Ok(app_state
-        .config_edit_session
-        .as_ref()
-        .unwrap()
-        .cur_string
-        .clone())
-}
-
-#[tauri::command]
-fn update_config_string(
-    state: State<'_, Mutex<AppState>>,
-    new_string: String,
-) -> Result<(), String> {
-    let mut app_state = state.lock().unwrap();
-    match &mut app_state.config_edit_session {
-        Some(session) => {
-            session.cur_string = new_string;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
-    }
-}
-
-#[tauri::command]
-fn validate_config(state: State<'_, Mutex<AppState>>) -> Result<(), String> {
-    let app_state = state.lock().unwrap();
-    match &app_state.config_edit_session {
-        Some(session) => {
-            session.validate().map_err(|e| e.to_string())?;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
-    }
-}
-
-#[tauri::command]
-fn commit_config(state: State<'_, Mutex<AppState>>) -> Result<(), String> {
-    let mut app_state = state.lock().unwrap();
-    match &mut app_state.config_edit_session {
-        Some(session) => {
-            session.commit().map_err(|e| e.to_string())?;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
-    }
-}
-
-#[tauri::command]
-fn end_config_session(state: State<'_, Mutex<AppState>>) {
-    let mut app_state = state.lock().unwrap();
-    app_state.config_edit_session = None;
 }

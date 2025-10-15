@@ -70,6 +70,7 @@ pub enum ServerToClient {
     #[serde(rename = "session_ready")]
     SessionReady {
         session_id: SessionId,
+        // url: String, todo!!
         sat: AuthToken,
         resp_id: SerialId,
         // capabilities: Vec<Features>,
