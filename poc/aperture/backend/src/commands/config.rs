@@ -2,20 +2,23 @@ use std::path::PathBuf;
 
 use aperture_lib::config::Config;
 use tauri::State;
+use tokio::io::AsyncWriteExt;
 use tracing::debug;
 
 use crate::config::ClientConfig;
 use crate::core::config_edit::ConfigEditSession;
 use crate::AppState;
 
-#[tauri::command]
-pub fn create_default_config(config_path: PathBuf) -> Result<(), String> {
-    use std::io::Write;
+#[tauri::command(async)]
+pub async fn create_default_config(config_path: PathBuf) -> Result<(), String> {
     let default_config = ClientConfig::default();
     let config_str = Config::format_string(&default_config).unwrap();
 
-    let mut file = std::fs::File::create(config_path).map_err(|e| e.to_string())?;
+    let mut file = tokio::fs::File::create(config_path)
+        .await
+        .map_err(|e| e.to_string())?;
     file.write_all(config_str.as_bytes())
+        .await
         .map_err(|e| e.to_string())?;
     Ok(())
 }

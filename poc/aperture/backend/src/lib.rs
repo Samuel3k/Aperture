@@ -22,6 +22,11 @@ pub struct AppState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Initialize tracing subscriber for logging
+    tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::DEBUG)
+        .init();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_log::Builder::new().build())
@@ -35,8 +40,8 @@ pub fn run() {
                         Event::Debug(t) => {
                             app_handle.emit("debug", t).okay();
                         }
-                        Event::Error(t) => {
-                            app_handle.emit("error", t).okay();
+                        Event::Error(c, m) => {
+                            app_handle.emit("error", format!("{c}:{m}")).okay();
                         }
                         _ => {}
                     }
@@ -54,12 +59,12 @@ pub fn run() {
         // })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            commands::create_default_config,
-            commands::open_config,
-            commands::update_config_string,
-            commands::validate_config,
-            commands::commit_config,
-            commands::end_config_session
+            commands::config::create_default_config,
+            commands::config::open_config,
+            commands::config::update_config_string,
+            commands::config::validate_config,
+            commands::config::commit_config,
+            commands::config::end_config_session
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

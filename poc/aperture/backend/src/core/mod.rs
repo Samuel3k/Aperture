@@ -3,6 +3,7 @@ use std::sync::Arc;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::session::ClientToSession;
+use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
 use aperture_lib::DiscardResult;
 use serde::Deserialize;
@@ -14,6 +15,7 @@ use tokio::sync::watch;
 use tokio::sync::RwLock;
 
 use crate::core::connection::socket::socket_task;
+use crate::core::connection::Settings;
 use crate::core::queryable::QueryableState;
 use crate::core::router::router;
 use crate::spawning::Spawner;
@@ -27,7 +29,9 @@ pub mod router;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Event {
     Debug(String),
-    Error(String),
+    Error(String, String),
+    AvailableSessions(Vec<SessionSummary>),
+    ServerConnected,
     _Other,
 }
 
@@ -36,17 +40,18 @@ pub enum Event {
 pub enum CoreCmd {
     SendServer(ClientToServer),
     SendSession(ClientToSession),
-    GetSnapshot {
-        tx: oneshot::Sender<QueryableState>,
-    },
-    // higher-level intents:
-    Login {
-        token: String,
-        tx: oneshot::Sender<anyhow::Result<()>>,
-    },
+    // GetSnapshot {
+    //     tx: oneshot::Sender<QueryableState>,
+    // },
+    // // higher-level intents:
+    // Login {
+    //     token: String,
+    //     tx: oneshot::Sender<anyhow::Result<()>>,
+    // },
     // ...
 }
 
+#[allow(dead_code)]
 pub struct Core {
     pub state: RwLock<QueryableState>,
     events_tx: broadcast::Sender<Event>, // frontend subscribes
@@ -60,8 +65,8 @@ pub struct Core {
     run_session: watch::Sender<bool>,
     // todo: these should not be here,
     // currently duplicates state.config
-    server_url: Arc<RwLock<String>>,
-    session_url: Arc<RwLock<String>>,
+    server_connection_settings: watch::Sender<Settings>,
+    session_connection_settings: watch::Sender<Settings>,
 }
 
 impl Core {
@@ -80,7 +85,14 @@ impl Core {
 
         let state = QueryableState::default();
 
-        let server_url = state.config.full_url();
+        let mut server_settings = Settings::default();
+        let session_settings = Settings::default();
+        server_settings.url = state.config.full_url();
+
+        let (server_connection_settings, server_settings_rx) =
+            watch::channel(server_settings);
+        let (session_connection_settings, session_settings_rx) =
+            watch::channel(session_settings);
 
         let core = Arc::new(Self {
             state: RwLock::new(state),
@@ -93,11 +105,11 @@ impl Core {
             shutdown,
             run_server,
             run_session,
-            server_url: Arc::new(RwLock::new(server_url)),
-            session_url: Arc::new(RwLock::new(String::new())),
+            server_connection_settings,
+            session_connection_settings,
         });
 
-        // router task (the "brain")
+        // router task
         {
             let core_ref = Arc::clone(&core);
             spawner.spawn(router(
@@ -113,7 +125,7 @@ impl Core {
             let in_tx_c = core.server_inbound_tx.clone();
             let shutdown_rx_c = shutdown_rx.clone();
             spawner.spawn(socket_task(
-                core.server_url.clone(),
+                server_settings_rx,
                 server_outbound_rx,
                 in_tx_c,
                 shutdown_rx_c,
@@ -125,7 +137,7 @@ impl Core {
         {
             let in_tx_c = core.session_inbound_tx.clone();
             spawner.spawn(socket_task(
-                core.session_url.clone(),
+                session_settings_rx,
                 session_outbound_rx,
                 in_tx_c,
                 shutdown_rx,
@@ -149,6 +161,21 @@ impl Core {
 
     pub async fn send_cmd(&self, cmd: CoreCmd) {
         self.cmd_tx.send(cmd).await.okay();
+    }
+
+    pub async fn connect(&self) -> String {
+        let url = { self.server_connection_settings.borrow().url.clone() };
+        if url.is_empty() {
+            return "cannot connect to server: address is empty".into();
+        }
+        self.run_server.send(true).okay();
+        self.server_outbound_tx
+            .send(ClientToServer::ClientHello {
+                client_id: self.state.read().await.client_id,
+            })
+            .await
+            .okay();
+        url
     }
 
     pub fn shutdown(&self) {

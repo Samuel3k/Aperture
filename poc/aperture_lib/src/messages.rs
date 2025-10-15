@@ -3,7 +3,6 @@
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::config::Version;
 use crate::session::SessionSummary;
 use crate::token::AuthToken;
 use crate::token::ClientId;
@@ -16,7 +15,7 @@ use crate::token::SessionId;
 pub enum ClientToServer {
     #[serde(rename = "client_hello")]
     ClientHello {
-        client_version: Version,
+        // client_version: Version,
         client_id: ClientId,
         // features: Vec<Features>,
         // #[serde(default)]
@@ -58,11 +57,8 @@ pub enum ServerToClient {
         heartbeat_ms: u64,
     },
 
-    #[serde(rename = "sessions")]
-    Sessions { items: Vec<SessionSummary> },
-
     #[serde(rename = "heartbeat_ack")]
-    HeartbeatAck {},
+    HeartbeatAck,
 
     #[serde(rename = "available_sessions")]
     AvailableSessions { items: Vec<SessionSummary> },

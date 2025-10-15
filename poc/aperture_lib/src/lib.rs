@@ -21,11 +21,18 @@ pub trait DiscardResult: Sized {
 }
 
 impl<T: Sized, E: std::fmt::Debug> DiscardResult for Result<T, E> {
+    #[track_caller]
     fn okay(self) {
         match self {
             Ok(_) => {}
             Err(e) => {
-                tracing::error!("tried to discard error: {e:?}")
+                let loc = std::panic::Location::caller();
+                tracing::error!(
+                    "[{}:{}:{}] tried to discard error: {e:?}",
+                    loc.file(),
+                    loc.line(),
+                    loc.column()
+                )
             }
         }
     }

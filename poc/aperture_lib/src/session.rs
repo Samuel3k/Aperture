@@ -43,5 +43,6 @@ pub enum ClientToSession {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SessionToClient {
+    Error { code: String, message: String },
     Attach { client_id: ClientId, sat: AuthToken },
 }

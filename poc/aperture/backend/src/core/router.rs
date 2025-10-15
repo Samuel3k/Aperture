@@ -25,17 +25,6 @@ pub async fn router(
                 match cmd {
                     CoreCmd::SendServer(m) => { core.server_outbound_tx.send(m).await.okay(); }
                     CoreCmd::SendSession(m) => { core.session_outbound_tx.send(m).await.okay(); }
-                    CoreCmd::GetSnapshot { tx } => {
-                        // let snap = core.state.read().await.clone();
-                        // let _ = tx.send(snap);
-                    }
-                    CoreCmd::Login { token, tx } => {
-                        // let res = async {
-                        //   core.a_tx.send(::Text(format!(r#"{{"login":"{token}"}}"#))).await?;
-                        //   Ok::<_, anyhow::Error>(())
-                        // }.await;
-                        // let _ = tx.send(res);
-                    }
                 }
             }
             else => break,

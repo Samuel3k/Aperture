@@ -17,7 +17,8 @@ use futures::stream::SplitSink;
 use futures::stream::SplitStream;
 use tokio::time::Duration;
 use tokio::time::Instant;
-use tracing::log::debug;
+use tracing::debug;
+use tracing::trace;
 
 use crate::auth::validate_access_token;
 use crate::config::ServerConfig;
@@ -78,6 +79,8 @@ impl ConnectionInstance {
                             self.receive_message(&msg).await;
                         }
                         Some(Ok(Message::Ping(p))) => {
+                            trace!("received ping");
+                            self.last_heartbeat = Instant::now();
                             let _ = self.writer.send(Message::Pong(p)).await;
                         }
                         Some(Ok(Message::Close(_))) => {
@@ -124,16 +127,10 @@ impl ConnectionInstance {
             // Initial handshake
             (
                 ServerConnectionState::Proper(ConnectionState::New),
-                ClientToServer::ClientHello {
-                    client_version,
-                    client_id,
-                },
+                ClientToServer::ClientHello { client_id },
             ) => {
                 self.client_id = *client_id;
-                debug!(
-                    "Received ClientHello from {:?} (v{})",
-                    client_id, client_version
-                );
+                debug!("Received ClientHello from {:?}", client_id);
                 // formalities
                 self.state =
                     ServerConnectionState::Intermediate(PartialState::SendingHello);
@@ -141,6 +138,7 @@ impl ConnectionInstance {
                 // Construct and send ServerHello
                 let connection_id: ConnectionId = self.client_id; // stub: reuse client_id
                 let heartbeat_ms = self.server_config.global_config.heartbeat_ms;
+                debug!("setting heartbeat cadence to 1/{heartbeat_ms}ms");
                 let server_msg = ServerToClient::ServerHello {
                     connection_id,
                     // capabilities: vec![], // capabilities TBD

@@ -10,11 +10,6 @@ use crate::config::ServerConfig;
 use crate::connection::handler::ConnectionHandler;
 
 pub async fn run(server_config: ServerConfig) -> Result<()> {
-    // Initialize tracing subscriber for logging
-    tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::DEBUG)
-        .init();
-
     info!("Starting server");
 
     // create a [`ConnectionHandler`] instance with the server config

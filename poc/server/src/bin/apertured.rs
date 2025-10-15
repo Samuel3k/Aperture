@@ -18,6 +18,11 @@ use tracing::info;
 
 #[tokio::main]
 async fn main() -> ! {
+    // Initialize tracing subscriber for logging
+    tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::DEBUG)
+        .init();
+
     info!("aperture launching...");
 
     // read config file
