@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+use aperture_lib::config::read_config_file;
 use aperture_lib::config::try_detect_conf_path;
 use aperture_lib::token;
 use aperture_lib::token::ClientId;
@@ -57,7 +58,7 @@ impl Default for QueryableState {
             config_edit_session: None,
         };
 
-        if app.try_detect_conf_path() {
+        if app.try_detect_conf() {
             debug!("auto-detected config at {:?}", app.config_path);
         } else {
             debug!("no config auto-detected");
@@ -68,10 +69,19 @@ impl Default for QueryableState {
 }
 
 impl QueryableState {
-    fn try_detect_conf_path(&mut self) -> bool {
+    fn try_detect_conf(&mut self) -> bool {
         if let Some(p) = try_detect_conf_path("APERTURE_CLIENT_CONF", "client") {
-            self.config_path = Some(p);
-            true
+            match read_config_file::<ClientConfig>(&p) {
+                Ok(c) => {
+                    self.config = c;
+                    self.config_path = Some(p);
+                    true
+                }
+                Err(e) => {
+                    debug!("error reading confing: {e}");
+                    false
+                }
+            }
         } else {
             false
         }

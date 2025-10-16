@@ -5,15 +5,16 @@ pub mod storage;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::Mutex;
 
 use anyhow::Result;
 use aperture_lib::config::read_config_file;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::token::AuthToken;
+use aperture_lib::token::ClientId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use once_cell::sync::Lazy;
+use tokio::sync::RwLock;
 
 use crate::CONFIG_PATH;
 use crate::config::ServerConfig;
@@ -23,8 +24,8 @@ use crate::orchestrator::Orchestrator;
 use crate::session_handler::storage::SessionStorage;
 
 /// todo: docs
-pub static SESSION_HANDLER: Lazy<Mutex<SessionHandler>> =
-    Lazy::new(|| Mutex::new(SessionHandler::new()));
+pub static SESSION_HANDLER: Lazy<RwLock<SessionHandler>> =
+    Lazy::new(|| RwLock::new(SessionHandler::new()));
 
 /// the singleton that keeps track of live instances, storage,
 #[derive(Debug)]
@@ -45,6 +46,15 @@ impl SessionHandler {
             orchestrator: Arc::new(Orchestrator::boot()),
             live_instances: BTreeMap::new(),
         }
+    }
+
+    pub fn available_for(&self, client_id: ClientId) -> Vec<SessionSummary> {
+        self.storage
+            .sessions
+            .values()
+            .filter(|s| s.owner == client_id || s.with_access.contains(&client_id))
+            .cloned()
+            .collect()
     }
 
     pub fn create_session(&mut self, user: UserId) -> SessionSummary {

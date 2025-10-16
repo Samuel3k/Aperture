@@ -31,6 +31,8 @@ pub enum Event {
     Error(String, String),
     AvailableSessions(Vec<SessionSummary>),
     ServerConnected,
+    Authorised,
+    Unauthorised,
     _Other,
 }
 
@@ -175,6 +177,24 @@ impl Core {
             .await
             .okay();
         url
+    }
+
+    pub async fn auth(&self) {
+        let token = self.state.read().await.config.auth_token;
+        self.server_outbound_tx
+            .send(ClientToServer::Authenticate { access: token })
+            .await
+            .okay();
+    }
+
+    pub async fn create_session(&self, template: String) {
+        self.server_outbound_tx
+            .send(ClientToServer::Create {
+                template,
+                req_id: 42,
+            })
+            .await
+            .okay();
     }
 
     pub fn shutdown(&self) {

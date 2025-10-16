@@ -154,7 +154,7 @@ pub fn try_detect_conf_path(env_var: &str, file_name: &str) -> Option<PathBuf> {
                 .expect("misleading home variable")
                 .join(".config")
                 .join("aperture")
-                .join(&format!("{file_name}.toml"));
+                .join(format!("{file_name}.toml"));
             if default_path.is_file() {
                 debug!("config file found: {}", default_path.display());
                 return Some(default_path);

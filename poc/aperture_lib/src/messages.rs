@@ -57,6 +57,11 @@ pub enum ServerToClient {
         heartbeat_ms: u64,
     },
 
+    #[serde(rename = "authorise")]
+    Authorise {
+        success: bool
+    },
+
     #[serde(rename = "heartbeat_ack")]
     HeartbeatAck,
 

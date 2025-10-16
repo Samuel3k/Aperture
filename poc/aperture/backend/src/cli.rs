@@ -1,5 +1,7 @@
 //! a cli client for preliminary testing
 
+use std::path::PathBuf;
+use std::str::FromStr;
 use std::time::Duration;
 
 use anyhow::Result;
@@ -11,11 +13,14 @@ use tokio::io::AsyncBufReadExt;
 use tokio::io::BufReader;
 use tokio::sync::broadcast::Receiver;
 use tokio::time::sleep;
+use tracing::error;
 use tracing::info;
 use tracing::warn;
 
 enum Command {
     Connect,
+    Auth,
+    Create(PathBuf),
     Exit,
     Unknown,
 }
@@ -42,6 +47,23 @@ async fn main() -> Result<()> {
             Command::Connect => {
                 info!("connecting... {}", core.connect().await);
             }
+            Command::Auth => {
+                info!("authenticating");
+                core.auth().await;
+            }
+            Command::Create(f) => {
+                if !f.is_file() {
+                    error!("{} is not a file", f.display());
+                    continue;
+                }
+                let Ok(template) = std::fs::read_to_string(&f) else {
+                    error!("error reading file");
+                    continue;
+                };
+
+                info!("creating session with template {template}");
+                core.create_session(template).await;
+            }
             Command::Exit => {
                 core.shutdown();
                 sleep(Duration::from_millis(500)).await;
@@ -61,6 +83,13 @@ fn read_command(from: &str) -> Command {
         Command::Connect
     } else if from.starts_with("exit") || from.starts_with("quit") {
         Command::Exit
+    } else if from.starts_with("auth") {
+        Command::Auth
+    } else if from.starts_with("create") {
+        let Some((_, s)) = from.split_once(" ") else {
+            return Command::Unknown;
+        };
+        Command::Create(PathBuf::from_str(s).unwrap())
     } else {
         Command::Unknown
     }

@@ -50,7 +50,7 @@ impl Default for ServerConfig {
                     }
                 })
                 .join(".aperturedb"),
-            session_command: "aperture_session".into(),
+            session_command: "nc -l".into(),
             docker_dir: "/tmp/aperture_docker/".into(),
         }
     }

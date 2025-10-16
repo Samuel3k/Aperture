@@ -1,5 +1,5 @@
-image = "ubuntu:20.04"
-user = "andtsa"
+image = "ubuntu"
+user = "6942"
 expose_port = 8080
 network_mode = "host"
 memory_bytes = 150000000
@@ -12,7 +12,7 @@ no_new_privs = true
 
 # bind_mounts is a list of [host_path, container_path, rw]
 bind_mounts = [
-    ["~/containers/", "/", true],
+    ["/Users/andtsa/containers/", "/home/", true],
 ]
 
 # tmpfs is a list of [container_path, opts]
@@ -28,3 +28,4 @@ cap_drop = ["MKNOD", "SYS_CHROOT"]
 [env]
 RUST_LOG = "debug"
 
+[labels]

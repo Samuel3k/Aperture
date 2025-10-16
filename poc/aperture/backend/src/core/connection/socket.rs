@@ -24,7 +24,7 @@ pub async fn socket_task<Outbound, Inbound>(
     settings: watch::Receiver<connection::Settings>,
     mut outbound_rx: mpsc::Receiver<Outbound>,
     inbound_tx: mpsc::Sender<Inbound>,
-    mut shutdown_rx: watch::Receiver<bool>,
+    shutdown_rx: watch::Receiver<bool>,
     should_run: watch::Receiver<bool>,
 ) where
     Outbound: Serialize,
@@ -66,7 +66,6 @@ pub async fn socket_task<Outbound, Inbound>(
 
         // Reader
         let tx = inbound_tx.clone();
-        let shutdown_r = shutdown_rx.clone();
         let read = async move {
             'read: while let Some(msg) = stream.next().await {
                 match msg {
@@ -92,9 +91,6 @@ pub async fn socket_task<Outbound, Inbound>(
                     }
                     _ => { /* Message::Frame and Message::Ping can never be "received" */ }
                 }
-                if *shutdown_r.borrow() {
-                    break;
-                }
             }
         };
 
@@ -111,6 +107,7 @@ pub async fn socket_task<Outbound, Inbound>(
                 tokio::select! {
                     Some(m) = outbound_rx.recv() => {
                         if *shutdown_w.borrow() {
+                            sink.send(Message::Close(None)).await.okay();
                             break 'write;
                         }
                         let frame = serde_json::to_string(&m).unwrap();
@@ -129,7 +126,20 @@ pub async fn socket_task<Outbound, Inbound>(
                         if set.is_err() {
                             break 'write; // sender dropped
                         }
+                        // todo: make this shorter, and convince myself it won't panic
+                        // when doing Instant arithmetic
+                        let old_heartbeat: Duration = heartbeat;
                         heartbeat = Duration::from_millis(settings_w.borrow().heartbeat);
+                        let deadline = idle.as_ref().deadline();
+                        let new_deadline = deadline
+                            .checked_add(heartbeat.checked_sub(old_heartbeat).unwrap_or(Duration::ZERO))
+                            .or_else(|| 
+                                    deadline.checked_sub(
+                                        old_heartbeat.checked_sub(heartbeat)
+                                            .unwrap_or(Duration::ZERO)))
+                            .unwrap_or(deadline);
+
+                        idle.as_mut().reset(new_deadline);
                         debug!("settings changed, heartbeat now {heartbeat:?}");
                     }
                 }
@@ -139,15 +149,16 @@ pub async fn socket_task<Outbound, Inbound>(
         // if any of these finish, its because of `break 'inner`,
         // indicating an error occured and the connection is dead anyway,
         tokio::select! {
-          _ = read => {},
-          _ = write => {},
-          _ = shutdown_rx.changed() => {},
+            _ = read => {},
+            _ = write => {},
+            // _ = shutdown_rx.changed() => {},
         }
 
         debug!("socket task(s) finished :<");
         // ...or that a shutdown was ordered by the frontend
         if *shutdown_rx.borrow() {
             debug!("socket task shutdown triggered");
+
             // in which case, close this task
             break 'outer;
         }
