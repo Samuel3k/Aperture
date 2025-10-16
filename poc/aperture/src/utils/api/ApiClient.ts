@@ -1,3 +1,5 @@
+import { Session, SessionConfig } from "../types";
+
 /**
  * Defines the contract for all API clients, ensuring a consistent
  * set of methods is available regardless of the execution environment
@@ -62,6 +64,18 @@ export interface ApiClient {
    */
   createDefaultConfig(filePath: string): Promise<void>;
 
+  /**
+   * Fetch sessions from the server
+   * @param {bigint} project - Token representing the project
+   * @returns {Promise<Session[]>} - All the session for this project
+   */
+  fetchSessions(project: bigint): Promise<Session[]>;
+
+  /**
+   * Create session on server
+   * @param {Session} session - The session that should be created
+   */
+  createSession(session: SessionConfig): Promise<void>;
 
 }
 

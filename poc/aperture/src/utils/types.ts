@@ -1,9 +1,9 @@
 export type Session = {
-    name: string,
-    id: bigint
+    id: bigint,
     activeUsers: number,
-    status: SessionStatus
-    owner: string,
+    ownerName: string,
+    status: SessionStatus,
+    config: SessionConfig
 }
  
 export enum SessionStatus {
@@ -11,4 +11,11 @@ export enum SessionStatus {
     Running,
     Abandoned,
     Comatose,
+}
+
+export type SessionConfig = {
+    name: string,
+    owner: bigint,
+    maxRam: number,
+    image: string
 }

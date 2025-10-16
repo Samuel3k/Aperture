@@ -1,3 +1,4 @@
+import { Session, SessionConfig } from '../types';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -46,6 +47,12 @@ export class WebApiClient implements ApiClient {
   }
   public async createDefaultConfig(_filePath: string): Promise<void> {
       
+  }
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
+  }
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
   }
 }
 

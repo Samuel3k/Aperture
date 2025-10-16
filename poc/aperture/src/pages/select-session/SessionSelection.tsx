@@ -10,9 +10,10 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
-  Typography,
+  Typography
 } from "@mui/material";
 import { AvatarMenu } from "../../components/AvatarMenu";
 import NewSessionModal from "./NewSessionModal";
@@ -20,35 +21,83 @@ import { useNavigate } from "react-router";
 import { useState } from "react";
 import { Session, SessionStatus } from "../../utils/types";
 import SessionStatusLight from "../../components/SessionStatusLight";
+import { SideBarButton } from "../../components/SideBarButton";
+import HomeIcon from "@mui/icons-material/Home";
+
 
 const mockSessions: Session[] = [
   {
-    name: "Session 1",
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
     id: 0n,
     activeUsers: 0,
     status: SessionStatus.Unborn,
-    owner: "Samuel",
+
   },
   {
-    name: "Session 2",
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
     id: 1n,
     activeUsers: 0,
     status: SessionStatus.Running,
-    owner: "Kiril",
   },
   {
-    name: "Session 3",
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
     id: 2n,
     activeUsers: 0,
     status: SessionStatus.Abandoned,
-    owner: "Andreas",
   },
   {
-    name: "Session 4",
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
     id: 3n,
     activeUsers: 0,
     status: SessionStatus.Comatose,
-    owner: "Daniel",
+  },
+  {
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
+    id: 4n,
+    activeUsers: 0,
+    status: SessionStatus.Comatose,
+  },
+  {
+    config: {
+      name: "Session 1",
+      maxRam: 0,
+      owner: 0n,
+      image: ""
+    },
+    ownerName: "Samuel",
+    id: 5n,
+    activeUsers: 0,
+    status: SessionStatus.Comatose,
   },
 ];
 
@@ -80,10 +129,17 @@ const SessionSelection = () => {
       <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
         <AvatarMenu />
       </Box>
+      
+            <Box sx={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
+              <SideBarButton onClick={() => navigate("/select-project")}>
+                <HomeIcon sx={{ fontSize: 35 }} />
+              </SideBarButton>
+            </Box>
 
       <Box
         sx={{
-          width: 1000,
+          width: "80%",
+          height: "80%",
           backgroundColor: "rgba(20, 20, 20, 0.8)",
           borderRadius: 2,
           border: "1px solid #333",
@@ -113,8 +169,13 @@ const SessionSelection = () => {
           </Button>
         </Box>
         <Divider sx={{ backgroundColor: "#333" }} />
-        <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
-          <Table>
+<TableContainer
+  sx={{
+    maxHeight: 400,
+    backgroundColor: "transparent",
+  }}
+>
+  <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ width: "60%" }}>Name</TableCell>
@@ -134,7 +195,7 @@ const SessionSelection = () => {
                       "&:hover": { backgroundColor: "action.hover" },
                     }}
                   >
-                    {session.name}
+                    {session.config.name}
                   </TableCell>
                   <TableCell>
                     <Box
@@ -148,7 +209,7 @@ const SessionSelection = () => {
                       <SessionStatusLight status={session.status} />
                     </Box>
                   </TableCell>
-                  <TableCell>{session.owner}</TableCell>
+                  <TableCell>{session.ownerName}</TableCell>
                   <TableCell>{session.activeUsers}</TableCell>
                   <TableCell>
                     <IconButton>
@@ -162,10 +223,10 @@ const SessionSelection = () => {
               ))}
             </TableBody>
           </Table>
-        </Box>
+        </TableContainer>
       </Box>
 
-      <NewSessionModal open={isModalOpen} onClose={handleCloseModal} />
+      <NewSessionModal modalOpen={isModalOpen} onClose={handleCloseModal} />
     </Box>
   );
 };
