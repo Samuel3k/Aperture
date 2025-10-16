@@ -13,7 +13,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Typography
+  Typography,
 } from "@mui/material";
 import { AvatarMenu } from "../../components/AvatarMenu";
 import NewSessionModal from "./NewSessionModal";
@@ -24,27 +24,25 @@ import SessionStatusLight from "../../components/SessionStatusLight";
 import { SideBarButton } from "../../components/SideBarButton";
 import HomeIcon from "@mui/icons-material/Home";
 
-
 const mockSessions: Session[] = [
   {
     config: {
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 0n,
     activeUsers: 0,
     status: SessionStatus.Unborn,
-
   },
   {
     config: {
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 1n,
@@ -56,7 +54,7 @@ const mockSessions: Session[] = [
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 2n,
@@ -68,7 +66,7 @@ const mockSessions: Session[] = [
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 3n,
@@ -80,7 +78,7 @@ const mockSessions: Session[] = [
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 4n,
@@ -92,7 +90,7 @@ const mockSessions: Session[] = [
       name: "Session 1",
       maxRam: 0,
       owner: 0n,
-      image: ""
+      image: "",
     },
     ownerName: "Samuel",
     id: 5n,
@@ -129,12 +127,12 @@ const SessionSelection = () => {
       <Box sx={{ position: "absolute", top: 16, right: 16, zIndex: 1 }}>
         <AvatarMenu />
       </Box>
-      
-            <Box sx={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
-              <SideBarButton onClick={() => navigate("/select-project")}>
-                <HomeIcon sx={{ fontSize: 35 }} />
-              </SideBarButton>
-            </Box>
+
+      <Box sx={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
+        <SideBarButton onClick={() => navigate("/select-project")}>
+          <HomeIcon sx={{ fontSize: 35 }} />
+        </SideBarButton>
+      </Box>
 
       <Box
         sx={{
@@ -169,13 +167,13 @@ const SessionSelection = () => {
           </Button>
         </Box>
         <Divider sx={{ backgroundColor: "#333" }} />
-<TableContainer
-  sx={{
-    maxHeight: 400,
-    backgroundColor: "transparent",
-  }}
->
-  <Table stickyHeader>
+        <TableContainer
+          sx={{
+            maxHeight: 400,
+            backgroundColor: "transparent",
+          }}
+        >
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ width: "60%" }}>Name</TableCell>
