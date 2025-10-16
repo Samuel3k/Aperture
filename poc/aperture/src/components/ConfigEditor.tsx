@@ -10,6 +10,7 @@ interface ConfigEditorProps {
   content: string;
   setContent: (x: string) => Promise<void>;
   validate: () => Promise<void>;
+  trackChanges?: boolean;
 }
 
 export const ConfigEditor = ({
@@ -17,6 +18,7 @@ export const ConfigEditor = ({
   content,
   setContent,
   validate,
+  trackChanges = true,
 }: ConfigEditorProps) => {
   const [openSuccess, setOpenSuccess] = useState<boolean>(false);
   const [openError, setOpenError] = useState<boolean>(false);
@@ -69,14 +71,14 @@ export const ConfigEditor = ({
       ) : (
         <Typography color="error">Config invalid!</Typography>
       )}
-      {saved ? (
+      {trackChanges && (saved ? (
         <Typography>All changes saved</Typography>
       ) : (
         <Typography color="error">*You have unsaved changes!</Typography>
-      )}
+      ))}
       <Button
         onClick={handleSave}
-        disabled={saved}
+        disabled={saved && trackChanges}
         variant="contained"
         sx={{ mt: 1, alignSelf: "flex-start" }}
       >

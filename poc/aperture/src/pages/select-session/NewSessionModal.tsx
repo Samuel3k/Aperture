@@ -83,8 +83,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
                     setContent={(x: string) => new Promise(() => setConfigContent(x))}
                     save={save}
                     validate={validateNix}
-
-
+                    trackChanges={false}
                 >
                 
 
@@ -107,12 +106,14 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
                 <TextField
                     label="Max memory usage (MiB)"
                     type="number"
+                    placeholder="9999"
                     content={maxMemory}
                     onChange={(event) => setMaxMemory(event.target.value)}
                 >
                 </TextField>
                 <TextField
                     label="Base image"
+                    placeholder="ubuntu:latest"
                     content={imageName}
                     onChange={(event) => setImageName(event.target.value)}
                 >
