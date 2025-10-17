@@ -12,8 +12,8 @@ impl ConnectionInstance {
             // heartbeat allowed in any state
             (_, Heartbeat) => self.on_heartbeat().await,
 
-            (ConnectionState::New, ClientHello { client_id }) => {
-                self.on_client_hello(*client_id).await
+            (ConnectionState::New, ClientHello { client_id, user_id }) => {
+                self.on_client_hello(*client_id, user_id).await
             }
 
             (ConnectionState::Initialised, Authenticate { access, .. }) => {
@@ -40,5 +40,3 @@ impl ConnectionInstance {
         }
     }
 }
-
-

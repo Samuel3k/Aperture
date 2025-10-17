@@ -1,63 +1,61 @@
+use std::sync::Arc;
+
 use anyhow::Result;
+use aperture_lib::container_cfg::UserContainerConfig;
+use aperture_lib::container_cfg::combine;
 use aperture_lib::session::SessionSummary;
+use bollard::Docker;
 use bollard::query_parameters::CreateContainerOptionsBuilder;
 use bollard::query_parameters::InspectContainerOptionsBuilder;
 use bollard::query_parameters::StartContainerOptionsBuilder;
-use serde::Deserialize;
-use serde::Serialize;
+use tokio::sync::watch::Receiver;
 
 use crate::config::ServerConfig;
 use crate::containers::ContainerHandle;
-use crate::containers::DOCKER;
-use crate::containers::config::ContainerConfig;
-use crate::containers::config::to_container_create_body;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug)]
 pub struct Orchestrator {
-    pub running_containers: Vec<ContainerHandle>,
+    pub docker: Arc<Docker>,
+    pub server_cfg: Receiver<ServerConfig>,
 }
 
 impl Orchestrator {
-    pub fn boot() -> Self {
-        // let docker = DOCKER.clone();
+    /// connects to the docker engine,
+    /// only returns an err if that fails
+    pub fn boot(
+        server_cfg: Receiver<ServerConfig>,
+    ) -> Result<Self, bollard::errors::Error> {
+        // connects over windows pipe on windows and unix socket on unix
+        let docker = Arc::new(Docker::connect_with_local_defaults()?);
 
-        Self {
-            running_containers: vec![],
-        }
+        Ok(Self { docker, server_cfg })
     }
 
     pub async fn request_container(
         &self,
-        cfg: &ContainerConfig,
+        user_cfg: UserContainerConfig,
         session: &SessionSummary,
-        sc: &ServerConfig,
     ) -> Result<ContainerHandle> {
-        let docker = DOCKER.clone();
+        let (_host, create) = combine(
+            user_cfg,
+            self.server_cfg.borrow().container_cfg.clone(),
+            session,
+        )?;
 
-        // name + labels so we can find the container later
-        let name = format!("user-{}-{}", session.owner, session.session_id);
-        let mut labels = cfg.labels.clone();
-        labels.insert("manager".into(), "aperture".into());
-        labels.insert("user_id".into(), session.owner.to_string());
-        labels.insert("session_id".into(), session.session_id.to_string());
-
-        let mut cc = cfg.clone();
-        cc.labels = labels;
-
-        // create internal config from the declarative configuration TODO: platform spec
-        // that should match the image provided
-        let container_cfg = to_container_create_body(&cc, sc);
+        // name the container so we can find it later
+        let name = format!("user-{}-{}", session.owner, session.id);
 
         // create container!
-        let created = docker
+        let created = self
+            .docker
             .create_container(
                 Some(CreateContainerOptionsBuilder::new().name(&name).build()),
-                container_cfg,
+                create,
             )
             .await?;
 
         // start the container
-        docker
+        self.docker
             .start_container(
                 &created.id,
                 Some(StartContainerOptionsBuilder::new().build()),
@@ -66,8 +64,8 @@ impl Orchestrator {
 
         // discover the published host port
         let host_addr = {
-            let p = cc.expose_port;
-            let info = docker
+            let info = self
+                .docker
                 .inspect_container(
                     &created.id,
                     Some(InspectContainerOptionsBuilder::new().build()),
@@ -76,7 +74,7 @@ impl Orchestrator {
             let host_port = info
                 .network_settings
                 .and_then(|ns| ns.ports)
-                .and_then(|mut map| map.remove(&format!("{p}/tcp")))
+                .and_then(|mut map| map.remove("7000/tcp"))
                 .and_then(|v| v.and_then(|mut v| v.pop()))
                 .and_then(|b| b.host_port)
                 .unwrap_or_default();

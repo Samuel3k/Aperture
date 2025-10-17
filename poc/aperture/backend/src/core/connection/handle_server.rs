@@ -23,7 +23,7 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             core.server_connection_settings.send(settings).okay();
             core.events_tx.send(Event::ServerConnected).okay();
         }
-        ServerToClient::Authorise{ success } => {
+        ServerToClient::Authorise { success } => {
             debug!("{}authorised!", if success { "" } else { "not " });
             if success {
                 core.events_tx.send(Event::Authorised).okay();
@@ -34,10 +34,11 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
         ServerToClient::HeartbeatAck => { /* ignore */ }
         ServerToClient::SessionReady {
             session_id,
+            url,
             sat,
             resp_id,
         } => {
-            debug!("session ready! id={session_id} sat={sat} resp_id={resp_id}");
+            debug!("session ready! connect at {url}, id={session_id} sat={sat} resp_id={resp_id}");
         }
         ServerToClient::AvailableSessions { items } => {
             core.events_tx.send(Event::AvailableSessions(items)).okay();

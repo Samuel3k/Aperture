@@ -6,11 +6,12 @@ pub mod dispatch;
 pub mod logic;
 pub mod utils;
 
-use anyhow::Result;use tracing::error;
+use anyhow::Result;
 use aperture_lib::connection::ConnectionState;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::token::ClientId;
 use aperture_lib::token::Token;
+use aperture_lib::token::UserId;
 use axum::extract::ws::Message;
 use axum::extract::ws::WebSocket;
 use futures::SinkExt;
@@ -23,11 +24,15 @@ use tokio::time::Duration;
 use tokio::time::Instant;
 use tokio::time::interval;
 use tracing::debug;
+use tracing::error;
 use tracing::trace;
 
 use crate::config::ServerConfig;
 
 pub struct ConnectionInstance {
+    /// who is the person using the server now
+    pub user_id: UserId,
+    /// from which client is the user connecting
     pub client_id: ClientId,
     pub state: ConnectionState,
     pub server_config: watch::Receiver<ServerConfig>,
@@ -43,6 +48,7 @@ impl ConnectionInstance {
         writer: SplitSink<WebSocket, Message>,
     ) -> Self {
         Self {
+            user_id: "uninitialised user".into(),
             client_id: Token(0),
             state: ConnectionState::New,
             server_config,

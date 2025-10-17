@@ -85,6 +85,8 @@ name = "aperture_lib"
 version = "0.0.1"
 dependencies = [
  "anyhow",
+ "bollard",
+ "regex",
  "serde",
  "toml 0.9.8",
  "tracing",
@@ -99,7 +101,6 @@ dependencies = [
  "axum",
  "bollard",
  "futures",
- "once_cell",
  "serde",
  "serde_json",
  "tokio",
@@ -2409,6 +2410,15 @@ name = "nodrop"
 version = "0.1.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72ef4a56884ca558e5ddb05a1d1e7e1bfd9a68d9ed024c21704cc98872dae1bb"
+
+[[package]]
+name = "nu-ansi-term"
+version = "0.50.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
+dependencies = [
+ "windows-sys 0.59.0",
+]
 
 [[package]]
 name = "num-conv"
@@ -4779,6 +4789,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2054a14f5307d601f88daf0553e1cbf472acc4f2c51afab632431cdcd72124d5"
 dependencies = [
  "matchers",
+ "nu-ansi-term",
  "once_cell",
  "regex-automata",
  "sharded-slab",

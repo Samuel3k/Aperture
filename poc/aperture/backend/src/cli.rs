@@ -5,6 +5,8 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use anyhow::Result;
+use aperture_lib::token::SessionId;
+use aperture_lib::token::Token;
 use client_lib::core::Core;
 use client_lib::core::Event;
 use client_lib::spawning::TokioSpawner;
@@ -20,7 +22,9 @@ use tracing::warn;
 enum Command {
     Connect,
     Auth,
+    Sessions,
     Create(PathBuf),
+    Attach(SessionId),
     Exit,
     Unknown,
 }
@@ -61,8 +65,15 @@ async fn main() -> Result<()> {
                     continue;
                 };
 
-                info!("creating session with template {template}");
+                info!("creating session");
                 core.create_session(template).await;
+            }
+            Command::Attach(sesh) => {
+                info!("attaching to {sesh}");
+                core.attach(sesh).await;
+            }
+            Command::Sessions => {
+                core.available_sessions().await;
             }
             Command::Exit => {
                 core.shutdown();
@@ -90,6 +101,22 @@ fn read_command(from: &str) -> Command {
             return Command::Unknown;
         };
         Command::Create(PathBuf::from_str(s).unwrap())
+    } else if from.starts_with("sessions") {
+        Command::Sessions
+    } else if from.starts_with("attach") {
+        let Some((_, s)) = from.split_once(" ") else {
+            return Command::Unknown;
+        };
+        Command::Attach(Token::try_from(s).unwrap())
+    } else if from.starts_with("sconnect") {
+        todo!()
+        // let Some((sesh, sat)) =
+        // from.trim_start_matches("attach").split_once(" ") else {
+        //     return Command::Unknown;
+        // };
+        //
+        // Command::Attach(Token::try_from(sesh).unwrap())
+        //, Token::try_from(sat).unwrap())
     } else {
         Command::Unknown
     }

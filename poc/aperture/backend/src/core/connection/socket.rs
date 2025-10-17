@@ -133,7 +133,7 @@ pub async fn socket_task<Outbound, Inbound>(
                         let deadline = idle.as_ref().deadline();
                         let new_deadline = deadline
                             .checked_add(heartbeat.checked_sub(old_heartbeat).unwrap_or(Duration::ZERO))
-                            .or_else(|| 
+                            .or_else(||
                                     deadline.checked_sub(
                                         old_heartbeat.checked_sub(heartbeat)
                                             .unwrap_or(Duration::ZERO)))

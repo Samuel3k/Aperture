@@ -5,6 +5,7 @@ use aperture_lib::messages::ServerToClient;
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
+use aperture_lib::token::SessionId;
 use aperture_lib::DiscardResult;
 use serde::Deserialize;
 use serde::Serialize;
@@ -172,6 +173,7 @@ impl Core {
         self.run_server.send(true).okay();
         self.server_outbound_tx
             .send(ClientToServer::ClientHello {
+                user_id: self.state.read().await.config.user_id.clone(),
                 client_id: self.state.read().await.client_id,
             })
             .await
@@ -187,11 +189,28 @@ impl Core {
             .okay();
     }
 
+    pub async fn available_sessions(&self) {
+        self.server_outbound_tx
+            .send(ClientToServer::RequestSessions)
+            .await
+            .okay();
+    }
+
     pub async fn create_session(&self, template: String) {
         self.server_outbound_tx
             .send(ClientToServer::Create {
                 template,
                 req_id: 42,
+            })
+            .await
+            .okay();
+    }
+
+    pub async fn attach(&self, sesh: SessionId) {
+        self.server_outbound_tx
+            .send(ClientToServer::Attach {
+                session_id: sesh,
+                req_id: 43,
             })
             .await
             .okay();
