@@ -12,8 +12,6 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 [//]: # (Quality attributes were already described in their entirety in previous chapter)
 
 ## Architecture
-<!-- For architectural style formulate and elaborate: - Andreas -->
-
 To turn this idea into code, we must first choose how to distribute functionality. 
 For this, we begin by discussing some well-known architectural styles, how they translate to our system,
 and what are their strenghts and weaknesses. 
@@ -232,27 +230,37 @@ Choosing the Aperture-managed cloud option means minimal setup and no maintenanc
 
 The self-hosted version does have clear advantages as well. An on-premise solution will always results in the lowest latency which, given the constant synchronization between client and server, can result in better responsiveness. It is also the most suitable version for organizations with strict confidentiality requirements, as storing their code on an externally managed cloud can be a risk.
 
-## Discussion of a Proof-of-Concept
-Our Proof of Concept (PoC) is an implementation of a subset of our solution. It serves to prove the novelty of our proposed solution and to demonstrate that our chosen architecture is suitable for achieving our quality goals. In order to finish our PoC on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
+## Discussion of Proof-of-Concept
+
+In this section, we will first state the aim of our proof-of-conecpt. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
+
+### Goal of Proof of Concept
+
+The primary goal of this PoC was to validate the core architectural design's **feasibility** and to demonstrate its ability to meet our key quality goals of **compatibility and reliability** for remote, collaborative code editing, building, and execution. Additionally, we aim to confirm that our chosen technologies can deliver a stable experience for users, and inform the project's future development and expansion.
+
+### Methodology and Experiments
+We will show the soundsness of our solution through two main experiments.
+
+Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+### Implementation Scope
+
+Our Proof of Concept (PoC) is an implementation of a subset of our solution. In order to complete it on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
 
 ![Selected components for PoC](../assets/implemented.png)
 
 We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 
-Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, that being the remote editing, building and execution of code.
+Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building and execution of code.
 
+### Results and Discussion
 
-### Proving Our Design Achieves Qality Goals
-Using our PoC, we set up experiments to prove that our architecture is able to meet our quality goals. 
+TODO: Write section.
 
-Our first experiment tests compatibility by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+### Risks and Limitations
 
-Our second experiment tests reliability by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
-
-
-### Risks
 While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
 
-Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well. 
-
-
+Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well.
