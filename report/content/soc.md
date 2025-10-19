@@ -1,4 +1,4 @@
-# System of Choice
+# System of Choice {#system-of-choice}
 
 This section describes the solutions provided to the problems described above. Each choice presented with argumentation together with comparison to an alternative (inferior) choice. We will begin with a [description of the system](#project-description). Then, we will cover the [properties of the orchestrating server](#server-the-single-source-of-truth). Consequently, we will discuss how sessions will incorporate [reproducible environments](#reproducible-environments) and [how the client will accommodate our various stakeholders](#different-clients-on-different-views). Lastly, we will go over the [communication between the client and the server](#transportation-layer) and our vision for an extensible [plugin system](#plugin-system).
 
@@ -57,7 +57,7 @@ Weaknesses:
 - Maintainability: onboarding new developers with the entire system codebase takes more effort than with smaller loosely coupled services.
 - Limited horizontal scaling: if the orchestrator and session live in the same system, scaling up with distributed hardware is not an option.
 
-### Peer-to-peer
+### Peer-to-Peer
 
 A peer-to-peer architecture would involve the editor serving as the source of truth, 
 while servers act as relays, and are solely responsible for providing computing power.
@@ -225,17 +225,14 @@ On the other hand, CRDT are mathematically designed to ensure eventual consisten
 
 Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
 
-## Customer choice between managed cloud and self-hosting
+## Customer Choice between Managed Cloud and Self-Hosting
 The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
 
 Choosing the Aperture-managed cloud option means minimal setup and no maintenance for the customer. It is also more scalable, which is important as more computing power is regularly needed when hiring new developers and as projects get heavier over time. While the managed version of Aperture requires a paid subscription, this cost will be offset by the savings in server hardware and maintenance staff in most organizations.
 
 The self-hosted version does have clear advantages as well. An on-premise solution will always results in the lowest latency which, given the constant synchronization between client and server, can result in better responsiveness. It is also the most suitable version for organizations with strict confidentiality requirements, as storing their code on an externally managed cloud can be a risk.
 
-
-
-
-## Discussion of a proof-of-concept
+## Discussion of a Proof-of-Concept
 Our Proof of Concept (PoC) is an implementation of a subset of our solution. It serves to prove the novelty of our proposed solution and to demonstrate that our chosen architecture is suitable for achieving our quality goals. In order to finish our PoC on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
 
 ![Selected components for PoC](../assets/implemented.png)
@@ -245,7 +242,7 @@ We mainly reduced the scope by cutting out variants of various components, like 
 Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, that being the remote editing, building and execution of code.
 
 
-### Proving our design achieves quality goals
+### Proving Our Design Achieves Qality Goals
 Using our PoC, we set up experiments to prove that our architecture is able to meet our quality goals. 
 
 Our first experiment tests compatibility by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.

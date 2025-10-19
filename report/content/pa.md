@@ -1,8 +1,8 @@
-# Problem & Context analysis
+# Problem & Context analysis {#problem-context-analysis}
 
 This section focuses on the analysis of the problem, its inherent environment, stakeholders and technical problems.
 
-## Problem description
+## Problem Description
 
 Developer workflows regularly include Integrated Development Environments (IDEs) for working with codebases. These editors usually provide additional information about code (syntax highlighting, annotations, documentation), additional tools for running or debugging, a top-level overview of the codebase via a filesystem, plugin support, and for more advanced editors, tools for tracking progress on different tasks. We have identified and analysed several commonplace issues with developer workflows, specifically with respect to IDE usage.
 
