@@ -19,9 +19,9 @@ Given the analysed problems in the sections on Stakeholders and Scenarios we ide
 
 From an external viewpoint, in the modern software development world, we see a lot of different disciplines being involved and tightly working together: software engineers in mid to large sized companies rarely work on their own without interacting with QA Engineers and project managers. **However,** those practitioners often work with established industry-standard solutions: e.g. Jira, YouTrack etc. Therefore, ensuring compatibility with virtually any such solution can bring great benefit to the users.
 
-In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the functionality of Aperture.
+In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the functionality of the system. Therefore, it is ideal for Aperture to be open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Moreover, anyone can contribute directly to the project and fix security vulnerabilities, provide suggestions for features, translations etc.
 
-As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future. 
+As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future.
 
 ### The Necessity of Compatibility
 
@@ -35,9 +35,7 @@ As a downside, this will prolong the time-to-market attribute in the beginning, 
 
 Working on software alone is a burdensome task. We have seen a lot of companies in industry trying their best to lift off any additional burden off the developers - JetBrains IDEs providing a lot fo inspections that fix common code problems, GitHub's dependabot scanning for vulnerable dependencies etc. A non-reliable connection and file editing would be a huge problems for the developers as it would result in additional cognitive stress. Therefore, reliability is an important necessity in the system. 
 
-Additionally, Aperture is open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Additionally, anyone can contribute directly to the project and fix security vulnerabilities, provide (suggests for) features, translations etc.
-
-[//]: # (TODO: @drachev pls fill in the tradeoff here)
+Achieving this high degree of reliability, however, introduces a trade-off against raw performance and system complexity. Implementing robust fault-tolerance, state synchronization, and error-recovery mechanisms requires additional network overhead and more sophisticated logic. For example, guaranteeing that no data is lost during a network disruption might require more frequent communication between the client and server, which could introduce minor latency. Despite this, we believe that for a professional development tool, the integrity of a developer's work is paramount. The potential for lost work and the cognitive stress caused by an unreliable system are far more detrimental than a marginal decrease in responsiveness.
 
 ## Pricing Model (and Architectural Implications) {#pricing-model}
 
