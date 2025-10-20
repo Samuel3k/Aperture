@@ -40,7 +40,7 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve("This is the mock content of the configuration file.");
   }
 
-  public async updateConfigString(content: string): Promise<any> {
+  public async updateConfigString(_content: string): Promise<any> {
     console.log("[MockApiClient] updateConfigString called");
     return Promise.resolve();
   }

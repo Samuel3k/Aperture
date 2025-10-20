@@ -120,6 +120,7 @@ export const LoginForm = () => {
 
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <TextField
+          data-testid="email-input"
           label="Email"
           variant="outlined"
           fullWidth
@@ -130,6 +131,7 @@ export const LoginForm = () => {
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <TextField
+          data-testid="password-input"
           label="Password"
           type="password"
           variant="outlined"
@@ -142,6 +144,7 @@ export const LoginForm = () => {
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <Button
+          data-testid="login-button"
           variant="contained"
           size="large"
           fullWidth
@@ -155,6 +158,7 @@ export const LoginForm = () => {
         <Typography variant="body2" sx={{ color: "white" }}>
           Don't have an account?{" "}
           <Link
+            data-testid="register-link"
             to="/register"
             style={{ color: "#90caf9", textDecoration: "underline" }}
           >
@@ -164,6 +168,7 @@ export const LoginForm = () => {
       </motion.div>
       <motion.div variants={itemVariants}>
         <Button
+          data-testid="edit-config-button"
           onClick={() => navigate("/client-config")}
         >
           Edit config
