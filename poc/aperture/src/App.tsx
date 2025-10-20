@@ -3,6 +3,7 @@ import { SnackbarProvider } from "notistack";
 import { Route, Routes } from "react-router";
 import { BrowserRouter } from "react-router";
 
+import SnackbarCloseButton from "./components/SnackbarClose";
 import ClientConfigEdit from "./pages/ClientConfigEdit";
 import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
@@ -24,7 +25,11 @@ const theme = createTheme({
 function App() {
   return (
     <BrowserRouter>
-      <SnackbarProvider />
+      <SnackbarProvider
+        action={(snackbarKey) => (
+          <SnackbarCloseButton snackbarKey={snackbarKey} />
+        )}
+      />
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <Routes>
