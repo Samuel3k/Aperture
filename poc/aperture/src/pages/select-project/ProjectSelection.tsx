@@ -60,7 +60,12 @@ const ProjectSelection = () => {
         unsubscribe = unlistenFn;
       })
       .catch((err) => {
-        console.error("Error subscribing to project updates:", err);
+        enqueueSnackbar(
+          `Error subscribing to project updates: ${err.message}`,
+          {
+            variant: "error",
+          }
+        );
       });
 
     // Cleanup on unmount
@@ -126,6 +131,7 @@ const ProjectSelection = () => {
                 disablePadding
                 secondaryAction={
                   <IconButton
+                    data-testid={`delete-project-${project.id}`}
                     edge="end"
                     aria-label="delete"
                     onClick={() => handleDelete(project.id)}
