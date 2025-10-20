@@ -11,27 +11,19 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/AvatarMenu";
+import { Project } from "../../types/Project";
+import apiClient from "../../utils/api/ApiClientFactory";
 import { NewProjectModal } from "./NewProjectModal";
 
 // Mock data for projects
-const projects = [
-  { id: 1, name: "Aperture Client" },
-  { id: 2, name: "Project GLaDOS" },
-  { id: 3, name: "Chell's Escape Plan" },
-  { id: 4, name: "Neurotoxin Delivery System" },
-  { id: 5, name: "Companion Cube Redesign" },
-  { id: 6, name: "Long Fall Boots Mk. II" },
-  { id: 7, name: "Turret Symphony" },
-  { id: 8, name: "Cake Recipe API" },
-];
-
 const ProjectSelection = () => {
   const navigate = useNavigate();
 
+  const [projects, setProjects] = useState<Project[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProjectClick = () => {
@@ -40,6 +32,29 @@ const ProjectSelection = () => {
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    // Subscribe to project updates
+    apiClient
+      .onProjectsUpdate((newProjects) => {
+        setProjects(newProjects);
+      })
+      .then((unlistenFn) => {
+        unsubscribe = unlistenFn;
+      })
+      .catch((err) => {
+        console.error("Error subscribing to project updates:", err);
+      });
+
+    // Cleanup on unmount
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, []);
 
   return (
     <Box
