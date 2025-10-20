@@ -1,6 +1,7 @@
-import { ApiClient } from './ApiClient';
-import { TauriClient } from './TauriClient';
-import { WebApiClient } from './WebApiClient';
+import { ApiClient } from "./ApiClient";
+import { MockApiClient } from "./MockApiClient";
+import { TauriClient } from "./TauriClient";
+import { WebApiClient } from "./WebApiClient";
 
 declare global {
   interface Window {
@@ -14,7 +15,7 @@ declare global {
  * @returns {boolean} True if in Tauri, false otherwise.
  */
 const isTauri = (): boolean => {
-  return '__TAURI_INTERNALS__' in window;
+  return "__TAURI_INTERNALS__" in window;
 };
 
 /**
@@ -24,9 +25,13 @@ const isTauri = (): boolean => {
  * and instantiates the appropriate client class. The rest of the application
  * can import this `apiClient` instance without needing to know the underlying details.
  */
-const apiClient: ApiClient = isTauri()
-  ? new TauriClient()
-  : new WebApiClient('aperture.api');
+let apiClient: ApiClient;
+
+if (import.meta.env.VITE_APP_MODE === "test") {
+  apiClient = new MockApiClient();
+} else {
+  apiClient = isTauri() ? new TauriClient() : new WebApiClient("aperture.api");
+}
 
 // Export the singleton instance as the default export.
 export default apiClient;
