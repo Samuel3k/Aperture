@@ -110,7 +110,11 @@ export const RegisterForm = () => {
       {/* Conditionally render error message */}
       {error && (
         <motion.div variants={itemVariants} style={{ width: "100%" }}>
-          <Alert severity="error" sx={{ width: "100%" }}>
+          <Alert
+            data-testid="error-alert"
+            severity="error"
+            sx={{ width: "100%" }}
+          >
             {error}
           </Alert>
         </motion.div>
@@ -124,6 +128,11 @@ export const RegisterForm = () => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "email-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
@@ -136,10 +145,16 @@ export const RegisterForm = () => {
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={handleKeyPress}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "password-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <Button
+          data-testid="register-button"
           variant="contained"
           size="large"
           fullWidth
@@ -153,6 +168,7 @@ export const RegisterForm = () => {
         <Typography variant="body2" sx={{ color: "white" }}>
           Already have an account?{" "}
           <Link
+            data-testid="login-link"
             to="/"
             style={{ color: "#90caf9", textDecoration: "underline" }}
           >
