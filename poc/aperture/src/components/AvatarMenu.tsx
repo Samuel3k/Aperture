@@ -9,6 +9,8 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import apiClient from "../utils/api/ApiClientFactory";
+
 export const AvatarMenu = () => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -23,6 +25,7 @@ export const AvatarMenu = () => {
   };
 
   const handleLogout = () => {
+    apiClient.logout();
     handleClose();
     navigate("/");
   };
