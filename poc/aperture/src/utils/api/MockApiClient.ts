@@ -1,3 +1,4 @@
+import { Project } from "../../types/Project";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -70,7 +71,7 @@ export class MockApiClient implements ApiClient {
   }
 
   public async onProjectsUpdate(
-    callback: (projects: any[]) => void
+    callback: (projects: Project[]) => void
   ): Promise<() => void> {
     console.log("[MockApiClient] onProjectsUpdate called");
 

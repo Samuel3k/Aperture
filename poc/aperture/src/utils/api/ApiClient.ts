@@ -1,3 +1,5 @@
+import { Project } from "../../types/Project";
+
 /**
  * Defines the contract for all API clients, ensuring a consistent
  * set of methods is available regardless of the execution environment
@@ -80,7 +82,7 @@ export interface ApiClient {
    * call the provided callback with the new list of projects.
    * @param callback - The function to call when projects are updated.
    */
-  onProjectsUpdate(callback: (projects: any[]) => void): Promise<() => void>;
+  onProjectsUpdate(callback: (projects: Project[]) => void): Promise<() => void>;
 
   /**
    * Send a request to create a new project.

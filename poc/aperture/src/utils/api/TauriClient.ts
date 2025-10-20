@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
+import { Project } from "../../types/Project";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -54,7 +55,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async onProjectsUpdate(
-    callback: (projects: any[]) => void
+    callback: (projects: Project[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_projects", (event) => {
       const projects = event.payload as any[];

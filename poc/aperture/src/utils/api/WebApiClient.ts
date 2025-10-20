@@ -1,3 +1,4 @@
+import { Project } from "../../types/Project";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -43,7 +44,7 @@ export class WebApiClient implements ApiClient {
     return new Promise(() => {});
   }
   public async onProjectsUpdate(
-    _callback: (projects: any[]) => void
+    _callback: (projects: Project[]) => void
   ): Promise<() => void> {
     return new Promise(() => {});
   }
