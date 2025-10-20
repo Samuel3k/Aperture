@@ -1,5 +1,8 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { FC, useState } from "react";
+
+import apiClient from "../../utils/api/ApiClientFactory";
 
 interface NewProjectModalProps {
   open: boolean;
@@ -13,8 +16,18 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   const [projectName, setProjectName] = useState("");
 
   const handleCreate = () => {
-    onClose();
-    setProjectName("");
+    apiClient
+      .createProject(projectName)
+      .then(() => {
+        enqueueSnackbar("Project created successfully", { variant: "success" });
+        onClose();
+        setProjectName("");
+      })
+      .catch((err) => {
+        enqueueSnackbar(`Error creating project: ${err.message}`, {
+          variant: "error",
+        });
+      });
   };
 
   const handleClose = () => {
@@ -23,10 +36,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   };
 
   return (
-    <Modal
-      open={open}
-      aria-labelledby="create-project-modal-title"
-    >
+    <Modal open={open} aria-labelledby="create-project-modal-title">
       <Box
         sx={{
           position: "absolute",
