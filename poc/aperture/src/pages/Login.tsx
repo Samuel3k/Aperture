@@ -112,7 +112,11 @@ export const LoginForm = () => {
       {/* Conditionally render error message */}
       {error && (
         <motion.div variants={itemVariants} style={{ width: "100%" }}>
-          <Alert severity="error" sx={{ width: "100%" }}>
+          <Alert
+            data-testid="error-alert"
+            severity="error"
+            sx={{ width: "100%" }}
+          >
             {error}
           </Alert>
         </motion.div>
@@ -120,18 +124,21 @@ export const LoginForm = () => {
 
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <TextField
-          data-testid="email-input"
           label="Email"
           variant="outlined"
           fullWidth
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "email-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <TextField
-          data-testid="password-input"
           label="Password"
           type="password"
           variant="outlined"
@@ -140,6 +147,11 @@ export const LoginForm = () => {
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={handleKeyPress}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "password-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
