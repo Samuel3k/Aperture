@@ -48,8 +48,8 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async createProject(projectName: string): Promise<any> {}
-  public async deleteProject(projectId: number): Promise<any> {}
+  public async createProject(_projectName: string): Promise<any> {}
+  public async deleteProject(_projectId: number): Promise<any> {}
 }
 
 // TODO: Update types for responses.
