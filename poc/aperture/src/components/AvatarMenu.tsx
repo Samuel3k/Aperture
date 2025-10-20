@@ -32,7 +32,7 @@ export const AvatarMenu = () => {
 
   return (
     <Box>
-      <IconButton onClick={handleClick}>
+      <IconButton data-testid="avatar-button" onClick={handleClick}>
         <Avatar sx={{ bgcolor: "primary.main" }}>A</Avatar>
       </IconButton>
       <Menu
@@ -54,9 +54,9 @@ export const AvatarMenu = () => {
         }}
       >
         <MenuItem disabled>
-          <Typography variant="body1">Alice</Typography>
+          <Typography data-testid="username-display" variant="body1">Alice</Typography>
         </MenuItem>
-        <MenuItem onClick={handleLogout}>Logout</MenuItem>
+        <MenuItem data-testid="logout-button" onClick={handleLogout}>Logout</MenuItem>
       </Menu>
     </Box>
   );

@@ -96,7 +96,6 @@ describe("LoginForm", () => {
     const errorAlert = await screen.findByTestId("error-alert");
     expect(errorAlert).toBeInTheDocument();
     expect(errorAlert).toHaveTextContent("Invalid credentials");
-
     expect(screen.getByTestId("login-button")).not.toBeDisabled();
   });
 
