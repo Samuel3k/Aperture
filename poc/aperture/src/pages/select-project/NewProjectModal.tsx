@@ -65,14 +65,27 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           autoFocus
+          slotProps={{
+            htmlInput: {
+              "data-testid": "project-name-input",
+            },
+          }}
         />
         <Box
           sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 3 }}
         >
-          <Button variant="outlined" onClick={handleClose}>
+          <Button
+            variant="outlined"
+            onClick={handleClose}
+            data-testid="cancel-create-project-button"
+          >
             Cancel
           </Button>
-          <Button variant="contained" onClick={handleCreate}>
+          <Button
+            variant="contained"
+            onClick={handleCreate}
+            data-testid="create-project-button"
+          >
             Create Project
           </Button>
         </Box>
