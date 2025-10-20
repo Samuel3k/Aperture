@@ -1,7 +1,9 @@
 import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
+import { SnackbarProvider } from "notistack";
 import { Route, Routes } from "react-router";
 import { BrowserRouter } from "react-router";
 
+import ClientConfigEdit from "./pages/ClientConfigEdit";
 import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
 import IssueDetail from "./pages/pm/IssueDetail";
@@ -10,7 +12,6 @@ import ProjectManagement from "./pages/pm/ProjectManagement";
 import ProjectMembers from "./pages/pm/ProjectMembers";
 import ProjectSettings from "./pages/pm/ProjectSettings";
 import Register from "./pages/Register";
-import ClientConfigEdit from "./pages/ClientConfigEdit";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
 
@@ -23,6 +24,7 @@ const theme = createTheme({
 function App() {
   return (
     <BrowserRouter>
+      <SnackbarProvider />
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <Routes>
@@ -32,7 +34,7 @@ function App() {
           <Route path="/select-view" element={<ViewSelection />} />
 
           <Route path="/dev" element={<Dev />} />
-          <Route path="/client-config" element={<ClientConfigEdit /> } />
+          <Route path="/client-config" element={<ClientConfigEdit />} />
 
           <Route path="/pm" element={<ProjectLayout />}>
             <Route index element={<ProjectManagement />} />
