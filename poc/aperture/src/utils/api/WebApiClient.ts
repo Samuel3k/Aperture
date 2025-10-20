@@ -42,6 +42,13 @@ export class WebApiClient implements ApiClient {
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
+  public async onProjectsUpdate(
+    _callback: (projects: any[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async createProject(projectName: string): Promise<any> {}
+  public async deleteProject(projectId: number): Promise<any> {}
 }
 
 // TODO: Update types for responses.

@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
 import { ApiClient } from "./ApiClient";
 
@@ -21,28 +22,53 @@ export class TauriClient implements ApiClient {
   public async register(email: string, password: string): Promise<any> {
     return invoke("register", { email, password });
   }
+
   public async commitConfig(): Promise<any> {
     return invoke("commit_config");
   }
+
   public async readConfig(fileName: string): Promise<string> {
     return invoke("open_config", { configPath: fileName }).catch((e: any) => {
       throw e;
     }) as Promise<string>;
   }
+
   public async updateConfigString(content: string): Promise<any> {
     return invoke("update_config_string", { newString: content });
   }
+
   public async validateConfig(): Promise<any> {
     return invoke("validate_config");
   }
+
   public endConfigSession(): void {
     invoke("end_config_session");
   }
+
   public async createDefaultConfig(filePath: string): Promise<void> {
     return invoke("create_default_config", { configPath: filePath });
   }
+
   public async hoverWord(hoveredWord: string): Promise<string> {
     return invoke("handle_hover", { hoveredWord });
+  }
+
+  public async onProjectsUpdate(
+    callback: (projects: any[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_projects", (event) => {
+      const projects = event.payload as any[];
+      callback(projects);
+    });
+    return unlisten;
+  }
+
+  public async createProject(projectName: string): Promise<any> {
+    return invoke("create_project", { projectName });
+  }
+
+  public async deleteProject(projectId: number): Promise<any> {
+    return invoke("delete_project", { projectId });
   }
 }
 

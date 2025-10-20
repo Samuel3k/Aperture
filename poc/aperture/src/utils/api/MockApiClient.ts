@@ -10,8 +10,8 @@ import { ApiClient } from "./ApiClient";
 export class MockApiClient implements ApiClient {
   constructor() {
     console.log(
-      '%c--- Using Mock API Client ---',
-      'color: #f0ad4e; font-weight: bold; font-size: 14px;'
+      "%c--- Using Mock API Client ---",
+      "color: #f0ad4e; font-weight: bold; font-size: 14px;"
     );
   }
 
@@ -27,7 +27,10 @@ export class MockApiClient implements ApiClient {
 
   public async register(email: string, password: string): Promise<any> {
     console.log("[MockApiClient] register called with:", { email, password });
-    return Promise.resolve({ success: true, message: "Mock registration successful" });
+    return Promise.resolve({
+      success: true,
+      message: "Mock registration successful",
+    });
   }
 
   public async commitConfig(): Promise<any> {
@@ -37,7 +40,9 @@ export class MockApiClient implements ApiClient {
 
   public async readConfig(fileName: string): Promise<string> {
     console.log("[MockApiClient] readConfig called with:", fileName);
-    return Promise.resolve("This is the mock content of the configuration file.");
+    return Promise.resolve(
+      "This is the mock content of the configuration file."
+    );
   }
 
   public async updateConfigString(_content: string): Promise<any> {
@@ -62,5 +67,38 @@ export class MockApiClient implements ApiClient {
   public async hoverWord(hoveredWord: string): Promise<string> {
     console.log("[MockApiClient] hoverWord called with:", hoveredWord);
     return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  }
+
+  public async onProjectsUpdate(
+    callback: (projects: any[]) => void
+  ): Promise<() => void> {
+    console.log("[MockApiClient] onProjectsUpdate called");
+
+    const timeoutId = setTimeout(() => {
+      const mockProjects = [
+        { id: 1, name: "Mock Project 1" },
+        { id: 2, name: "Mock Project 2" },
+      ];
+      console.log("[MockApiClient] Simulating projects update:", mockProjects);
+      callback(mockProjects);
+    }, 2000);
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from projects updates");
+    };
+
+    // Return an unsubscribe function
+    return Promise.resolve(unlistenFn);
+  }
+
+  public async createProject(projectName: string): Promise<any> {
+    console.log("[MockApiClient] createProject called with:", projectName);
+    return Promise.resolve();
+  }
+
+  public async deleteProject(projectId: number): Promise<any> {
+    console.log("[MockApiClient] deleteProject called with:", projectId);
+    return Promise.resolve();
   }
 }
