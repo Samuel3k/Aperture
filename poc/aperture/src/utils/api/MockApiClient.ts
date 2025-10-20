@@ -82,7 +82,7 @@ export class MockApiClient implements ApiClient {
       ];
       console.log("[MockApiClient] Simulating projects update:", mockProjects);
       callback(mockProjects);
-    }, 2000);
+    }, 500);
 
     const unlistenFn = () => {
       clearTimeout(timeoutId);
