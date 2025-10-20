@@ -1,4 +1,4 @@
-import { ApiClient } from './ApiClient';
+import { ApiClient } from "./ApiClient";
 
 /**
  * Implements the ApiClient interface for the standard web browser environment.
@@ -11,7 +11,7 @@ export class WebApiClient implements ApiClient {
   // @ts-ignore
   private baseUrl: string;
 
-  constructor(baseUrl: string = 'https://api.aperture.dev') {
+  constructor(baseUrl: string = "https://api.aperture.dev") {
     this.baseUrl = baseUrl;
   }
 
@@ -24,29 +24,21 @@ export class WebApiClient implements ApiClient {
     // return response.json();
   }
 
+  public async logout(): Promise<any> {}
+
   public async register(_email: string, _password: string): Promise<any> {
     // This would use the `fetch` API to make a POST request to the
     // server's registration endpoint.
   }
-  
-  public async validateConfig(): Promise<any> {
-    
-  }
-  public async commitConfig(): Promise<any> {
-    
-  }
+
+  public async validateConfig(): Promise<any> {}
+  public async commitConfig(): Promise<any> {}
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {
-    
-  }
-  public async updateConfigString(_content: string): Promise<any> {
-    
-  }
-  public async createDefaultConfig(_filePath: string): Promise<void> {
-      
-  }
+  public endConfigSession(): void {}
+  public async updateConfigString(_content: string): Promise<any> {}
+  public async createDefaultConfig(_filePath: string): Promise<void> {}
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
