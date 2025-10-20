@@ -28,6 +28,7 @@ const ProjectSelection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProjectClick = () => {
+    // TODO: Set selected project for session screen.
     navigate("/select-view");
   };
   const handleDelete = (projectId: number) => {
