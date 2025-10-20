@@ -11,6 +11,7 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -28,6 +29,19 @@ const ProjectSelection = () => {
 
   const handleProjectClick = () => {
     navigate("/select-view");
+  };
+  const handleDelete = (projectId: number) => {
+    apiClient
+      .deleteProject(projectId)
+      .then(() => {
+        setProjects(projects.filter((p) => p.id !== projectId));
+        enqueueSnackbar("Project deleted successfully", { variant: "success" });
+      })
+      .catch((err) => {
+        enqueueSnackbar(`Error deleting project: ${err.message}`, {
+          variant: "error",
+        });
+      });
   };
 
   const handleOpenModal = () => setIsModalOpen(true);
@@ -113,7 +127,7 @@ const ProjectSelection = () => {
                   <IconButton
                     edge="end"
                     aria-label="delete"
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={() => handleDelete(project.id)}
                   >
                     <DeleteIcon />
                   </IconButton>
