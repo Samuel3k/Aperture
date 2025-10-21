@@ -49,6 +49,7 @@ export const LoginForm = () => {
 
     try {
       await apiClient.login(email, password);
+      localStorage.setItem("user_email", email);
       navigate("/select-project");
     } catch (err: any) {
       setError(
