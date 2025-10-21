@@ -119,8 +119,8 @@ export class MockApiClient implements ApiClient {
 
     const timeoutId = setTimeout(() => {
       const mockProjects = [
-        { id: 1, name: "Mock Project 1" },
-        { id: 2, name: "Mock Project 2" },
+        { id: 1n, name: "Mock Project 1" },
+        { id: 2n, name: "Mock Project 2" },
       ];
       console.log("[MockApiClient] Simulating projects update:", mockProjects);
       callback(mockProjects);
