@@ -1,0 +1,113 @@
+import { Session, SessionConfig, SessionStatus } from "../types";
+import { ApiClient } from "./ApiClient";
+
+/**
+ * A mock implementation of the ApiClient interface for testing and development.
+ *
+ * This class simulates the behavior of the TauriClient without making any actual
+ * IPC calls to the Rust backend. All methods return successfully resolved Promises,
+ * logging their execution to the console.
+ */
+export class MockApiClient implements ApiClient {
+  constructor() {
+    console.log(
+      "%c--- Using Mock API Client ---",
+      "color: #f0ad4e; font-weight: bold; font-size: 14px;"
+    );
+  }
+
+  public async login(email: string, password: string): Promise<any> {
+    console.log("[MockApiClient] login called with:", { email, password });
+    return Promise.resolve({ success: true, message: "Mock login successful" });
+  }
+
+  public async logout(): Promise<any> {
+    console.log("[MockApiClient] logout called");
+    return Promise.resolve();
+  }
+
+  public async register(email: string, password: string): Promise<any> {
+    console.log("[MockApiClient] register called with:", { email, password });
+    return Promise.resolve({
+      success: true,
+      message: "Mock registration successful",
+    });
+  }
+
+  public async commitConfig(): Promise<any> {
+    console.log("[MockApiClient] commitConfig called");
+    return Promise.resolve();
+  }
+
+  public async readConfig(fileName: string): Promise<string> {
+    console.log("[MockApiClient] readConfig called with:", fileName);
+    return Promise.resolve(
+      "This is the mock content of the configuration file."
+    );
+  }
+
+  public async updateConfigString(_content: string): Promise<any> {
+    console.log("[MockApiClient] updateConfigString called");
+    return Promise.resolve();
+  }
+
+  public async validateConfig(): Promise<any> {
+    console.log("[MockApiClient] validateConfig called");
+    return Promise.resolve();
+  }
+
+  public endConfigSession(): void {
+    console.log("[MockApiClient] endConfigSession called");
+  }
+
+  public async createDefaultConfig(filePath: string): Promise<void> {
+    console.log("[MockApiClient] createDefaultConfig called with:", filePath);
+    return Promise.resolve();
+  }
+
+  public async fetchSessions(project: bigint): Promise<Session[]> {
+    console.log("[MockApiClient] fetchSessions called with:", project);
+
+    const config = {
+      name: "Config",
+      owner: 2n,
+      maxRam: 5000,
+      image: "ubuntu:latest",
+    };
+
+    const sessions = [
+      {
+        id: 1n,
+        activeUsers: 3,
+        ownerName: "Owner 1",
+        status: SessionStatus.Unborn,
+        config: config,
+      },
+      {
+        id: 2n,
+        activeUsers: 2,
+        ownerName: "Owner 2",
+        status: SessionStatus.Running,
+        config: config,
+      },
+      {
+        id: 3n,
+        activeUsers: 1,
+        ownerName: "Owner 3",
+        status: SessionStatus.Abandoned,
+        config: config,
+      },
+    ];
+
+    return Promise.resolve(sessions);
+  }
+  public async createSession(session: SessionConfig): Promise<void> {
+    console.log("[MockApiClient] createSession called with:", session);
+    return Promise.resolve();
+  }
+
+  public async hoverWord(hoveredWord: string): Promise<string> {
+    console.log("[MockApiClient] hoverWord called with:", hoveredWord);
+    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  }
+}

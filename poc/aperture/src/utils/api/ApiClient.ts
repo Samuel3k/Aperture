@@ -18,6 +18,12 @@ export interface ApiClient {
   login(email: string, password: string): Promise<any>;
 
   /**
+   * Logs out the currently authenticated user.
+   * @returns {Promise<any>} A promise that resolves when the user is successfully logged out.
+   */
+  logout(): Promise<any>;
+
+  /**
    * Creates a new user account on the server.
    * @param {string} email - The email for the new account.
    * @param {string} password - The password for the new account.
