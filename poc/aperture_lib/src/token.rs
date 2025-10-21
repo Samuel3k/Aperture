@@ -28,8 +28,11 @@ pub type SerialId = u64;
 pub type SessionId = Token;
 pub type ConnectionId = Token;
 
+/// a client id is specific to the client software installation (or maybe
+/// running instance?)
 pub type ClientId = Token;
-pub type UserId = Token;
+/// a user id is specific to a user, basically username
+pub type UserId = String;
 
 impl Token {
     pub fn new_random() -> Self {

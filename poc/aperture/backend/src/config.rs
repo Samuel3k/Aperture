@@ -1,13 +1,19 @@
 //! client side config
 
+use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::token;
 use aperture_lib::token::AuthToken;
+use aperture_lib::token::UserId;
 use serde::Deserialize;
 use serde::Serialize;
 
 /// declarative configuration for the client
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ClientConfig {
+    /// an identifier for the client, can be a username or any other unique
+    /// identifier, will be used to check for existing sessions etc
+    #[serde(deserialize_with = "aperture_lib::config::validate_identifier")]
+    pub user_id: UserId,
     /// server address, e.g. "wss://aperture.example.com"
     pub server_addr: String,
     /// e.g. /ws or /aperture
@@ -29,6 +35,7 @@ pub struct ClientConfig {
 impl Default for ClientConfig {
     fn default() -> Self {
         ClientConfig {
+            user_id: "john_lennon".into(),
             server_addr: "ws://127.0.0.1:8080".to_string(),
             sub_path: "/aperture".to_string(),
             auth_token: token(),
@@ -41,5 +48,17 @@ impl ClientConfig {
     /// get the full url to connect to
     pub fn full_url(&self) -> String {
         format!("{}{}", self.server_addr, self.sub_path)
+    }
+}
+
+/// here for testing for now,
+/// if it becomes a feature it should be integrated somewhere else
+pub fn default_user_container_cfg() -> UserContainerConfig {
+    UserContainerConfig {
+        image: "ubuntu".into(),
+        env: Default::default(),
+        memory: None,
+        cpus: None,
+        max_pids: None,
     }
 }

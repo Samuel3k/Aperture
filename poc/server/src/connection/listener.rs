@@ -21,12 +21,17 @@ pub async fn run(server_config: Receiver<ServerConfig>) -> Result<()> {
     debug!("router created: {:?}", app);
 
     // Bind address from env or default
-    let addr = std::env::var("CONNECTD_ADDR").unwrap_or(server_config.borrow().addr.clone());
+    let addr =
+        std::env::var("CONNECTD_ADDR").unwrap_or(server_config.borrow().addr.clone());
     let listener = TcpListener::bind(&addr)
         .await
         .map_err(|e| anyhow!("failed to bind {}: {}", addr, e))?;
 
-    info!("connectd listening on ws://{}/{}", addr, server_config.borrow().path);
+    info!(
+        "connectd listening on ws://{}/{}",
+        addr,
+        server_config.borrow().path
+    );
 
     axum::serve(listener, app)
         .await

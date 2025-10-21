@@ -12,8 +12,8 @@ impl ConnectionInstance {
             // heartbeat allowed in any state
             (_, Heartbeat) => self.on_heartbeat().await,
 
-            (ConnectionState::New, ClientHello { client_id }) => {
-                self.on_client_hello(*client_id).await
+            (ConnectionState::New, ClientHello { client_id, user_id }) => {
+                self.on_client_hello(*client_id, user_id).await
             }
 
             (ConnectionState::Initialised, Authenticate { access, .. }) => {
@@ -28,8 +28,8 @@ impl ConnectionInstance {
                 self.on_create(template, *req_id).await
             }
 
-            (ConnectionState::Authorised, Attach { session_id, req_id }) => {
-                self.on_attach(*session_id, *req_id).await
+            (ConnectionState::Authorised, ConnectToSession { session_id, req_id }) => {
+                self.on_connect_sesh(*session_id, *req_id).await
             }
 
             // everything else ignore for now
@@ -40,5 +40,3 @@ impl ConnectionInstance {
         }
     }
 }
-
-

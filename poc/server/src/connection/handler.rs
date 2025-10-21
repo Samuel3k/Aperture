@@ -15,7 +15,7 @@ use crate::config::ServerConfig;
 use crate::connection::instance::ConnectionInstance;
 
 pub struct ConnectionHandler {
-    server_config: Receiver<ServerConfig>
+    server_config: Receiver<ServerConfig>,
 }
 
 impl ConnectionHandler {

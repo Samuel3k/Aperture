@@ -11,6 +11,7 @@ use tracing::debug;
 use crate::config::ClientConfig;
 use crate::core::config_edit::ConfigEditSession;
 use crate::core::file_edit::FileState;
+use crate::core::session_status::SessionStatus;
 
 #[derive(Debug, Serialize)]
 pub struct QueryableState {
@@ -39,6 +40,9 @@ pub struct QueryableState {
     /// we will cache the most used ones for quicker loading.
     pub cached_files: BTreeMap<String, FileState>,
 
+    /// ...
+    pub session: SessionStatus,
+
     // connection
     /// the client id,
     /// still tbd whether generated at runtime or fixed on installation
@@ -56,6 +60,7 @@ impl Default for QueryableState {
             cached_files: BTreeMap::new(),
             current_file: None,
             config_edit_session: None,
+            session: SessionStatus::Nonexistent,
         };
 
         if app.try_detect_conf() {
