@@ -35,7 +35,7 @@ const ProjectSelection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProjectClick = () => {
-    navigate("/select-view");
+    navigate("/select-session");
   };
 
   const handleOpenModal = () => setIsModalOpen(true);

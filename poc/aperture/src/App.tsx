@@ -13,6 +13,7 @@ import Register from "./pages/Register";
 import ClientConfigEdit from "./pages/ClientConfigEdit";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
+import SessionSelection from "./pages/select-session/SessionSelection";
 
 const theme = createTheme({
   palette: {
@@ -30,6 +31,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/select-project" element={<ProjectSelection />} />
           <Route path="/select-view" element={<ViewSelection />} />
+          <Route path="/select-session" element={<SessionSelection />} />
 
           <Route path="/dev" element={<Dev />} />
           <Route path="/client-config" element={<ClientConfigEdit /> } />
