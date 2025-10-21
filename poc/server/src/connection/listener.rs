@@ -3,18 +3,14 @@
 use anyhow::Result;
 use anyhow::anyhow;
 use tokio::net::TcpListener;
+use tokio::sync::watch::Receiver;
 use tracing::info;
 use tracing::log::debug;
 
 use crate::config::ServerConfig;
 use crate::connection::handler::ConnectionHandler;
 
-pub async fn run(server_config: ServerConfig) -> Result<()> {
-    // Initialize tracing subscriber for logging
-    tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::DEBUG)
-        .init();
-
+pub async fn run(server_config: Receiver<ServerConfig>) -> Result<()> {
     info!("Starting server");
 
     // create a [`ConnectionHandler`] instance with the server config
@@ -25,12 +21,17 @@ pub async fn run(server_config: ServerConfig) -> Result<()> {
     debug!("router created: {:?}", app);
 
     // Bind address from env or default
-    let addr = std::env::var("CONNECTD_ADDR").unwrap_or(server_config.addr.clone());
+    let addr =
+        std::env::var("CONNECTD_ADDR").unwrap_or(server_config.borrow().addr.clone());
     let listener = TcpListener::bind(&addr)
         .await
         .map_err(|e| anyhow!("failed to bind {}: {}", addr, e))?;
 
-    info!("connectd listening on ws://{}/{}", addr, server_config.path);
+    info!(
+        "connectd listening on ws://{}/{}",
+        addr,
+        server_config.borrow().path
+    );
 
     axum::serve(listener, app)
         .await

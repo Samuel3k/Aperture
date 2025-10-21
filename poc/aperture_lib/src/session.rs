@@ -4,6 +4,8 @@ use serde::Deserialize;
 use serde::Serialize;
 
 use crate::token;
+use crate::token::AuthToken;
+use crate::token::ClientId;
 use crate::token::SessionId;
 use crate::token::UserId;
 
@@ -17,9 +19,10 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
+    /// the username of the person who owns this session
     pub owner: UserId,
     pub with_access: Vec<UserId>,
-    pub session_id: SessionId,
+    pub id: SessionId,
     pub state: SessionState,
 }
 
@@ -28,8 +31,19 @@ impl SessionSummary {
         Self {
             owner: user,
             with_access: vec![],
-            session_id: token(),
+            id: token(),
             state: SessionState::Unborn,
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum ClientToSession {
+    Attach { client_id: ClientId, sat: AuthToken },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum SessionToClient {
+    Error { code: String, message: String },
+    Attach { client_id: ClientId, sat: AuthToken },
 }

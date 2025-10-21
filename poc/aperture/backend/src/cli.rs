@@ -1,192 +1,140 @@
-use std::io::BufRead;
-use std::io::BufReader;
+//! a cli client for preliminary testing
+
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::time::Duration;
 
 use anyhow::Result;
-use aperture_lib::config::read_config_file;
-use aperture_lib::config::Config;
-use aperture_lib::messages::ClientToServer;
+use aperture_lib::token::SessionId;
 use aperture_lib::token::Token;
-use client_lib::config::ClientConfig;
-use client_lib::connection::ConnectionCommand;
-use inquire::validator::ErrorMessage;
-use inquire::validator::Validation;
-use inquire::CustomType;
-use tokio::sync::mpsc::UnboundedSender;
-use tracing::log::info;
+use client_lib::core::Core;
+use client_lib::core::Event;
+use client_lib::spawning::TokioSpawner;
+use tokio::io::stdin;
+use tokio::io::AsyncBufReadExt;
+use tokio::io::BufReader;
+use tokio::sync::broadcast::Receiver;
+use tokio::time::sleep;
+use tracing::error;
+use tracing::info;
+use tracing::warn;
+
+enum Command {
+    Connect,
+    Auth,
+    Sessions,
+    Create(PathBuf),
+    ConnectToSession(SessionId),
+    Attach,
+    Exit,
+    Unknown,
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // set up logging
+    // Initialize tracing subscriber for logging
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::DEBUG)
+        .without_time()
         .init();
 
-    println!("Starting CLI client...");
+    // 1. instantiate Core
+    let core = Core::new(TokioSpawner);
 
-    let commands = [
-        "specify config file",
-        "run client",
-        "available sessions",
-        "create session",
-        "attach session",
-        "specify template",
-        "exit",
-    ];
+    tokio::spawn(print_events(core.subscribe()));
 
-    let mut config = ClientConfig::default();
-
-    let mut send_channel = None;
-    let mut template_path = None;
-
-    loop {
-        // inquire multiple choice (single select) from commands
-        // let choice =
-        //     inquire::Select::new("select a command:", commands.to_vec()).prompt()?;
-        // read single line (number) directly since inquire doesn't work when printing
-        // logs to stdout
-        println!("select a command:");
-        for (i, cmd) in commands.iter().enumerate() {
-            println!("  {}) {}", i, cmd);
-        }
-        let mut buf = BufReader::new(std::io::stdin());
-        let mut line = String::new();
-        buf.read_line(&mut line)?;
-        let choice: usize = match line.trim().parse() {
-            Ok(num) if num < commands.len() => num,
-            _ => {
-                println!(
-                    "invalid choice, please enter a number between 0 and {}",
-                    commands.len() - 1
-                );
-                continue;
+    // 2. read config files
+    // todo
+    // 3. parse user command from stdin
+    let mut reader = BufReader::new(stdin()).lines();
+    while let Some(line) = reader.next_line().await.expect("could not read line") {
+        match read_command(&line) {
+            Command::Connect => {
+                info!("connecting... {}", core.connect().await);
             }
-        };
-
-        match choice {
-            0 => {
-                // specify config file
-                let file = match prompt_path("enter path to config file:") {
-                    Ok(file) => file,
-                    Err(e) => {
-                        println!("error with file path input: {}", e);
-                        continue;
-                    }
+            Command::Auth => {
+                info!("authenticating");
+                core.auth().await;
+            }
+            Command::Create(f) => {
+                if !f.is_file() {
+                    error!("{} is not a file", f.display());
+                    continue;
+                }
+                let Ok(template) = std::fs::read_to_string(&f) else {
+                    error!("error reading file");
+                    continue;
                 };
-                println!("config file: {}", file.display());
-                if !file.exists() {
-                    println!("config file does not exist, creating default...");
-                    if let Err(e) = std::fs::write(
-                        &file,
-                        Config::format_string(&ClientConfig::default())?,
-                    ) {
-                        println!("error creating default config file: {}", e);
-                        continue;
-                    }
-                } else if !file.is_file() {
-                    println!("config path is not a file");
-                    continue;
-                } else {
-                    // read config file and update local config variable
-                    match read_config_file::<ClientConfig>(&file) {
-                        Ok(c) => {
-                            config = c;
-                            println!("config loaded successfully");
-                        }
-                        Err(e) => {
-                            println!("error reading config file: {}", e);
-                            continue;
-                        }
-                    }
-                }
-            }
-            1 => {
-                // run client
-                send_channel = Some(connect_and_run(&config).await?);
-            }
-            2 => {
-                // available sessions
-                if let Some(sc) = &send_channel {
-                    sc.send(ConnectionCommand::SendMessage(
-                        ClientToServer::RequestSessions,
-                    ))?;
-                }
-            }
-            3 => {
-                // create session
-                if let Some(sc) = &send_channel {
-                    sc.send(ConnectionCommand::SendMessage(ClientToServer::Create {
-                        template: std::fs::read_to_string(template_path.as_ref().unwrap())
-                            .unwrap(),
-                        req_id: 1,
-                    }))?;
-                }
-            }
-            4 => {
-                // get session id from user
-                let session_id: u128 =
-                    CustomType::new("enter session id to attach:").prompt()?;
-                // attach session
-                if let Some(sc) = &send_channel {
-                    sc.send(ConnectionCommand::SendMessage(ClientToServer::Attach {
-                        session_id: Token(session_id),
-                        req_id: 2,
-                    }))?;
-                }
-            }
-            5 => {
-                // specify template
-                let file = match prompt_path("enter path to template file:") {
-                    Ok(file) => file,
-                    Err(e) => {
-                        println!("error with file path input: {}", e);
-                        continue;
-                    }
-                };
-                println!("template file: {}", file.display());
-                if !file.exists() {
-                    println!("template file does not exist");
-                    continue;
-                } else if !file.is_file() {
-                    println!("template path is not a file");
-                    continue;
-                } else {
-                    template_path = Some(file);
-                    println!("template path set successfully");
-                }
-            }
 
-            6 => {
-                println!("exiting...");
-                break;
+                info!("creating session");
+                core.create_session(template).await;
             }
-            _ => {}
+            Command::ConnectToSession(sesh) => {
+                info!("attaching to {sesh}");
+                core.connect_to_session(sesh).await;
+            }
+            Command::Sessions => {
+                core.available_sessions().await;
+            }
+            Command::Attach => {
+                core.session_connect().await;
+            }
+            Command::Exit => {
+                core.shutdown();
+                sleep(Duration::from_millis(500)).await;
+                return Ok(());
+            }
+            Command::Unknown => {
+                warn!("unknwon command {line:?}");
+            }
         }
     }
 
     Ok(())
 }
 
-async fn connect_and_run(
-    config: &ClientConfig,
-) -> Result<UnboundedSender<ConnectionCommand>> {
-    // hardocded target url
-    let target_url = config.full_url();
-    info!("target URL: {}", target_url);
-
-    // run the client connection state machine
-    client_lib::connection::connect_and_run(&target_url).await
+fn read_command(from: &str) -> Command {
+    if from.starts_with("connect") {
+        Command::Connect
+    } else if from.starts_with("exit") || from.starts_with("quit") {
+        Command::Exit
+    } else if from.starts_with("auth") {
+        Command::Auth
+    } else if from.starts_with("create") {
+        let Some((_, s)) = from.split_once(" ") else {
+            return Command::Unknown;
+        };
+        Command::Create(PathBuf::from_str(s).unwrap())
+    } else if from.starts_with("sessions") {
+        Command::Sessions
+    } else if from.starts_with("sconnect") {
+        let Some((_, s)) = from.split_once(" ") else {
+            return Command::Unknown;
+        };
+        Command::ConnectToSession(Token::try_from(s).unwrap())
+    } else if from.starts_with("attach") {
+        // let Some((_, s)) = from.split_once(" ") else {
+        //     return Command::Unknown;
+        // };
+        Command::Attach
+        //Token::try_from(s).unwrap())
+        // let Some((sesh, sat)) =
+        // from.trim_start_matches("attach").split_once(" ") else {
+        //     return Command::Unknown;
+        // };
+        //
+        // debug!("parsing sesh={sesh:?} sat={sat:?}");
+        // Command::Attach(
+        //     Token::try_from(sesh).unwrap(),
+        //     Token::try_from(sat).unwrap(),
+        // )
+    } else {
+        Command::Unknown
+    }
 }
 
-fn prompt_path(label: &str) -> Result<PathBuf> {
-    let path: String = CustomType::new(label)
-        .with_error_message("please enter a valid path")
-        // Validate AFTER parsing into PathBuf
-        .with_validator(|p: &String| match PathBuf::from_str(p) {
-            Err(_) => Ok(Validation::Invalid(ErrorMessage::from("invalid path"))),
-            Ok(_) => Ok(Validation::Valid),
-        })
-        .prompt()?;
-    Ok(PathBuf::from_str(&path)?)
+async fn print_events(mut recv: Receiver<Event>) {
+    while let Ok(e) = recv.recv().await {
+        info!("frontend event: {e:?}");
+    }
 }
