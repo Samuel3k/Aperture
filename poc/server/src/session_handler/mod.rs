@@ -3,53 +3,71 @@
 pub mod storage;
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::Mutex;
+use std::sync::OnceLock;
 
 use anyhow::Result;
-use aperture_lib::config::read_config_file;
+use aperture_lib::DiscardResult;
+use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::token::AuthToken;
+use aperture_lib::token::ClientId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
-use once_cell::sync::Lazy;
+use bollard::query_parameters::StopContainerOptionsBuilder;
+use tokio::sync::RwLock;
+use tokio::sync::watch::Receiver;
 
-use crate::CONFIG_PATH;
 use crate::config::ServerConfig;
 use crate::containers::ContainerHandle;
-use crate::containers::config::ContainerConfig;
-use crate::orchestrator::Orchestrator;
+use crate::containers::orchestrator::Orchestrator;
 use crate::session_handler::storage::SessionStorage;
 
 /// todo: docs
-pub static SESSION_HANDLER: Lazy<Mutex<SessionHandler>> =
-    Lazy::new(|| Mutex::new(SessionHandler::new()));
+pub static SESSION_HANDLER: OnceLock<RwLock<SessionHandler>> = OnceLock::new();
 
 /// the singleton that keeps track of live instances, storage,
 #[derive(Debug)]
 pub struct SessionHandler {
+    pub server_cfg: Receiver<ServerConfig>,
     pub storage: SessionStorage,
     pub orchestrator: Arc<Orchestrator>,
     pub live_instances: BTreeMap<SessionId, SessionInstance>,
+    pub connected_users: BTreeMap<UserId, SessionId>,
 }
 
 impl SessionHandler {
-    fn new() -> Self {
-        let config_path: PathBuf = CONFIG_PATH.clone();
-        let server_config: ServerConfig = read_config_file(&config_path).unwrap();
-        let storage = SessionStorage::from_file(&server_config.storage_path).unwrap();
+    pub fn new(server_cfg: Receiver<ServerConfig>) -> Result<Self> {
+        println!("session handler has been initialised");
+        let storage = SessionStorage::from_file(&server_cfg.borrow().storage_path).unwrap();
 
-        Self {
+        Ok(Self {
             storage,
-            orchestrator: Arc::new(Orchestrator::boot()),
+            orchestrator: Arc::new(Orchestrator::boot(server_cfg.clone())?),
             live_instances: BTreeMap::new(),
-        }
+            server_cfg,
+            connected_users: BTreeMap::new(),
+        })
     }
 
-    pub fn create_session(&mut self, user: UserId) -> SessionSummary {
-        let info = SessionSummary::new(user);
-        self.storage.sessions.insert(info.session_id, info.clone());
+    pub fn available_for(&self, user_id: &UserId) -> Vec<SessionSummary> {
+        self.storage
+            .sessions
+            .values()
+            .filter(|s| &s.owner == user_id || s.with_access.contains(user_id))
+            .cloned()
+            .collect()
+    }
+
+    pub fn active_session(&self, user_id: &UserId) -> Option<SessionSummary> {
+        self.connected_users
+            .get(user_id)
+            .and_then(|s| self.live_instances.get(s).map(|i| i.info.clone()))
+    }
+
+    pub fn create_session(&mut self, user: &UserId) -> SessionSummary {
+        let info = SessionSummary::new(user.clone());
+        self.storage.sessions.insert(info.id, info.clone());
         self.storage.state = 1;
 
         info
@@ -71,61 +89,76 @@ impl SessionHandler {
 
     pub async fn request_container(
         orchestrator: Arc<Orchestrator>,
-        cfg: ContainerConfig,
+        cfg: UserContainerConfig,
         info: SessionSummary,
-        server_cfg: ServerConfig,
     ) -> Result<ContainerHandle, String> {
-        orchestrator
-            .request_container(&cfg, &info, &server_cfg)
+        let name = format!("user-{}-{}", info.owner, info.id);
+        if orchestrator
+            .container_exists(&name)
             .await
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?
+        {
+            orchestrator
+                .start_existing_container(&name)
+                .await
+                .map_err(|e| e.to_string())
+        } else {
+            orchestrator
+                .request_container(cfg, &info)
+                .await
+                .map_err(|e| e.to_string())
+        }
     }
 
     pub fn commit_launch(
         &mut self,
+        client_id: ClientId,
         session_id: SessionId,
         info: SessionSummary,
         container: ContainerHandle,
     ) {
         let instance = SessionInstance {
             info,
+            creator: client_id,
             access: aperture_lib::token(),
             container,
         };
         self.live_instances.insert(session_id, instance);
     }
-
-    // pub async fn launch_session(
-    //     &mut self,
-    //     session_id: SessionId,
-    //     cfg: &ContainerConfig,
-    //     server_config: &ServerConfig,
-    // ) -> Result<(), String> {
-    //     let info = if let Some(i) = self.storage.sessions.get(&session_id) {
-    //         i
-    //     } else {
-    //         return Err("session does not exist".into());
-    //     };
-    //
-    //     let container = self
-    //         .orchestrator
-    //         .request_container(cfg, info, server_config)
-    //         .await.map_err(|e| e.to_string())?;
-    //
-    //     let instance = SessionInstance {
-    //         info: info.clone(),
-    //         access: aperture_lib::token(),
-    //         container,
-    //     };
-    //
-    //     self.live_instances.insert(session_id, instance);
-    //     Ok(())
-    // }
 }
 
 #[derive(Debug)]
 pub struct SessionInstance {
     pub info: SessionSummary,
+    /// the client that instantiated this session
+    pub creator: ClientId,
     pub access: AuthToken,
     pub container: ContainerHandle,
+}
+
+impl SessionHandler {
+    pub async fn shutdown(&mut self) {
+        eprintln!("dropping session handler");
+        eprintln!("shutting down containers...");
+
+        // shut down all container
+        let docker = self.orchestrator.docker.clone();
+        let ids = self
+            .live_instances
+            .values()
+            .map(|i| i.container.id.clone())
+            .collect::<Vec<_>>();
+        for id in ids {
+            let _ = docker
+                .stop_container(&id, Some(StopContainerOptionsBuilder::new().t(5).build())) // sigterm then kill after 5s
+                .await;
+        }
+
+        eprintln!("saving storage...");
+        // save storage
+        let save_path = self.server_cfg.borrow().storage_path.clone();
+        self.storage.save(&save_path).okay(); // we are probably panicking anyway
+
+        std::process::exit(0);
+    }
 }

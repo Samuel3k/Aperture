@@ -9,6 +9,7 @@ use crate::token::ClientId;
 use crate::token::ConnectionId;
 use crate::token::SerialId;
 use crate::token::SessionId;
+use crate::token::UserId;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "t")]
@@ -17,6 +18,7 @@ pub enum ClientToServer {
     ClientHello {
         // client_version: Version,
         client_id: ClientId,
+        user_id: UserId,
         // features: Vec<Features>,
         // #[serde(default)]
         // idemp: Option<IdempKey>,
@@ -41,7 +43,7 @@ pub enum ClientToServer {
         req_id: SerialId,
     },
     #[serde(rename = "attach")]
-    Attach {
+    ConnectToSession {
         session_id: SessionId,
         req_id: SerialId,
     },
@@ -57,6 +59,9 @@ pub enum ServerToClient {
         heartbeat_ms: u64,
     },
 
+    #[serde(rename = "authorise")]
+    Authorise { success: bool },
+
     #[serde(rename = "heartbeat_ack")]
     HeartbeatAck,
 
@@ -66,8 +71,9 @@ pub enum ServerToClient {
     #[serde(rename = "session_ready")]
     SessionReady {
         session_id: SessionId,
-        // url: String, todo!!
+        url: String,
         sat: AuthToken,
+        heartbeat: u64,
         resp_id: SerialId,
         // capabilities: Vec<Features>,
     },

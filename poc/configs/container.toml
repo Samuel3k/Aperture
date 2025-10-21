@@ -1,29 +1,8 @@
-image = "ubuntu:20.04"
-user = "andtsa"
-expose_port = 8080
-network_mode = "host"
-memory_bytes = 150000000
-vcpus = 1.0
-pids_limit = 128
-read_only_root = false
-auto_remove = true
-restart_on_failure = false
-no_new_privs = true
+image = "ubuntu"
 
-# bind_mounts is a list of [host_path, container_path, rw]
-bind_mounts = [
-    ["~/containers/", "/", true],
-]
-
-# tmpfs is a list of [container_path, opts]
-tmpfs = [
-    ["/tmp", "size=8m"],
-    ["/cache", "size=8m,noexec"],
-]
-
-# capability controls
-cap_add = ["NET_ADMIN", "SYS_PTRACE"]
-cap_drop = ["MKNOD", "SYS_CHROOT"]
+memory = 999999999 # should be overriden by server
+cpus = 42 # same
+max_pids = 6942 # same
 
 [env]
 RUST_LOG = "debug"

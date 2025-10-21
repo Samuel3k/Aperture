@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+use aperture_lib::config::read_config_file;
 use aperture_lib::config::try_detect_conf_path;
 use aperture_lib::token;
 use aperture_lib::token::ClientId;
@@ -10,6 +11,7 @@ use tracing::debug;
 use crate::config::ClientConfig;
 use crate::core::config_edit::ConfigEditSession;
 use crate::core::file_edit::FileState;
+use crate::core::session_status::SessionStatus;
 
 #[derive(Debug, Serialize)]
 pub struct QueryableState {
@@ -38,6 +40,9 @@ pub struct QueryableState {
     /// we will cache the most used ones for quicker loading.
     pub cached_files: BTreeMap<String, FileState>,
 
+    /// ...
+    pub session: SessionStatus,
+
     // connection
     /// the client id,
     /// still tbd whether generated at runtime or fixed on installation
@@ -55,9 +60,10 @@ impl Default for QueryableState {
             cached_files: BTreeMap::new(),
             current_file: None,
             config_edit_session: None,
+            session: SessionStatus::Nonexistent,
         };
 
-        if app.try_detect_conf_path() {
+        if app.try_detect_conf() {
             debug!("auto-detected config at {:?}", app.config_path);
         } else {
             debug!("no config auto-detected");
@@ -68,10 +74,19 @@ impl Default for QueryableState {
 }
 
 impl QueryableState {
-    fn try_detect_conf_path(&mut self) -> bool {
+    fn try_detect_conf(&mut self) -> bool {
         if let Some(p) = try_detect_conf_path("APERTURE_CLIENT_CONF", "client") {
-            self.config_path = Some(p);
-            true
+            match read_config_file::<ClientConfig>(&p) {
+                Ok(c) => {
+                    self.config = c;
+                    self.config_path = Some(p);
+                    true
+                }
+                Err(e) => {
+                    debug!("error reading confing: {e}");
+                    false
+                }
+            }
         } else {
             false
         }

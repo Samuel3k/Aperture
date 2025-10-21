@@ -19,9 +19,10 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
+    /// the username of the person who owns this session
     pub owner: UserId,
     pub with_access: Vec<UserId>,
-    pub session_id: SessionId,
+    pub id: SessionId,
     pub state: SessionState,
 }
 
@@ -30,7 +31,7 @@ impl SessionSummary {
         Self {
             owner: user,
             with_access: vec![],
-            session_id: token(),
+            id: token(),
             state: SessionState::Unborn,
         }
     }

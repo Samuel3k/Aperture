@@ -10,6 +10,7 @@ use std::str::FromStr;
 use anyhow::Context;
 use anyhow::Result;
 use serde::Deserialize;
+use serde::Deserializer;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tracing::debug;
@@ -80,9 +81,6 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Self {
-        #[cfg(not(debug_assertions))]
-        panic!("release versions should not use default config!");
-
         Config {
             heartbeat_ms: 5000,
             revoke_thresh: 3,
@@ -154,7 +152,7 @@ pub fn try_detect_conf_path(env_var: &str, file_name: &str) -> Option<PathBuf> {
                 .expect("misleading home variable")
                 .join(".config")
                 .join("aperture")
-                .join(&format!("{file_name}.toml"));
+                .join(format!("{file_name}.toml"));
             if default_path.is_file() {
                 debug!("config file found: {}", default_path.display());
                 return Some(default_path);
@@ -166,4 +164,19 @@ pub fn try_detect_conf_path(env_var: &str, file_name: &str) -> Option<PathBuf> {
     }
 
     None
+}
+
+pub fn validate_identifier<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let s = String::deserialize(deserializer)?;
+    let re = regex::Regex::new(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$").unwrap();
+    if re.is_match(&s) {
+        Ok(s)
+    } else {
+        Err(serde::de::Error::custom(
+            "invalid identifier: must match [a-zA-Z0-9][a-zA-Z0-9_.-]*",
+        ))
+    }
 }
