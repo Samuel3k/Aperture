@@ -23,8 +23,8 @@ vi.mock("notistack", () => ({
 
 // --- Test Data ---
 const mockProjects: Project[] = [
-  { id: 1, name: "Project Alpha" },
-  { id: 2, name: "Project Beta" },
+  { id: 1n, name: "Project Alpha" },
+  { id: 2n, name: "Project Beta" },
 ];
 
 // --- Tests ---
@@ -92,7 +92,7 @@ describe("ProjectSelection", () => {
     await user.click(deleteButton);
 
     // Assert
-    expect(apiClient.deleteProject).toHaveBeenCalledWith(1);
+    expect(apiClient.deleteProject).toHaveBeenCalledWith(1n);
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
         "Project deleted successfully",
@@ -118,7 +118,7 @@ describe("ProjectSelection", () => {
     await user.click(deleteButton);
 
     // Assert
-    expect(apiClient.deleteProject).toHaveBeenCalledWith(1);
+    expect(apiClient.deleteProject).toHaveBeenCalledWith(1n);
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
         `Error deleting project: ${deleteError.message}`,

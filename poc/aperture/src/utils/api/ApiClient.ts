@@ -106,7 +106,7 @@ export interface ApiClient {
    * Send a request to delete a project.
    * @param projectId - The id of the project.
    */
-  deleteProject(projectId: number): Promise<any>;
+  deleteProject(projectId: bigint): Promise<any>;
 }
 
 //TODO: Update types for responses

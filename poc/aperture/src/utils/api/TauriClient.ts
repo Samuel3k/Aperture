@@ -74,7 +74,7 @@ export class TauriClient implements ApiClient {
     return invoke("create_project", { projectName });
   }
 
-  public async deleteProject(projectId: number): Promise<any> {
+  public async deleteProject(projectId: bigint): Promise<any> {
     return invoke("delete_project", { projectId });
   }
 }

@@ -31,7 +31,7 @@ const ProjectSelection = () => {
     // TODO: Set selected project for session screen.
     navigate("/select-session");
   };
-  const handleDelete = (projectId: number) => {
+  const handleDelete = (projectId: bigint) => {
     apiClient
       .deleteProject(projectId)
       .then(() => {

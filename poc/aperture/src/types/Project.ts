@@ -1,4 +1,4 @@
 export interface Project {
-  id: number;
+  id: bigint;
   name: string;
 }

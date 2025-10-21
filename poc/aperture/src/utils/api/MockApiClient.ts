@@ -140,7 +140,7 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async deleteProject(projectId: number): Promise<any> {
+  public async deleteProject(projectId: bigint): Promise<any> {
     console.log("[MockApiClient] deleteProject called with:", projectId);
     return Promise.resolve();
   }
