@@ -43,3 +43,4 @@ inquire = { version = "0.9.1" }
 tracing = { workspace = true, features = ["log"] }
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"

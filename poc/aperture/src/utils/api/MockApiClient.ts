@@ -1,4 +1,5 @@
 import { Project } from "../../types/Project";
+import { Session, SessionConfig, SessionStatus } from "../types";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -62,6 +63,47 @@ export class MockApiClient implements ApiClient {
 
   public async createDefaultConfig(filePath: string): Promise<void> {
     console.log("[MockApiClient] createDefaultConfig called with:", filePath);
+    return Promise.resolve();
+  }
+
+  public async fetchSessions(project: bigint): Promise<Session[]> {
+    console.log("[MockApiClient] fetchSessions called with:", project);
+
+    const config = {
+      name: "Config",
+      owner: 2n,
+      maxRam: 5000,
+      image: "ubuntu:latest",
+    };
+
+    const sessions = [
+      {
+        id: 1n,
+        activeUsers: 3,
+        ownerName: "Owner 1",
+        status: SessionStatus.Unborn,
+        config: config,
+      },
+      {
+        id: 2n,
+        activeUsers: 2,
+        ownerName: "Owner 2",
+        status: SessionStatus.Running,
+        config: config,
+      },
+      {
+        id: 3n,
+        activeUsers: 1,
+        ownerName: "Owner 3",
+        status: SessionStatus.Abandoned,
+        config: config,
+      },
+    ];
+
+    return Promise.resolve(sessions);
+  }
+  public async createSession(session: SessionConfig): Promise<void> {
+    console.log("[MockApiClient] createSession called with:", session);
     return Promise.resolve();
   }
 

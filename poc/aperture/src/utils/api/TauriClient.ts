@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { Project } from "../../types/Project";
-import { ApiClient } from "./ApiClient";
+import { Session, SessionConfig } from '../types';
+import { ApiClient } from './ApiClient';
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -29,9 +30,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async readConfig(fileName: string): Promise<string> {
-    return invoke("open_config", { configPath: fileName }).catch((e: any) => {
-      throw e;
-    }) as Promise<string>;
+    return invoke("open_config", { configPath: fileName });
   }
 
   public async updateConfigString(content: string): Promise<any> {
@@ -49,6 +48,13 @@ export class TauriClient implements ApiClient {
   public async createDefaultConfig(filePath: string): Promise<void> {
     return invoke("create_default_config", { configPath: filePath });
   }
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
+  }
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
+  }
+
 
   public async hoverWord(hoveredWord: string): Promise<string> {
     return invoke("handle_hover", { hoveredWord });

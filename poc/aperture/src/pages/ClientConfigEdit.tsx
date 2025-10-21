@@ -96,6 +96,7 @@ function ClientConfigEdit() {
       createDefaultConfig(path);
     }
   }
+  
   async function loadConfig(path: string) {
     apiClient.endConfigSession();
     return apiClient

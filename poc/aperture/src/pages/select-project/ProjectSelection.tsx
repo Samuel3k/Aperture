@@ -29,7 +29,7 @@ const ProjectSelection = () => {
 
   const handleProjectClick = () => {
     // TODO: Set selected project for session screen.
-    navigate("/select-view");
+    navigate("/select-session");
   };
   const handleDelete = (projectId: number) => {
     apiClient

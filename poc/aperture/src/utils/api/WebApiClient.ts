@@ -1,5 +1,6 @@
 import { Project } from "../../types/Project";
-import { ApiClient } from "./ApiClient";
+import { Session, SessionConfig } from '../types';
+import { ApiClient } from './ApiClient';
 
 /**
  * Implements the ApiClient interface for the standard web browser environment.
@@ -9,7 +10,7 @@ import { ApiClient } from "./ApiClient";
  * will be used when the application is deployed as a website.
  */
 export class WebApiClient implements ApiClient {
-  // @ts-ignore
+  // @ts-expect-error TODO: Use base URL from config
   private baseUrl: string;
 
   constructor(baseUrl: string = "https://api.aperture.dev") {
@@ -37,9 +38,22 @@ export class WebApiClient implements ApiClient {
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {}
-  public async updateConfigString(_content: string): Promise<any> {}
-  public async createDefaultConfig(_filePath: string): Promise<void> {}
+  public endConfigSession(): void {
+    
+  }
+  public async updateConfigString(_content: string): Promise<any> {
+    
+  }
+  public async createDefaultConfig(_filePath: string): Promise<void> {
+      
+  }
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
+  }
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
