@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import apiClient from "../utils/api/ApiClientFactory";
+import apiClient from "../../utils/api/ApiClientFactory";
 
 export const AvatarMenu = () => {
   const navigate = useNavigate();

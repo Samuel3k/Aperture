@@ -15,7 +15,7 @@ import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
+import { AvatarMenu } from "../../components/general/AvatarMenu";
 import { Project } from "../../types/Project";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { NewProjectModal } from "./NewProjectModal";

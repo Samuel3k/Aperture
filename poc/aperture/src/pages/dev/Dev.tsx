@@ -13,9 +13,9 @@ import React, { useMemo } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
-import { DevPanel } from "../../components/DevPanel";
-import { DevTerminal } from "../../components/DevTerminal";
-import { SideBarButton } from "../../components/SideBarButton";
+import { DevPanel } from "../../components/development/DevPanel";
+import { DevTerminal } from "../../components/development/DevTerminal";
+import { SideBarButton } from "../../components/general/SideBarButton";
 import apiClient from "../../utils/api/ApiClientFactory";
 
 const hoverExtension = hoverTooltip(async (view, pos, side) => {

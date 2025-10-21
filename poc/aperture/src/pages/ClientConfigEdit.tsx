@@ -5,7 +5,7 @@ import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { ConfigEditor } from "../components/ConfigEditor";
+import { ConfigEditor } from "../components/development/config/ConfigEditor";
 import apiClient from "../utils/api/ApiClientFactory";
 
 function ClientConfigEdit() {

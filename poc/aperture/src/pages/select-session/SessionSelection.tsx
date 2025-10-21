@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
-import SettingsIcon from "@mui/icons-material/Settings";
 import DeleteIcon from "@mui/icons-material/Delete";
-
+import HomeIcon from "@mui/icons-material/Home";
+import SettingsIcon from "@mui/icons-material/Settings";
 import {
   Box,
   Button,
@@ -15,14 +15,14 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { AvatarMenu } from "../../components/AvatarMenu";
-import NewSessionModal from "./NewSessionModal";
-import { useNavigate } from "react-router";
 import { useState } from "react";
+import { useNavigate } from "react-router";
+
+import { AvatarMenu } from "../../components/general/AvatarMenu";
+import { SideBarButton } from "../../components/general/SideBarButton";
 import { Session, SessionStatus } from "../../types/Session";
-import SessionStatusLight from "../../components/SessionStatusLight";
-import { SideBarButton } from "../../components/SideBarButton";
-import HomeIcon from "@mui/icons-material/Home";
+import NewSessionModal from "./NewSessionModal";
+import SessionStatusLight from "./SessionStatusLight";
 
 const mockSessions: Session[] = [
   {
