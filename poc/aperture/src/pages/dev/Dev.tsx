@@ -30,24 +30,27 @@ const hoverExtension = hoverTooltip(async (view, pos, side) => {
   const hoveredWord = text.slice(start - from, end - from);
   if (!hoveredWord) return null;
 
-  await apiClient
-    .hoverWord(hoveredWord)
-    .then((response) => {
-      return {
-        pos: start,
-        end: end,
-        above: true,
-        create() {
-          const dom = document.createElement("div");
-          dom.className = "cm-tooltip-cursor";
-          dom.textContent = response as string;
-          return { dom };
-        },
-      };
-    })
-    .catch((error) => console.error("Error invoking Tauri command:", error));
+  try {
+    const response = await apiClient.hoverWord(hoveredWord);
+    if (!response) {
+      return null;
+    }
 
-  return null;
+    return {
+      pos: start,
+      end: end,
+      above: true,
+      create() {
+        const dom = document.createElement("div");
+        dom.className = "cm-tooltip-cursor";
+        dom.textContent = response as string;
+        return { dom };
+      },
+    };
+  } catch (error) {
+    console.error("Error invoking Tauri command:", error);
+    return null;
+  }
 });
 
 function Dev() {
