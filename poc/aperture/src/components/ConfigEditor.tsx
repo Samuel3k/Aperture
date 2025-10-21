@@ -1,9 +1,27 @@
-import { Box, Snackbar, Button, Typography, Alert } from "@mui/material";
-import Editor from "react-simple-code-editor";
-import { useEffect, useRef, useState } from "react";
+// eslint-disable-next-line simple-import-sort/imports
 import "./ConfigEditor.css";
-import { lineNumbers } from "../pages/dev/Dev";
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-clike";
+import "prismjs/components/prism-javascript";
+import "prismjs/themes/prism.css";
+
+import { Alert,Box, Button, Snackbar, Typography } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import Editor from "react-simple-code-editor";
+
 import { DevPanel } from "./DevPanel";
+
+
+function lineNumbers(code: string) {
+  return highlight(code, languages.js)
+    .split("\n")
+    .map(
+      (line: string, index: number) =>
+        `<span class='editorLineNumber'>${index + 1}</span>${line}`
+    )
+    .join("\n");
+}
+
 
 interface ConfigEditorProps {
   save: () => Promise<void>;

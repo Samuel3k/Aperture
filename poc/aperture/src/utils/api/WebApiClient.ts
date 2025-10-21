@@ -54,6 +54,10 @@ export class WebApiClient implements ApiClient {
   public async createSession(_session: SessionConfig): Promise<void> {
     throw new Error("Not implemented");
   }
+  
+  public async hoverWord(_hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
 }
 
 // TODO: Update types for responses.

@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
-import { ApiClient } from './ApiClient';
 import { Session, SessionConfig } from '../types';
+import { ApiClient } from './ApiClient';
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -44,6 +44,9 @@ export class TauriClient implements ApiClient {
   }
 
 
+  public async hoverWord(hoveredWord: string): Promise<string> {
+      return invoke("handle_hover", { hoveredWord });
+  }
 }
 
 //TODO: Update types for responses

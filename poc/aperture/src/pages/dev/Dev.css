@@ -26,25 +26,11 @@
   .PanelGroup.horizontal {
     flex-direction: row;
   }
-/* snippet from https://codesandbox.io/p/sandbox/react-simple-editor-linenumbers-wy240 */
-  .editor {
-    counter-reset: line;
-  }
 
-  .editor #codeArea {
-    outline: none;
-    padding-left: 50px !important;
-  }
-
-  .editor pre {
-    padding-left: 50px !important;
-  }
-
-  .editor .editorLineNumber {
-    position: absolute;
-    left: 0px;
-    color: #cccccc;
-    text-align: right;
-    width: 30px;
-    font-weight: 100;
+  .cm-tooltip-cursor {
+    background-color: #333;
+    color: white;
+    border: 1px solid #555;
+    padding: 4px 8px;
+    border-radius: 4px;
   }

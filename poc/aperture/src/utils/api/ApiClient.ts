@@ -56,7 +56,6 @@ export interface ApiClient {
    */
   endConfigSession(): void;
 
-
   /**
    * Create a default config
    * @param {string} filePath - The path where the default config should be created
@@ -77,6 +76,11 @@ export interface ApiClient {
    */
   createSession(session: SessionConfig): Promise<void>;
 
+  /** Send a request for a hoevered word.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(hoveredWord: string): Promise<string>;
 }
 
 //TODO: Update types for responses
