@@ -1,5 +1,5 @@
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from "../types";
+import { Session, SessionConfig } from "../../types/Session";
 
 /**
  * Defines the contract for all API clients, ensuring a consistent

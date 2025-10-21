@@ -1,5 +1,5 @@
 import { Project } from "../../types/Project";
-import { Session, SessionConfig, SessionStatus } from "../types";
+import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**

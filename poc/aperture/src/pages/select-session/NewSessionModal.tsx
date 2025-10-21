@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ConfigEditor } from "../../components/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { SessionConfig } from "../../utils/types";
+import { SessionConfig } from "../../types/Session";
 
 type NewSessionModalProps = {
   modalOpen: boolean;

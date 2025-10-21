@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from '../types';
+import { Session, SessionConfig } from '../../types/Session';
 import { ApiClient } from './ApiClient';
 
 /**
