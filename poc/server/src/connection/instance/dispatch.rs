@@ -28,8 +28,8 @@ impl ConnectionInstance {
                 self.on_create(template, *req_id).await
             }
 
-            (ConnectionState::Authorised, Attach { session_id, req_id }) => {
-                self.on_attach(*session_id, *req_id).await
+            (ConnectionState::Authorised, ConnectToSession { session_id, req_id }) => {
+                self.on_connect_sesh(*session_id, *req_id).await
             }
 
             // everything else ignore for now

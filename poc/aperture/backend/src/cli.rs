@@ -24,7 +24,8 @@ enum Command {
     Auth,
     Sessions,
     Create(PathBuf),
-    Attach(SessionId),
+    ConnectToSession(SessionId),
+    Attach,
     Exit,
     Unknown,
 }
@@ -68,12 +69,15 @@ async fn main() -> Result<()> {
                 info!("creating session");
                 core.create_session(template).await;
             }
-            Command::Attach(sesh) => {
+            Command::ConnectToSession(sesh) => {
                 info!("attaching to {sesh}");
-                core.attach(sesh).await;
+                core.connect_to_session(sesh).await;
             }
             Command::Sessions => {
                 core.available_sessions().await;
+            }
+            Command::Attach => {
+                core.session_connect().await;
             }
             Command::Exit => {
                 core.shutdown();
@@ -103,20 +107,27 @@ fn read_command(from: &str) -> Command {
         Command::Create(PathBuf::from_str(s).unwrap())
     } else if from.starts_with("sessions") {
         Command::Sessions
-    } else if from.starts_with("attach") {
+    } else if from.starts_with("sconnect") {
         let Some((_, s)) = from.split_once(" ") else {
             return Command::Unknown;
         };
-        Command::Attach(Token::try_from(s).unwrap())
-    } else if from.starts_with("sconnect") {
-        todo!()
+        Command::ConnectToSession(Token::try_from(s).unwrap())
+    } else if from.starts_with("attach") {
+        // let Some((_, s)) = from.split_once(" ") else {
+        //     return Command::Unknown;
+        // };
+        Command::Attach
+        //Token::try_from(s).unwrap())
         // let Some((sesh, sat)) =
         // from.trim_start_matches("attach").split_once(" ") else {
         //     return Command::Unknown;
         // };
         //
-        // Command::Attach(Token::try_from(sesh).unwrap())
-        //, Token::try_from(sat).unwrap())
+        // debug!("parsing sesh={sesh:?} sat={sat:?}");
+        // Command::Attach(
+        //     Token::try_from(sesh).unwrap(),
+        //     Token::try_from(sat).unwrap(),
+        // )
     } else {
         Command::Unknown
     }

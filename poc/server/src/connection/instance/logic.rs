@@ -11,7 +11,6 @@ use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use tokio::time::Instant;
 use tracing::debug;
-use tracing::info;
 
 use crate::auth::validate_access_token;
 use crate::connection::instance::ConnectionInstance;
@@ -74,57 +73,142 @@ impl ConnectionInstance {
             .await
     }
 
-    pub async fn on_attach(
+    pub async fn on_connect_sesh(
         &mut self,
         session_id: SessionId,
         req_id: SerialId,
     ) -> Result<()> {
         debug!(?self.client_id, "attach");
 
-        let reply = {
+        // first check whether this user is already connected,
+        // if yes return early with an error
+        if let Some(err_msg) = {
             let sh = session().read().await;
             if let Some(sesh) = sh.active_session(&self.user_id) {
-                ServerToClient::Error {
+                Some(ServerToClient::Error {
                     code: "ALREADY_CONNECTED".into(),
                     message: format!(
                         "user {} is already connected to session {:?}",
                         self.user_id, sesh
                     ),
-                }
+                })
             } else {
-                match sh.live_instances.get(&session_id) {
-                    Some(instance) => {
-                        let allowed = instance.info.owner == self.user_id
-                            || instance.info.with_access.contains(&self.user_id);
+                None
+            }
+        } {
+            self.send_json(&err_msg).await.okay();
+            return Ok(());
+        }
 
-                        if !allowed {
-                            ServerToClient::Error {
-                                code: "FORBIDDEN".into(),
-                                message: "you do not have access to this session".into(),
-                            }
-                        } else {
-                            ServerToClient::SessionReady {
-                                session_id,
-                                url: instance.container.host_addr.clone(),
-                                resp_id: req_id,
-                                sat: instance.access,
-                            }
-                        }
+        // second, check if the session already exists and the container
+        // is booted. if it is, check permissions, and return early with
+        // either SessionReady or an error
+        if let Some(ret_early) = {
+            let sh = session().read().await;
+            match sh.live_instances.get(&session_id) {
+                Some(instance) => {
+                    let allowed = instance.info.owner == self.user_id
+                        || instance.info.with_access.contains(&self.user_id);
+
+                    if !allowed {
+                        Some(ServerToClient::Error {
+                            code: "FORBIDDEN".into(),
+                            message: "you do not have access to this session".into(),
+                        })
+                    } else {
+                        Some(ServerToClient::SessionReady {
+                            session_id,
+                            url: instance.container.host_addr.clone(),
+                            resp_id: req_id,
+                            heartbeat: sh.server_cfg.borrow().global_config.heartbeat_ms,
+                            sat: instance.access,
+                        })
                     }
-                    None => match sh.storage.sessions.get(&session_id) {
-                        Some(x) => {
-                            info!("booting session {x:?}");
-                            todo!()
-                        }
-                        None => ServerToClient::Error {
-                            code: "SESSION_NOT_FOUND".into(),
-                            message: "session not found or not active".into(),
-                        },
-                    },
                 }
+                _ => None,
+            }
+        } {
+            self.send_json(&ret_early).await.okay();
+            return Ok(());
+        }
+
+        // if we got to here,
+        // session is not booted,
+        // we need to create a container
+
+        // get the stuff from the lock
+        let stuff = {
+            let sh = session().read().await;
+            (
+                sh.storage.sessions.get(&session_id).cloned(),
+                sh.storage.session_configs.get(&session_id).cloned(),
+                sh.orchestrator.clone(),
+            )
+            // note on clone() vs cloned():
+            //   clone and cloned are defined such that
+            //   the following diagram commutes:
+            //
+            //       Option(&T)  ---[ in^-1 ]->   1 + &T
+            //           |                          |
+            //         cloned                    1 + clone
+            //           |                          |
+            //           ↓                          ↓
+            //       Option(T)   ---[ in^-1 ]->   1 + T
+            //
+        };
+
+        let (sesh, cfg, orchestrator) = match stuff {
+            (Some(sesh), Some(cfg), o) => (sesh.clone(), cfg.clone(), o),
+            (None, _, _) => {
+                self.send_json(&ServerToClient::Error {
+                    code: "SESSION_NOT_FOUND".into(),
+                    message: "session not found or not active".into(),
+                })
+                .await
+                .okay();
+                return Ok(());
+            }
+            (_, None, _) => {
+                self.send_json(&ServerToClient::Error {
+                    code: "SESSION_CONFIG_NOT_FOUND".into(),
+                    message: "session config is missing".into(),
+                })
+                .await
+                .okay();
+                return Ok(());
             }
         };
-        self.send_json(&reply).await
+
+        let handle = SessionHandler::request_container(orchestrator, cfg, sesh.clone())
+            .await
+            .map_err(|e| anyhow!(e).context("failed to request container"))?;
+
+        // commit + fetch sat
+        let (sat, url) = {
+            let mut sh = session().write().await;
+            sh.commit_launch(self.client_id, session_id, sesh.clone(), handle);
+            sh.live_instances
+                .get(&session_id)
+                .map(|inst| (inst.access, inst.container.host_addr.clone()))
+        }
+        .ok_or_else(|| anyhow!("live instance missing after commit"))?;
+
+        let heartbeat = session()
+            .read()
+            .await
+            .server_cfg
+            .borrow()
+            .global_config
+            .heartbeat_ms;
+        // Respond
+        self.send_json(&ServerToClient::SessionReady {
+            session_id,
+            url,
+            resp_id: req_id,
+            heartbeat,
+            sat,
+        })
+        .await
     }
 
     pub async fn on_create(&mut self, template: &str, req_id: SerialId) -> Result<()> {
@@ -171,6 +255,7 @@ impl ConnectionInstance {
             let mut sh = session().write().await;
             let session_summary = sh.create_session(&self.user_id);
             let session_id = session_summary.id;
+            sh.storage.session_configs.insert(session_id, cfg.clone());
             sh.prepare_launch(session_id)
                 .map(|(o, i)| (session_id, o, i))
         }
@@ -191,11 +276,19 @@ impl ConnectionInstance {
         }
         .ok_or_else(|| anyhow!("live instance missing after commit"))?;
 
+        let heartbeat = session()
+            .read()
+            .await
+            .server_cfg
+            .borrow()
+            .global_config
+            .heartbeat_ms;
         // Respond
         self.send_json(&ServerToClient::SessionReady {
             session_id,
             url,
             resp_id: req_id,
+            heartbeat,
             sat,
         })
         .await

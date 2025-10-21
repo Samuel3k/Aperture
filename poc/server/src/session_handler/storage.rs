@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use anyhow::anyhow;
+use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::projects::Project;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::token::AuthToken;
@@ -22,6 +23,8 @@ pub struct SessionStorage {
     pub projects: BTreeMap<ProjectId, Project>,
     #[serde(default)]
     pub sessions: BTreeMap<SessionId, SessionSummary>,
+    #[serde(default)]
+    pub session_configs: BTreeMap<SessionId, UserContainerConfig>,
     /// dirty bit:
     /// 0 |-> saved to file
     /// 1 |-> unsaved changes

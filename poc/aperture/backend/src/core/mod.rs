@@ -18,12 +18,14 @@ use crate::core::connection::socket::socket_task;
 use crate::core::connection::Settings;
 use crate::core::queryable::QueryableState;
 use crate::core::router::router;
+use crate::core::session_status::SessionStatus;
 use crate::spawning::Spawner;
 pub mod config_edit;
 pub mod connection;
 pub mod file_edit;
 pub mod queryable;
 pub mod router;
+pub mod session_status;
 
 /// backend to frontend event
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -206,14 +208,37 @@ impl Core {
             .okay();
     }
 
-    pub async fn attach(&self, sesh: SessionId) {
+    pub async fn connect_to_session(&self, sesh: SessionId) {
         self.server_outbound_tx
-            .send(ClientToServer::Attach {
+            .send(ClientToServer::ConnectToSession {
                 session_id: sesh,
                 req_id: 43,
             })
             .await
             .okay();
+    }
+
+    pub async fn session_connect(&self) -> String {
+        match &self.state.read().await.session {
+            SessionStatus::Nonexistent => {
+                "cannot connect to session: no session exists".into()
+            }
+            SessionStatus::Connected {} => {
+                "cannot connect to session: already connected".into()
+            }
+            SessionStatus::Nonconnected { sat, url } => {
+                self.run_session.send(true).okay();
+                self.session_outbound_tx
+                    .send(ClientToSession::Attach {
+                        client_id: self.state.read().await.client_id,
+                        sat: *sat,
+                    })
+                    .await
+                    .okay();
+
+                url.clone()
+            }
+        }
     }
 
     pub fn shutdown(&self) {

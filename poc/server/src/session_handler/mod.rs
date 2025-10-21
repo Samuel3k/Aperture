@@ -92,10 +92,22 @@ impl SessionHandler {
         cfg: UserContainerConfig,
         info: SessionSummary,
     ) -> Result<ContainerHandle, String> {
-        orchestrator
-            .request_container(cfg, &info)
+        let name = format!("user-{}-{}", info.owner, info.id);
+        if orchestrator
+            .container_exists(&name)
             .await
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?
+        {
+            orchestrator
+                .start_existing_container(&name)
+                .await
+                .map_err(|e| e.to_string())
+        } else {
+            orchestrator
+                .request_container(cfg, &info)
+                .await
+                .map_err(|e| e.to_string())
+        }
     }
 
     pub fn commit_launch(

@@ -43,7 +43,7 @@ pub enum ClientToServer {
         req_id: SerialId,
     },
     #[serde(rename = "attach")]
-    Attach {
+    ConnectToSession {
         session_id: SessionId,
         req_id: SerialId,
     },
@@ -73,6 +73,7 @@ pub enum ServerToClient {
         session_id: SessionId,
         url: String,
         sat: AuthToken,
+        heartbeat: u64,
         resp_id: SerialId,
         // capabilities: Vec<Features>,
     },

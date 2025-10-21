@@ -27,7 +27,7 @@ tauri-build = { version = "2.0.0-beta", default-features = false, features = [] 
 tauri = { version = "2.0.0", default-features = false, features = ["wry", "x11", "common-controls-v6", "dynamic-acl"] }
 tauri-plugin-opener = { version = "2.0.0", default-features = false }
 # websocket client (not needed for server)
-tokio-tungstenite = { version = "0.28", default-features = false }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["connect"] }
 
 # local library
 aperture_lib = { path = "../../aperture_lib" }
