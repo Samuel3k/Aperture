@@ -95,7 +95,9 @@ export interface ApiClient {
    * call the provided callback with the new list of projects.
    * @param callback - The function to call when projects are updated.
    */
-  onProjectsUpdate(callback: (projects: Project[]) => void): Promise<() => void>;
+  onProjectsUpdate(
+    callback: (projects: Project[]) => void
+  ): Promise<() => void>;
 
   /**
    * Send a request to create a new project.
@@ -109,12 +111,20 @@ export interface ApiClient {
    */
   deleteProject(projectId: bigint): Promise<any>;
 
-    /**
+  /**
+   * Executes the code in the specified file.
+   * @param filePath - The full path of the file to execute.
+   */
+  executeCode(filePath: string): Promise<void>;
+
+  /**
    * When the client receives a message that the list of files has been updated,
    * call the provided callback with the new list of files.
    * @param callback - The function to call when files are updated.
    */
-  onFileSystemUpdate(callback: (files: FileSystemNode[]) => void): Promise<() => void>;
+  onFileSystemUpdate(
+    callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void>;
 }
 
 //TODO: Update types for responses

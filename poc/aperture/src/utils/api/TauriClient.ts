@@ -78,6 +78,10 @@ export class TauriClient implements ApiClient {
     return invoke("delete_project", { projectId });
   }
 
+  public async executeCode(filePath: string): Promise<void> {
+    await invoke("execute_code", { filePath });
+  }
+
   public async onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {

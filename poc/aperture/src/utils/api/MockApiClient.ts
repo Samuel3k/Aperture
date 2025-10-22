@@ -146,6 +146,13 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async executeCode(filePath: string): Promise<void> {
+    console.log(
+      `[MockApiClient] Simulating execution of code for file: ${filePath}`
+    );
+    return Promise.resolve();
+  }
+
   public async onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
