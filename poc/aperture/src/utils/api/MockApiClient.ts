@@ -190,4 +190,12 @@ export class MockApiClient implements ApiClient {
     // Return an unsubscribe function
     return Promise.resolve(unlistenFn);
   }
+
+  public async createFileSystemNode(
+    path: string,
+    type: "file" | "directory"
+  ): Promise<void> {
+    console.log(`[MockApiClient] Simulating creation of ${type} at: ${path}`);
+    return Promise.resolve();
+  }
 }

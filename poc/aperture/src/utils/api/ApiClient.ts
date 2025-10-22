@@ -125,6 +125,13 @@ export interface ApiClient {
   onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void>;
+
+  /**
+   * Creates a new file or directory at the specified path.
+   * @param path - The full path where the new node should be created.
+   * @param type - The type of the node to create ('file' or 'directory').
+   */
+  createFileSystemNode(path: string, type: 'file' | 'directory'): Promise<void>;
 }
 
 //TODO: Update types for responses

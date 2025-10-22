@@ -91,6 +91,13 @@ export class TauriClient implements ApiClient {
     });
     return unlisten;
   }
+
+  public async createFileSystemNode(
+    path: string,
+    type: "file" | "directory"
+  ): Promise<void> {
+    await invoke("create_fs_node", { path, nodeType: type });
+  }
 }
 
 //TODO: Update types for responses
