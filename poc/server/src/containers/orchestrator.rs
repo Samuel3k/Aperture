@@ -12,7 +12,9 @@ use bollard::query_parameters::CreateContainerOptionsBuilder;
 use bollard::query_parameters::InspectContainerOptionsBuilder;
 use bollard::query_parameters::ListContainersOptionsBuilder;
 use bollard::query_parameters::StartContainerOptionsBuilder;
+use bollard::secret::ContainerInspectResponse;
 use tokio::sync::watch::Receiver;
+use tracing::debug;
 
 use crate::config::ServerConfig;
 use crate::containers::ContainerHandle;
@@ -48,6 +50,7 @@ impl Orchestrator {
 
         // name the container so we can find it later
         let name = format!("user-{}-{}", session.owner, session.id);
+        tracing::debug!("requesting new container {name}");
 
         // create container!
         let created = self
@@ -67,23 +70,16 @@ impl Orchestrator {
             .await?;
 
         // discover the published host port
-        let host_addr = {
-            let info = self
-                .docker
-                .inspect_container(
-                    &created.id,
-                    Some(InspectContainerOptionsBuilder::new().build()),
-                )
-                .await?;
-            let host_port = info
-                .network_settings
-                .and_then(|ns| ns.ports)
-                .and_then(|mut map| map.remove("7000/tcp"))
-                .and_then(|v| v.and_then(|mut v| v.pop()))
-                .and_then(|b| b.host_port)
-                .unwrap_or_default();
-            format!("127.0.0.1:{host_port}")
-        };
+        let info = self
+            .docker
+            .inspect_container(
+                &created.id,
+                Some(InspectContainerOptionsBuilder::new().build()),
+            )
+            .await?;
+
+        let session_port = discover_session_port(&info)
+            .ok_or(anyhow!("could not discover ports for new container"))?;
 
         // spawn watchdogs:
         // TODO:
@@ -91,7 +87,7 @@ impl Orchestrator {
         let handle = ContainerHandle {
             id: created.id,
             name,
-            host_addr,
+            session_addr: session_addr(session_port),
         };
 
         Ok(handle)
@@ -123,6 +119,7 @@ impl Orchestrator {
 
     /// start an existing container (by name)
     pub async fn start_existing_container(&self, name: &str) -> Result<ContainerHandle> {
+        debug!("starting existing container: {name}");
         // inspect the container to ensure it exists
         let info = self
             .docker
@@ -145,25 +142,49 @@ impl Orchestrator {
                     status_code: 409, ..
                 }) => {
                     // already running - ignore
+                    debug!("container was already running (ignored error)");
                 }
                 Err(e) => return Err(e.into()),
             }
         }
 
         // determine host address
-        let host_addr = info
-            .network_settings
-            .and_then(|ns| ns.ports)
-            .and_then(|mut map| map.remove("7000/tcp"))
-            .and_then(|v| v.and_then(|mut v| v.pop()))
-            .and_then(|b| b.host_port)
-            .map(|hp| format!("127.0.0.1:{hp}"))
-            .unwrap_or_default();
+        let session_port = discover_session_port(&info)
+            .ok_or(anyhow!("could not discover ports for new container"))?;
 
         Ok(ContainerHandle {
             id: info.id.unwrap_or_default(),
             name: name.to_string(),
-            host_addr,
+            session_addr: session_addr(session_port),
         })
     }
+}
+
+fn discover_session_port(info: &ContainerInspectResponse) -> Option<u16> {
+    // we know that the session process binds to the container's
+    // internal port :8080
+    let internal = 8080;
+    let proto = "tcp";
+    let key = format!("{internal}/{proto}");
+    debug!(?info.network_settings);
+    let ports = info
+        .network_settings
+        .as_ref()
+        .and_then(|ns| ns.ports.as_ref())
+        .and_then(|p| p.get(&key));
+
+    debug!("ports: {ports:?}");
+
+    // When published, this is Some(Vec<PortBinding>); when exposed but not
+    // published it's Some(None) or None.
+    ports?
+        .as_ref()?
+        .iter()
+        .filter_map(|b| b.host_port.as_deref())
+        .filter_map(|hp| hp.parse::<u16>().ok())
+        .next()
+}
+
+fn session_addr(port: u16) -> String {
+    format!("ws://127.0.0.1:{port}/session")
 }

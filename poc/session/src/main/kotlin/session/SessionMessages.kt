@@ -94,6 +94,7 @@ internal sealed interface Response {
     val seq: Int
 }
 
+@SerialName("generic")
 @Serializable
 internal data class GenericResponse(
     override val seq: Int,

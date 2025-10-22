@@ -6,5 +6,5 @@ pub mod orchestrator;
 pub struct ContainerHandle {
     pub id: String,
     pub name: String,
-    pub host_addr: String,
+    pub session_addr: String,
 }

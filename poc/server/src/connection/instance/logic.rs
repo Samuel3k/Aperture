@@ -118,7 +118,7 @@ impl ConnectionInstance {
                     } else {
                         Some(ServerToClient::SessionReady {
                             session_id,
-                            url: instance.container.host_addr.clone(),
+                            url: instance.container.session_addr.clone(),
                             resp_id: req_id,
                             heartbeat: sh.server_cfg.borrow().global_config.heartbeat_ms,
                             sat: instance.access,
@@ -189,7 +189,7 @@ impl ConnectionInstance {
             sh.commit_launch(self.client_id, session_id, sesh.clone(), handle);
             sh.live_instances
                 .get(&session_id)
-                .map(|inst| (inst.access, inst.container.host_addr.clone()))
+                .map(|inst| (inst.access, inst.container.session_addr.clone()))
         }
         .ok_or_else(|| anyhow!("live instance missing after commit"))?;
 
@@ -272,7 +272,7 @@ impl ConnectionInstance {
             sh.commit_launch(self.client_id, session_id, info.clone(), container);
             sh.live_instances
                 .get(&session_id)
-                .map(|inst| (inst.access, inst.container.host_addr.clone()))
+                .map(|inst| (inst.access, inst.container.session_addr.clone()))
         }
         .ok_or_else(|| anyhow!("live instance missing after commit"))?;
 

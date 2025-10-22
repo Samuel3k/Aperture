@@ -71,13 +71,13 @@ async fn main() -> Result<()> {
             }
             Command::ConnectToSession(sesh) => {
                 info!("attaching to {sesh}");
-                core.connect_to_session(sesh).await;
+                core.request_session(sesh).await;
             }
             Command::Sessions => {
                 core.available_sessions().await;
             }
             Command::Attach => {
-                core.session_connect().await;
+                core.session_attach().await;
             }
             Command::Exit => {
                 core.shutdown();

@@ -69,7 +69,7 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             }
             core.session_connection_settings
                 .send(Settings {
-                    url: format!("ws://{url}"),
+                    url: url.clone(),
                     heartbeat,
                 })
                 .okay();

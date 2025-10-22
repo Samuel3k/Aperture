@@ -4,8 +4,8 @@ use anyhow::Result;
 use anyhow::anyhow;
 use tokio::net::TcpListener;
 use tokio::sync::watch::Receiver;
+use tracing::debug;
 use tracing::info;
-use tracing::log::debug;
 
 use crate::config::ServerConfig;
 use crate::connection::handler::ConnectionHandler;

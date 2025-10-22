@@ -208,7 +208,8 @@ impl Core {
             .okay();
     }
 
-    pub async fn connect_to_session(&self, sesh: SessionId) {
+    /// request an existing session from the orchestrating server
+    pub async fn request_session(&self, sesh: SessionId) {
         self.server_outbound_tx
             .send(ClientToServer::ConnectToSession {
                 session_id: sesh,
@@ -218,7 +219,8 @@ impl Core {
             .okay();
     }
 
-    pub async fn session_connect(&self) -> String {
+    /// attach => client connects to the session inside the container
+    pub async fn session_attach(&self) -> String {
         match &self.state.read().await.session {
             SessionStatus::Nonexistent => {
                 "cannot connect to session: no session exists".into()

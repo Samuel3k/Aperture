@@ -148,8 +148,15 @@ pub fn combine(
     let exposed_ports = Some(map);
 
     let mut port_bindings: HashMap<String, Option<Vec<PortBinding>>> = HashMap::new();
+    // port_bindings.insert(
+    //     "7000/tcp".into(),
+    //     Some(vec![PortBinding {
+    //         host_ip: Some("127.0.0.1".into()),
+    //         host_port: Some(String::new()), // empty string => random host port
+    //     }]),
+    // );
     port_bindings.insert(
-        "7000/tcp".into(),
+        "8080/tcp".into(),
         Some(vec![PortBinding {
             host_ip: Some("127.0.0.1".into()),
             host_port: Some(String::new()), // empty string => random host port

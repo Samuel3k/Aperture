@@ -9,6 +9,76 @@ use crate::token::ClientId;
 use crate::token::SessionId;
 use crate::token::UserId;
 
+pub type Seq = i32;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum ClientToSession {
+    #[serde(rename = "attach")]
+    Attach { client_id: ClientId, sat: AuthToken },
+
+    #[serde(rename = "lsp.definition")]
+    LspDefinitionRequest {
+        seq: Seq,
+        language: String,
+        #[serde(rename = "isVirtualFile")]
+        is_virtual_file: bool,
+        #[serde(rename = "varName")]
+        var_name: String,
+        path: String,
+    },
+
+    #[serde(rename = "file.add")]
+    FileAdd {
+        path: String,
+        seq: Seq,
+        offset: i32,
+        content: String,
+    },
+
+    #[serde(rename = "file.remove")]
+    FileRemove {
+        path: String,
+        seq: Seq,
+        #[serde(rename = "startOffset")]
+        start_offset: i32,
+        #[serde(rename = "endOffset")]
+        end_offset: i32,
+    },
+
+    #[serde(rename = "file.create")]
+    FileCreate {
+        seq: Seq,
+        path: String,
+        name: String,
+        #[serde(rename = "initContent")]
+        init_content: String,
+        #[serde(rename = "virtual")]
+        is_virtual: bool,
+    },
+
+    #[serde(rename = "file.open")]
+    FileOpen { path: String, seq: Seq },
+
+    #[serde(rename = "file.close")]
+    FileClose { path: String, seq: Seq },
+
+    #[serde(rename = "file.sync")]
+    FileSync { path: String, seq: Seq },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum SessionToClient {
+    #[serde(rename = "error")]
+    Error { code: String, message: String },
+    #[serde(rename = "attach")]
+    Attach { client_id: ClientId, sat: AuthToken },
+
+    #[serde(rename = "generic")]
+    GenericResponse { seq: Seq, content: String },
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SessionState {
     Unborn,
@@ -35,15 +105,4 @@ impl SessionSummary {
             state: SessionState::Unborn,
         }
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum ClientToSession {
-    Attach { client_id: ClientId, sat: AuthToken },
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum SessionToClient {
-    Error { code: String, message: String },
-    Attach { client_id: ClientId, sat: AuthToken },
 }
