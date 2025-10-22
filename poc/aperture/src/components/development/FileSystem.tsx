@@ -4,47 +4,108 @@ import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import { Box, IconButton } from "@mui/material";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
-import { useState } from "react";
+import { enqueueSnackbar } from "notistack";
+import React, { useEffect, useState } from "react";
 
 import { FileSystemNode } from "../../types/FileSystem";
+import apiClient from "../../utils/api/ApiClientFactory";
 import { DevPanel } from "./DevPanel";
 
-const exampleFiles: FileSystemNode[] = [
-  {
-    path: "src-tauri",
-    name: "src-tauri",
-    type: "directory",
-    children: [
-      {
-        path: "src-tauri/Cargo.toml",
-        name: "Cargo.toml",
-        type: "file",
-      },
-    ],
-  },
-  {
-    path: "README.md",
-    name: "README.md",
-    type: "file",
-  },
-];
+interface FileSystemProps {
+  onSetActiveFile: (node: FileSystemNode) => void;
+}
 
-function FileSystem() {
-  const [items, setItems] = useState<FileSystemNode[]>(exampleFiles);
+// Helper function to find a node by its path in the tree
+const findNode = (
+  nodes: FileSystemNode[],
+  path: string
+): FileSystemNode | null => {
+  for (const node of nodes) {
+    if (node.path === path) {
+      return node;
+    }
+    if (node.children) {
+      const found = findNode(node.children, path);
+      if (found) {
+        return found;
+      }
+    }
+  }
+  return null;
+};
 
-  const handleCreateFile = () => {
-    // TODO: Implement file creation logic
-    console.log("Create file action triggered");
-  };
+function FileSystem({ onSetActiveFile }: FileSystemProps) {
+  const [items, setItems] = useState<FileSystemNode[]>([]);
+  const [selectedNodePath, setSelectedNodePath] = useState<string | null>(null);
 
-  const handleCreateFolder = () => {
-    // TODO: Implement folder creation logic
-    console.log("Create folder action triggered");
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    apiClient
+      .onFileSystemUpdate((newItems) => {
+        setItems(newItems);
+      })
+      .then((unlistenFn) => {
+        unsubscribe = unlistenFn;
+      })
+      .catch((err) => {
+        enqueueSnackbar(
+          `Error subscribing to filesystem updates: ${err.message}`,
+          {
+            variant: "error",
+          }
+        );
+      });
+
+    // Cleanup on unmount
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, []);
+
+  const handleCreate = (type: "file" | "directory") => {
+    // TODO: Dedicated UI
+    const nodeName = prompt(`Enter ${type} name:`);
+    if (!nodeName) return;
+
+    const parent =
+      selectedNodePath &&
+      findNode(items, selectedNodePath)?.type === "directory"
+        ? selectedNodePath
+        : "";
+    const newPath = parent ? `${parent}/${nodeName}` : nodeName;
+
+    apiClient.createFileSystemNode(newPath, type).catch(console.error);
   };
 
   const handleDelete = () => {
-    // TODO: Implement file/directory deletion logic
-    console.log("Delete action triggered");
+    if (!selectedNodePath) {
+      alert("Please select a file or folder to delete.");
+      return;
+    }
+
+    if (
+      // TODO: Dedicated UI
+      window.confirm(`Are you sure you want to delete ${selectedNodePath}?`)
+    ) {
+      apiClient.deleteFileSystemNode(selectedNodePath).catch(console.error);
+    }
+  };
+
+  const handleNodeSelect = (
+    _event: React.SyntheticEvent | null,
+    itemId: string | null
+  ) => {
+    setSelectedNodePath(itemId);
+
+    if (itemId) {
+      const node = findNode(items, itemId);
+      if (node && node.type === "file") {
+        onSetActiveFile(node);
+      }
+    }
   };
 
   return (
@@ -59,13 +120,21 @@ function FileSystem() {
       >
         <FolderOpenOutlinedIcon />
         <Box>
-          <IconButton size="small" onClick={handleCreateFile}>
+          <IconButton
+            title="New File"
+            size="small"
+            onClick={() => handleCreate("file")}
+          >
             <NoteAddIcon />
           </IconButton>
-          <IconButton size="small" onClick={handleCreateFolder}>
+          <IconButton
+            title="New Folder"
+            size="small"
+            onClick={() => handleCreate("directory")}
+          >
             <CreateNewFolderIcon />
           </IconButton>
-          <IconButton size="small" onClick={handleDelete}>
+          <IconButton title="Delete" size="small" onClick={handleDelete}>
             <DeleteOutlineOutlinedIcon />
           </IconButton>
         </Box>
@@ -75,6 +144,7 @@ function FileSystem() {
         getItemId={(item) => item.path}
         getItemLabel={(item) => item.name}
         getItemChildren={(item) => item.children ?? []}
+        onSelectedItemsChange={handleNodeSelect}
       />
     </DevPanel>
   );

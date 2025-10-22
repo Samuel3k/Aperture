@@ -4,6 +4,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Box } from "@mui/material";
+import { useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
@@ -12,9 +13,12 @@ import { DevPanel } from "../../components/development/DevPanel";
 import { DevTerminal } from "../../components/development/DevTerminal";
 import FileSystem from "../../components/development/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
+import { FileSystemNode } from "../../types/FileSystem";
 
 function Dev() {
   const navigate = useNavigate();
+
+  const [activeFile, setActiveFile] = useState<FileSystemNode | null>(null);
 
   return (
     <Box
@@ -59,7 +63,7 @@ function Dev() {
         <PanelGroup direction="horizontal">
           {/* --- Left content: File System --- */}
           <Panel className="Panel" defaultSize={20} maxSize={40} minSize={10}>
-            <FileSystem />
+            <FileSystem onSetActiveFile={setActiveFile}/>
           </Panel>
 
           <PanelResizeHandle />
