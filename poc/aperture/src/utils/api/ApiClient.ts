@@ -1,4 +1,4 @@
-import { FileSystemNode } from "../../types/FileSystem";
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig } from "../../types/Session";
 
@@ -138,6 +138,34 @@ export interface ApiClient {
    * @param path - The full path of the node to delete.
    */
   deleteFileSystemNode(path: string): Promise<void>;
+
+  /**
+   * Notifies the backend to load a file into memory and returns its content.
+   * @param path - The full path of the file to open.
+   * @returns The full content of the file.
+   */
+  openFile(path: string): Promise<string>;
+
+  /**
+   * Notifies the backend that a file is no longer active.
+   * @param path - The full path of the file to close.
+   */
+  closeFile(path: string): Promise<void>;
+
+  /**
+   * Sends an incremental update for a file's content to the backend.
+   * @param update - The change to apply (either an add or remove operation).
+   */
+  updateFileContent(update: FileUpdatePayload): Promise<void>;
+
+  /**
+   * Listens for incoming incremental updates for any open file.
+   * @param callback - The function to call when a file's content is updated from the backend.
+   * @returns A promise that resolves to an "unlisten" function.
+   */
+  onFileUpdate(
+    callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void>;
 }
 
 //TODO: Update types for responses

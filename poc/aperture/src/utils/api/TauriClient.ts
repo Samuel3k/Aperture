@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { FileSystemNode } from "../../types/FileSystem";
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
@@ -101,6 +101,41 @@ export class TauriClient implements ApiClient {
 
   public async deleteFileSystemNode(path: string): Promise<void> {
     await invoke("delete_fs_node", { path });
+  }
+
+  public async openFile(path: string): Promise<string> {
+    const content = await invoke<string>("file_open", { path });
+    return content;
+  }
+
+  public async closeFile(path: string): Promise<void> {
+    await invoke("file_close", { path });
+  }
+
+  public async updateFileContent(update: FileUpdatePayload): Promise<void> {
+    if (update.type === "add") {
+      await invoke("file_add", {
+        path: update.path,
+        offset: update.offset,
+        content: update.content,
+      });
+    } else {
+      await invoke("file_remove", {
+        path: update.path,
+        startOffset: update.startOffset,
+        endOffset: update.endOffset,
+      });
+    }
+  }
+
+  public async onFileUpdate(
+    callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_file", (event) => {
+      const update = event.payload as FileUpdatePayload;
+      callback(update);
+    });
+    return unlisten;
   }
 }
 

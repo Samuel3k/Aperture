@@ -1,4 +1,4 @@
-import { FileSystemNode } from "../../types/FileSystem";
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
@@ -203,4 +203,44 @@ export class MockApiClient implements ApiClient {
     console.log(`[MockApiClient] Simulating deletion of node at: ${path}`);
     return Promise.resolve();
   }
+
+  public async openFile(path: string): Promise<string> {
+    console.log(`[MockApiClient] Simulating opening file: ${path}`);
+    return Promise.resolve("function hello() {\n  console.log('world');\n}");
+  }
+
+  public async closeFile(path: string): Promise<void> {
+    console.log(`[MockApiClient] Simulating closing file: ${path}`);
+    return Promise.resolve();
+  }
+
+  public async updateFileContent(update: FileUpdatePayload): Promise<void> {
+    console.log("[MockApiClient] Simulating sending file update:", update);
+    return Promise.resolve();
+  }
+
+  public async onFileUpdate(
+    callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void> {
+    console.log("[MockApiClient] onFileUpdate called");
+
+    const timeoutId = setTimeout(() => {
+      const mockUpdate: FileUpdatePayload = {
+        type: 'add',
+        path: "README.md",
+        offset: 21,
+        content: "\n  // This is a remote update!\n"
+      };
+      console.log("[MockApiClient] Simulating remote file update:", mockUpdate);
+      callback(mockUpdate);
+    }, 3000); // Simulate a delay
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from file updates");
+    };
+
+    return Promise.resolve(unlistenFn);
+  }
+
 }

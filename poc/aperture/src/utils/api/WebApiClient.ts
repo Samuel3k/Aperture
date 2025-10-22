@@ -1,4 +1,4 @@
-import { FileSystemNode } from "../../types/FileSystem";
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
@@ -70,6 +70,17 @@ export class WebApiClient implements ApiClient {
     _type: "file" | "directory"
   ): Promise<void> {}
   public async deleteFileSystemNode(_path: string): Promise<void> {}
+  public async openFile(path: string): Promise<string> {
+    return Promise.resolve(path);
+  }
+  public async closeFile(_path: string): Promise<void> {}
+  public async updateFileContent(_update: FileUpdatePayload): Promise<void> {}
+  public async onFileUpdate(
+    _callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void> {
+    return Promise.resolve(() => {});
+  }
+
 }
 
 // TODO: Update types for responses.
