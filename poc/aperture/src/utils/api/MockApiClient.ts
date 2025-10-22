@@ -1,3 +1,4 @@
+import { FileSystemNode } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
@@ -118,7 +119,7 @@ export class MockApiClient implements ApiClient {
     console.log("[MockApiClient] onProjectsUpdate called");
 
     const timeoutId = setTimeout(() => {
-      const mockProjects = [
+      const mockProjects: Project[] = [
         { id: 1n, name: "Mock Project 1" },
         { id: 2n, name: "Mock Project 2" },
       ];
@@ -143,5 +144,43 @@ export class MockApiClient implements ApiClient {
   public async deleteProject(projectId: bigint): Promise<any> {
     console.log("[MockApiClient] deleteProject called with:", projectId);
     return Promise.resolve();
+  }
+
+  public async onFileSystemUpdate(
+    callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void> {
+    console.log("[MockApiClient] onFileSystemUpdate called");
+
+    const timeoutId = setTimeout(() => {
+      const mockFiles: FileSystemNode[] = [
+        {
+          path: "src-tauri",
+          name: "src-tauri",
+          type: "directory",
+          children: [
+            {
+              path: "src-tauri/Cargo.toml",
+              name: "Cargo.toml",
+              type: "file",
+            },
+          ],
+        },
+        {
+          path: "README.md",
+          name: "README.md",
+          type: "file",
+        },
+      ];
+      console.log("[MockApiClient] Simulating filesystem update:", mockFiles);
+      callback(mockFiles);
+    }, 500);
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from filesystem updates");
+    };
+
+    // Return an unsubscribe function
+    return Promise.resolve(unlistenFn);
   }
 }

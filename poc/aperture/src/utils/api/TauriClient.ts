@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
+import { FileSystemNode } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from '../../types/Session';
-import { ApiClient } from './ApiClient';
+import { Session, SessionConfig } from "../../types/Session";
+import { ApiClient } from "./ApiClient";
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -55,7 +56,6 @@ export class TauriClient implements ApiClient {
     throw new Error("Not implemented");
   }
 
-
   public async hoverWord(hoveredWord: string): Promise<string> {
     return invoke("handle_hover", { hoveredWord });
   }
@@ -64,7 +64,7 @@ export class TauriClient implements ApiClient {
     callback: (projects: Project[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_projects", (event) => {
-      const projects = event.payload as any[];
+      const projects = event.payload as Project[];
       callback(projects);
     });
     return unlisten;
@@ -76,6 +76,16 @@ export class TauriClient implements ApiClient {
 
   public async deleteProject(projectId: bigint): Promise<any> {
     return invoke("delete_project", { projectId });
+  }
+
+  public async onFileSystemUpdate(
+    callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_filesystem", (event) => {
+      const files = event.payload as FileSystemNode[];
+      callback(files);
+    });
+    return unlisten;
   }
 }
 

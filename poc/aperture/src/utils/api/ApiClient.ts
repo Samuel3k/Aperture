@@ -1,3 +1,4 @@
+import { FileSystemNode } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig } from "../../types/Session";
 
@@ -107,6 +108,13 @@ export interface ApiClient {
    * @param projectId - The id of the project.
    */
   deleteProject(projectId: bigint): Promise<any>;
+
+    /**
+   * When the client receives a message that the list of files has been updated,
+   * call the provided callback with the new list of files.
+   * @param callback - The function to call when files are updated.
+   */
+  onFileSystemUpdate(callback: (files: FileSystemNode[]) => void): Promise<() => void>;
 }
 
 //TODO: Update types for responses

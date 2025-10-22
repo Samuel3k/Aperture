@@ -1,6 +1,7 @@
+import { FileSystemNode } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from '../../types/Session';
-import { ApiClient } from './ApiClient';
+import { Session, SessionConfig } from "../../types/Session";
+import { ApiClient } from "./ApiClient";
 
 /**
  * Implements the ApiClient interface for the standard web browser environment.
@@ -38,22 +39,16 @@ export class WebApiClient implements ApiClient {
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {
-    
-  }
-  public async updateConfigString(_content: string): Promise<any> {
-    
-  }
-  public async createDefaultConfig(_filePath: string): Promise<void> {
-      
-  }
+  public endConfigSession(): void {}
+  public async updateConfigString(_content: string): Promise<any> {}
+  public async createDefaultConfig(_filePath: string): Promise<void> {}
   public async fetchSessions(_project: bigint): Promise<Session[]> {
     throw new Error("Not implemented");
   }
   public async createSession(_session: SessionConfig): Promise<void> {
     throw new Error("Not implemented");
   }
-  
+
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
@@ -64,6 +59,11 @@ export class WebApiClient implements ApiClient {
   }
   public async createProject(_projectName: string): Promise<any> {}
   public async deleteProject(_projectId: bigint): Promise<any> {}
+  public async onFileSystemUpdate(
+    _callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
 }
 
 // TODO: Update types for responses.
