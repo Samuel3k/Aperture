@@ -44,6 +44,7 @@ pub async fn socket_task<Outbound, Inbound>(
             sleep(Duration::from_millis(2000)).await;
             continue 'outer;
         }
+        debug!("connecting to {current_url:?}");
         let connect_attempt = connect_async(&current_url).await;
         let Ok((ws, _)) = connect_attempt else {
             // funky syntax to prevent additional nesting if using `match` instead

@@ -1,4 +1,4 @@
-image = "ubuntu"
+image = "aperture:latest"
 
 memory = 999999999 # should be overriden by server
 cpus = 42 # same
