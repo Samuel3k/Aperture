@@ -1,26 +1,36 @@
-import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
+import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolder";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
-import NoteAddIcon from '@mui/icons-material/NoteAdd';
+import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import { Box, IconButton } from "@mui/material";
-import { TreeViewBaseItem } from "@mui/x-tree-view/models";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { useState } from "react";
 
+import { FileSystemNode } from "../../types/FileSystem";
 import { DevPanel } from "./DevPanel";
 
+const exampleFiles: FileSystemNode[] = [
+  {
+    path: "src-tauri",
+    name: "src-tauri",
+    type: "directory",
+    children: [
+      {
+        path: "src-tauri/Cargo.toml",
+        name: "Cargo.toml",
+        type: "file",
+      },
+    ],
+  },
+  {
+    path: "README.md",
+    name: "README.md",
+    type: "file",
+  },
+];
+
 function FileSystem() {
-  const [items, setItems] = useState<TreeViewBaseItem[]>([
-    {
-      label: "src-tauri",
-      id: "src-tauri",
-      children: [{ label: "Cargo.toml", id: "src-tauri/Cargo.toml" }],
-    },
-    {
-      label: "README.md",
-      id: "README.md",
-    },
-  ]);
+  const [items, setItems] = useState<FileSystemNode[]>(exampleFiles);
 
   const handleCreateFile = () => {
     // TODO: Implement file creation logic
@@ -60,7 +70,12 @@ function FileSystem() {
           </IconButton>
         </Box>
       </Box>
-      <RichTreeView items={items} />
+      <RichTreeView
+        items={items}
+        getItemId={(item) => item.path}
+        getItemLabel={(item) => item.name}
+        getItemChildren={(item) => item.children ?? []}
+      />
     </DevPanel>
   );
 }
