@@ -6,8 +6,6 @@ import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Box, useTheme } from "@mui/material";
-import { TreeViewBaseItem } from "@mui/x-tree-view/models";
-import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import CodeMirror from "@uiw/react-codemirror";
 import React, { useMemo } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
@@ -15,6 +13,7 @@ import { useNavigate } from "react-router";
 
 import { DevPanel } from "../../components/development/DevPanel";
 import { DevTerminal } from "../../components/development/DevTerminal";
+import FileSystem from "../../components/development/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import apiClient from "../../utils/api/ApiClientFactory";
 
@@ -157,9 +156,7 @@ function Dev() {
 
         <PanelGroup direction="horizontal">
           <Panel className="Panel" defaultSize={20} maxSize={40} minSize={10}>
-            <DevPanel>
-              <RichTreeView items={exampleFiles}></RichTreeView>
-            </DevPanel>
+            <FileSystem />
           </Panel>
           <PanelResizeHandle />
           <Panel defaultSize={80}>
@@ -196,15 +193,3 @@ function Dev() {
 }
 
 export default Dev;
-
-const exampleFiles: TreeViewBaseItem[] = [
-  {
-    label: "src-tauri",
-    id: "src-tauri",
-    children: [{ label: "Cargo.toml", id: "src-tauri/Cargo.toml" }],
-  },
-  {
-    label: "README.md",
-    id: "README.md",
-  },
-];
