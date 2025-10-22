@@ -65,7 +65,11 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async createFileSystemNode(_path: string, _type: 'file' | 'directory'): Promise<void> {}
+  public async createFileSystemNode(
+    _path: string,
+    _type: "file" | "directory"
+  ): Promise<void> {}
+  public async deleteFileSystemNode(_path: string): Promise<void> {}
 }
 
 // TODO: Update types for responses.

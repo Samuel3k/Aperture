@@ -131,7 +131,13 @@ export interface ApiClient {
    * @param path - The full path where the new node should be created.
    * @param type - The type of the node to create ('file' or 'directory').
    */
-  createFileSystemNode(path: string, type: 'file' | 'directory'): Promise<void>;
+  createFileSystemNode(path: string, type: "file" | "directory"): Promise<void>;
+
+  /**
+   * Deletes a file or directory at the specified path.
+   * @param path - The full path of the node to delete.
+   */
+  deleteFileSystemNode(path: string): Promise<void>;
 }
 
 //TODO: Update types for responses

@@ -98,6 +98,10 @@ export class TauriClient implements ApiClient {
   ): Promise<void> {
     await invoke("create_fs_node", { path, nodeType: type });
   }
+
+  public async deleteFileSystemNode(path: string): Promise<void> {
+    await invoke("delete_fs_node", { path });
+  }
 }
 
 //TODO: Update types for responses

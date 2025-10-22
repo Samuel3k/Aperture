@@ -198,4 +198,9 @@ export class MockApiClient implements ApiClient {
     console.log(`[MockApiClient] Simulating creation of ${type} at: ${path}`);
     return Promise.resolve();
   }
+
+  public async deleteFileSystemNode(path: string): Promise<void> {
+    console.log(`[MockApiClient] Simulating deletion of node at: ${path}`);
+    return Promise.resolve();
+  }
 }
