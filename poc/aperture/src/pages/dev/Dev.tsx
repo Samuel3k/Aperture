@@ -76,7 +76,7 @@ function Dev() {
                   {/* --- Code Editor --- */}
                   <Panel minSize={10} className="Panel" defaultSize={70}>
                     <DevPanel>
-                      <CodeEditor />
+                      <CodeEditor activeFile={activeFile}/>
                     </DevPanel>
                   </Panel>
 
