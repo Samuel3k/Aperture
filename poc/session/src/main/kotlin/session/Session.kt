@@ -1,12 +1,14 @@
 package session
 
 import fs.FileManager
+import io.ktor.server.websocket.WebSocketServerSession
 import io.ktor.util.toLowerCasePreservingASCIIRules
 import lsp.JavaLsHybrid
 import lsp.LspPort
 import plugin.Plugin
 import java.io.File
 import java.net.URLClassLoader
+import java.util.Collections
 
 internal class Session(
     val fileManager: FileManager,
@@ -14,6 +16,7 @@ internal class Session(
 ) {
     private val plugins = mutableListOf<Plugin>()
     private val supportedLSPs = mutableMapOf<String, LspPort>()
+    val connections = Collections.synchronizedList<WebSocketServerSession>(ArrayList())
 
     init {
         supportedLSPs.run {
@@ -21,9 +24,9 @@ internal class Session(
         }
     }
 
-    suspend fun processRequest(request: Request): Response {
+    suspend fun processRequest(request: Request, connection: WebSocketServerSession): Response {
         when (request) {
-            is FileRequest -> return fileManager.handle(request)
+            is FileRequest -> return fileManager.handle(request, connections)
             is LspRequest -> {
                 if (!supportedLSPs.contains(request.language.toLowerCasePreservingASCIIRules()))
                     return GenericResponse(request.seq, "Language not supported")
@@ -37,10 +40,10 @@ internal class Session(
                 } else {
                     authorisedClients.add(request.client_id)
                     println("authorised client ${request.client_id}")
+                    connections.add(connection)
                     return GenericResponse(0, "authorised")
                 }
             }
-            else -> throw Exception("NOT SUPPORTED ")
         }
     }
 

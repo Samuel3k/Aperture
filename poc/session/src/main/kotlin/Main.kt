@@ -67,7 +67,7 @@ fun main() {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
                                 val request = json.decodeFromString<Request>(frame.readText())
-                                val response = session.processRequest(request)
+                                val response = session.processRequest(request, this@webSocket)
                                 messageResponseFlow.emit(response)
                             }
                         }

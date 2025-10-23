@@ -1,8 +1,11 @@
 package fs
 
+import io.ktor.server.websocket.WebSocketServerSession
+import io.ktor.websocket.Frame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.serialization.json.Json
 import session.*
 import java.io.File
 
@@ -12,16 +15,22 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     /**
      * Handle a File Request.
      */
-    suspend fun handle(request: FileRequest): GenericResponse {
+    suspend fun handle(request: FileRequest, connections: List<WebSocketServerSession>): GenericResponse {
         when (request) {
             is AddInFileRequest -> with(request) {
                 val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                 activeFile.addOperation(ApertureFile.Insertion(offset, content))
+                connections.forEach {
+                    it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                }
                 return GenericResponse(request.seq, activeFile.content)
             }
             is RemoveFromFile -> with(request) {
                 val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                 activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
+                connections.forEach {
+                    it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                }
                 return GenericResponse(
                     request.seq,
                     "Text range [$startOffset, $endOffset] removed"
@@ -31,10 +40,20 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 println("creating file")
                 if (virtual) {
                     createVirtualFile("$path/$name", initContent)
+                    println("Virtual file created")
+                    println("Existing files")
+                    openedFiles.forEach {
+                        println("${it.key}: ${it.value.path}")
+                    }
                     return GenericResponse(seq, "Virtual file created")
                 }
 
                 val response = if (createFsFile(path, name)) "File created" else "File already exists"
+                println(response)
+                println("Existing files")
+                openedFiles.forEach {
+                    println("${it.key}: ${it.value.path}")
+                }
                 return GenericResponse(seq, response)
             }
             is OpenFileRequest -> with(request) {

@@ -16,7 +16,7 @@ class FileRequestTest {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file")
         val request = AddInFileRequest("file".toVirtedPath(), 1, 0, "Some content in the file.")
-        fileManager.handle(request)
+        fileManager.handle(request, connections)
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -30,10 +30,10 @@ class FileRequestTest {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file.js")
         val path = "file.js".toVirtedPath()
-        fileManager.handle(AddInFileRequest(path, 1, 0, "let a = 132;\n"))
-        fileManager.handle(AddInFileRequest(path, 2, 13, "a += 12;\n"))
-        fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);"))
-        fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n"))
+        fileManager.handle(AddInFileRequest(path, 1, 0, "let a = 132;\n"), connections)
+        fileManager.handle(AddInFileRequest(path, 2, 13, "a += 12;\n"), connections)
+        fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);"), connections)
+        fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n"), connections)
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -59,7 +59,7 @@ class FileRequestTest {
             }
         """.trimIndent())
 
-        fileManager.handle(RemoveFromFile(path, 1, 34, 47))
+        fileManager.handle(RemoveFromFile(path, 1, 34, 47), connections)
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -83,8 +83,8 @@ class FileRequestTest {
             }
         """.trimIndent())
 
-        fileManager.handle(RemoveFromFile(path, 1, 45, 47))
-        fileManager.handle(AddInFileRequest(path, 1, 45, "21"))
+        fileManager.handle(RemoveFromFile(path, 1, 45, 47), connections)
+        fileManager.handle(AddInFileRequest(path, 1, 45, "21"), connections)
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
