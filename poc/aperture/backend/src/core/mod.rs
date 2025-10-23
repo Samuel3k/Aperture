@@ -9,7 +9,6 @@ use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
-use aperture_lib::token;
 use aperture_lib::token::SerialId;
 use aperture_lib::token::SessionId;
 use aperture_lib::DiscardResult;

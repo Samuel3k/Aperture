@@ -1,11 +1,11 @@
 //! tauri bindings for communicating with hte session
-//!
 
 // template:
 // #[tauri::command(async)]
 // pub async fn cmd(state: State<'_, AppState>) -> Result<(), ()> {}
 
-use aperture_lib::session::{ClientToSession, SessionToClient};
+use aperture_lib::session::ClientToSession;
+use aperture_lib::session::SessionToClient;
 use tauri::State;
 
 use crate::AppState;
