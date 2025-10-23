@@ -11,7 +11,6 @@ use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::session::SessionState;
 use aperture_lib::session::SessionSummary;
-use aperture_lib::token::AuthToken;
 use aperture_lib::token::ClientId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
@@ -66,8 +65,8 @@ impl SessionHandler {
             .and_then(|s| self.live_instances.get(s).map(|i| i.info.clone()))
     }
 
-    pub fn create_session(&mut self, user: &UserId) -> SessionSummary {
-        let info = SessionSummary::new(user.clone());
+    pub fn create_session(&mut self, user: &UserId, name: String) -> SessionSummary {
+        let info = SessionSummary::new(user.clone(), name);
         self.storage.sessions.insert(info.id, info.clone());
         self.storage.state = 1;
 
@@ -121,7 +120,6 @@ impl SessionHandler {
         let instance = SessionInstance {
             info,
             creator: client_id,
-            access: aperture_lib::token(),
             container,
         };
         self.live_instances.insert(session_id, instance);
@@ -138,7 +136,6 @@ pub struct SessionInstance {
     pub info: SessionSummary,
     /// the client that instantiated this session
     pub creator: ClientId,
-    pub access: AuthToken,
     pub container: ContainerHandle,
 }
 

@@ -68,7 +68,7 @@ pub enum ClientToSession {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type")]
+#[serde(tag = "t")]
 pub enum SessionToClient {
     #[serde(rename = "error")]
     Error { code: String, message: String },
@@ -89,6 +89,8 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
+    /// non-unique, purely for visual descriptiveness
+    pub name: String,
     /// the username of the person who owns this session
     pub owner: UserId,
     pub with_access: Vec<UserId>,
@@ -97,9 +99,10 @@ pub struct SessionSummary {
 }
 
 impl SessionSummary {
-    pub fn new(user: UserId) -> Self {
+    pub fn new(user: UserId, name: String) -> Self {
         Self {
             owner: user,
+            name,
             with_access: vec![],
             id: token(),
             state: SessionState::Unborn,

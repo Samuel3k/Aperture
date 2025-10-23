@@ -121,7 +121,7 @@ impl ConnectionInstance {
                             url: instance.container.session_addr.clone(),
                             resp_id: req_id,
                             heartbeat: sh.server_cfg.borrow().global_config.heartbeat_ms,
-                            sat: instance.access,
+                            sat: instance.container.sat,
                         })
                     }
                 }
@@ -189,7 +189,7 @@ impl ConnectionInstance {
             sh.commit_launch(self.client_id, session_id, sesh.clone(), handle);
             sh.live_instances
                 .get(&session_id)
-                .map(|inst| (inst.access, inst.container.session_addr.clone()))
+                .map(|inst| (inst.container.sat, inst.container.session_addr.clone()))
         }
         .ok_or_else(|| anyhow!("live instance missing after commit"))?;
 
@@ -211,7 +211,12 @@ impl ConnectionInstance {
         .await
     }
 
-    pub async fn on_create(&mut self, template: &str, req_id: SerialId) -> Result<()> {
+    pub async fn on_create(
+        &mut self,
+        template: &str,
+        name: &str,
+        req_id: SerialId,
+    ) -> Result<()> {
         debug!(?self.client_id, "create");
 
         if let Some(err_msg) = {
@@ -253,7 +258,7 @@ impl ConnectionInstance {
         // create + prepare (no await under lock)
         let (session_id, orchestrator, info) = {
             let mut sh = session().write().await;
-            let session_summary = sh.create_session(&self.user_id);
+            let session_summary = sh.create_session(&self.user_id, name.to_string());
             let session_id = session_summary.id;
             sh.storage.session_configs.insert(session_id, cfg.clone());
             sh.prepare_launch(session_id)
@@ -272,7 +277,7 @@ impl ConnectionInstance {
             sh.commit_launch(self.client_id, session_id, info.clone(), container);
             sh.live_instances
                 .get(&session_id)
-                .map(|inst| (inst.access, inst.container.session_addr.clone()))
+                .map(|inst| (inst.container.sat, inst.container.session_addr.clone()))
         }
         .ok_or_else(|| anyhow!("live instance missing after commit"))?;
 

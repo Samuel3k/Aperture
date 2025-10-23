@@ -73,7 +73,11 @@ pub async fn socket_task<Outbound, Inbound>(
                     Ok(Message::Text(t)) => {
                         match serde_json::from_str::<Inbound>(t.as_str()) {
                             Ok(msg) => tx.send(msg).await.okay(),
-                            Err(e) => error!("failed to deserialize server message: {e:?}"),
+                            Err(e) => {
+                                error!("failed to deserialize server message: {e:?}");
+                                error!("original message:");
+                                error!("{:?}", t.to_string());
+                            }
                         }
                     }
                     Ok(Message::Binary(_)) => {

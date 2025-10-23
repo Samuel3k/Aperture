@@ -24,9 +24,14 @@ impl ConnectionInstance {
                 self.on_request_sessions().await
             }
 
-            (ConnectionState::Authorised, Create { template, req_id }) => {
-                self.on_create(template, *req_id).await
-            }
+            (
+                ConnectionState::Authorised,
+                Create {
+                    template,
+                    name,
+                    req_id,
+                },
+            ) => self.on_create(template, name, *req_id).await,
 
             (ConnectionState::Authorised, ConnectToSession { session_id, req_id }) => {
                 self.on_connect_sesh(*session_id, *req_id).await

@@ -40,6 +40,7 @@ pub enum ClientToServer {
         /// a declarative config template for the new session,
         /// can specify image + image config
         template: String,
+        name: String,
         req_id: SerialId,
     },
     #[serde(rename = "attach")]

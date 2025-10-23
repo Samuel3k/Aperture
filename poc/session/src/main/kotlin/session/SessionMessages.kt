@@ -4,13 +4,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal sealed interface Request {
-    val seq: Int
-}
+internal sealed interface Request {}
+
 
 @SerialName("lsp")
 @Serializable
 internal sealed interface LspRequest : Request {
+    val seq: Int
     val language: String
     val isVirtualFile: Boolean
 }
@@ -25,6 +25,14 @@ internal data class LspDefinitionRequest(
     val path: String,
 ) : LspRequest
 
+@SerialName("attach")
+@Serializable
+internal data class AttachRequest(
+    val client_id: Long,
+    val sat: Long,
+) : Request
+
+
 /*
  *
  * FILE
@@ -33,6 +41,7 @@ internal data class LspDefinitionRequest(
 @SerialName("file")
 @Serializable
 internal sealed interface FileRequest : Request {
+    val seq: Int
     val path : String
 }
 
@@ -90,6 +99,7 @@ internal data class FileSyncRequest(
  * Responses
  *
  */
+
 internal sealed interface Response {
     val seq: Int
 }
@@ -99,4 +109,12 @@ internal sealed interface Response {
 internal data class GenericResponse(
     override val seq: Int,
     val content: String
+) : Response
+
+@SerialName("error")
+@Serializable
+internal data class ErrorResponse(
+    override val seq: Int,
+    val code: String,
+    val message: String
 ) : Response

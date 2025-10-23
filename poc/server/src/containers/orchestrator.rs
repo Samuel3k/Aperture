@@ -7,6 +7,8 @@ use anyhow::anyhow;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::container_cfg::combine;
 use aperture_lib::session::SessionSummary;
+use aperture_lib::token;
+use aperture_lib::token::Token;
 use bollard::Docker;
 use bollard::errors::Error;
 use bollard::query_parameters::CreateContainerOptionsBuilder;
@@ -44,10 +46,14 @@ impl Orchestrator {
         user_cfg: UserContainerConfig,
         session: &SessionSummary,
     ) -> Result<ContainerHandle> {
+        // issue a sat for this container
+        let sat = token();
+
         let (_host, create) = combine(
             user_cfg,
             self.server_cfg.borrow().container_cfg.clone(),
             session,
+            sat,
         )?;
 
         // name the container so we can find it later
@@ -83,6 +89,7 @@ impl Orchestrator {
         let handle = ContainerHandle {
             id: created.id,
             name,
+            sat,
             session_addr: session_addr(session_port),
         };
 
@@ -121,6 +128,8 @@ impl Orchestrator {
     ) -> Result<ContainerInspectResponse> {
         let key = format!("{}/tcp", internal_port);
 
+        debug!("waiting for {key} in {name}");
+
         let mut elapsed = 0;
         loop {
             let info = self
@@ -136,7 +145,7 @@ impl Orchestrator {
             {
                 return Ok(info);
             }
-            if elapsed >= timeout_secs {
+            if elapsed >= timeout_secs * 5 {
                 anyhow::bail!("timed out waiting for port mapping on {name}");
             }
             sleep(Duration::from_millis(200)).await;
@@ -181,10 +190,28 @@ impl Orchestrator {
         let session_port = discover_session_port(&info)
             .ok_or(anyhow!("could not discover ports for new container"))?;
 
+        let sat = info
+            .config
+            .ok_or(anyhow!("container config missing"))?
+            .env
+            .ok_or(anyhow!("container doesn't have env?"))?
+            .iter()
+            .find_map(|var| {
+                var.split_once("=").and_then(|(key, val)| {
+                    if key == "SESSION_SAT" {
+                        Token::try_from(val).ok()
+                    } else {
+                        None
+                    }
+                })
+            })
+            .ok_or(anyhow!("could not find SAT in existing container"))?;
+
         Ok(ContainerHandle {
             id: info.id.unwrap_or_default(),
             name: name.to_string(),
             session_addr: session_addr(session_port),
+            sat,
         })
     }
 }

@@ -12,6 +12,7 @@ use tracing::error;
 use tracing::warn;
 
 use crate::session::SessionSummary;
+use crate::token::AuthToken;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserContainerConfig {
@@ -124,6 +125,7 @@ pub fn combine(
     user_cfg: UserContainerConfig,
     server_cfg: ServerContainerConfig,
     session: &SessionSummary,
+    sat: AuthToken,
 ) -> anyhow::Result<(HostConfig, ContainerCreateBody)> {
     let memory = sortofmax(user_cfg.memory, server_cfg.max_memory);
     let nano_cpus = sortofmax(user_cfg.cpus, server_cfg.max_cpus);
@@ -181,7 +183,10 @@ pub fn combine(
             .into_iter()
             .filter(|(x, _)| server_cfg.allowed_env_keys.contains(x))
             .map(|(x, y)| format!("{x}={y}"))
-            .chain(["JAVA_TOOL_OPTIONS=-XX:+UseContainerSupport".into()])
+            .chain([
+                format!("SESSION_SAT={sat}"),
+                "JAVA_TOOL_OPTIONS=-XX:+UseContainerSupport".into(),
+            ])
             .collect(),
     );
 

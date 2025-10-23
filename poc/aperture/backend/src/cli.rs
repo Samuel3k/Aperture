@@ -67,7 +67,7 @@ async fn main() -> Result<()> {
                 };
 
                 info!("creating session");
-                core.create_session(template).await;
+                core.create_session("your_mom".into(), template).await;
             }
             Command::ConnectToSession(sesh) => {
                 info!("attaching to {sesh}");

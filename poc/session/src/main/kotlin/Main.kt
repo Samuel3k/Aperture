@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import session.ErrorResponse
 import session.GenericResponse
 import session.Request
 import session.Response
@@ -23,7 +24,8 @@ fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
     val sharedFlow = messageResponseFlow.asSharedFlow()
     val fileManager = FileManager()
-    val session = Session(fileManager)
+    val authorisedClients = HashSet<Long>()
+    val session = Session(fileManager, authorisedClients)
 
     val server = embeddedServer(Netty, port = 8080) {
         install(WebSockets) {
@@ -40,12 +42,13 @@ fun main() {
             }
 
             webSocket("/session") {
-                send("You are connected to WebSocket!")
+                // send("You are connected to WebSocket!")
 
                 val job = launch {
                     sharedFlow.collect { message ->
                         when (message) {
                             is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
+                            is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
                         }
                     }
                 }
