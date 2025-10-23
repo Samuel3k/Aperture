@@ -10,6 +10,7 @@ internal object ApertureJson {
     val json = Json {
         encodeDefaults = true
         ignoreUnknownKeys = true
+        classDiscriminator = "type"
         serializersModule = SerializersModule {
             polymorphic(Request::class) {
                 subclass(AddInFileRequest::class)

@@ -17,7 +17,7 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
     val job: Job = cs.launch {
         try {
             while (isActive) {
-                if (hasPendingOperations) {
+                if (hasPendingOperations()) {
                     val res = executeNextOperation()
                     // operation was executed
                     if (res != null) {
@@ -40,8 +40,7 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
      */
     protected val operations = ArrayDeque<FileOperation>()
 
-    val hasPendingOperations: Boolean
-        get() = operations.isNotEmpty()
+    fun hasPendingOperations(): Boolean = operations?.isNotEmpty() == true
 
     /**
      * Enqueues an operation if the operation is valid at the moment

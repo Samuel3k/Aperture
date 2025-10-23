@@ -90,6 +90,7 @@ internal data class FileSyncRequest(
  * Responses
  *
  */
+@Serializable
 internal sealed interface Response {
     val seq: Int
 }
@@ -99,4 +100,6 @@ internal sealed interface Response {
 internal data class GenericResponse(
     override val seq: Int,
     val content: String
-) : Response
+) : Response {
+    val t = "generic"
+}

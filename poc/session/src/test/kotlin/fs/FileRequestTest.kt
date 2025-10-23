@@ -18,7 +18,7 @@ class FileRequestTest {
         val request = AddInFileRequest("file".toVirtedPath(), 1, 0, "Some content in the file.")
         fileManager.handle(request)
 
-        while (tested.hasPendingOperations) tested.executeNextOperation()
+        while (tested.hasPendingOperations()) tested.executeNextOperation()
 
         assertEquals("Some content in the file.", tested.content)
         tested.dispose()
@@ -35,7 +35,7 @@ class FileRequestTest {
         fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);"))
         fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n"))
 
-        while (tested.hasPendingOperations) tested.executeNextOperation()
+        while (tested.hasPendingOperations()) tested.executeNextOperation()
 
         // language=JavaScript
         assertEquals("""
@@ -61,7 +61,7 @@ class FileRequestTest {
 
         fileManager.handle(RemoveFromFile(path, 1, 34, 47))
 
-        while (tested.hasPendingOperations) tested.executeNextOperation()
+        while (tested.hasPendingOperations()) tested.executeNextOperation()
 
         assertEquals("""
             const person = {
@@ -86,7 +86,7 @@ class FileRequestTest {
         fileManager.handle(RemoveFromFile(path, 1, 45, 47))
         fileManager.handle(AddInFileRequest(path, 1, 45, "21"))
 
-        while (tested.hasPendingOperations) tested.executeNextOperation()
+        while (tested.hasPendingOperations()) tested.executeNextOperation()
 
         assertEquals("""
             const person = {
