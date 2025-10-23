@@ -99,16 +99,6 @@ function Dev() {
           color: "white",
           fontWeight: "bold",
         },
-        // Selection
-        '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
-        {
-          backgroundColor: "rgba(60, 151, 255, 0.4)",
-        },
-
-        // Make sure selection appears above active line
-        '.cm-selectionLayer': {
-          zIndex: 100,
-        },
       }),
     [theme]
   );
