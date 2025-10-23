@@ -17,42 +17,25 @@ import {
 import { AvatarMenu } from "../../components/AvatarMenu";
 import NewSessionModal from "./NewSessionModal";
 import { useNavigate } from "react-router";
-import { useState } from "react";
-import { Session, SessionState } from "../../types/Session";
+import { useEffect, useState } from "react";
+import { Session } from "../../types/Session";
 import SessionStatusLight from "../../components/SessionStatusLight";
 import { SideBarButton } from "../../components/SideBarButton";
 import HomeIcon from "@mui/icons-material/Home";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { enqueueSnackbar } from "notistack";
+import { listen } from "@tauri-apps/api/event";
 
-const mockSessions: Session[] = [
-  {
-    id: 0n,
-    name: "Session 1",
-    state: SessionState.Abandoned,
-  },
-  {
-    id: 1n,
-    name: "Session 2",
-    state: SessionState.Unborn,
-  },{
-    id: 2n,
-    name: "Session 3",
-    state: SessionState.Unborn,
-  },{
-    id: 3n,
-    name: "Session 4",
-    state: SessionState.Unborn,
-  },
-];
+
 
 const SessionSelection = () => {
   const navigate = useNavigate();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sessions, setSessions] = useState<Session[]>([])
 
   const handleSessionClick = (id: bigint) => {
-    apiClient.attachSession(id)
+    apiClient.connectToSession(id)
       .then(() => navigate("/select-view"))
       .catch((e: any) => enqueueSnackbar(e.toString(), { variant: "error" }));
   };
@@ -64,7 +47,27 @@ const SessionSelection = () => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
-  const sessions = mockSessions;
+  useEffect(() => {
+    apiClient.fetchSessions()
+      .catch((e) => enqueueSnackbar(e.toString(), { variant: "error" }))
+  }, [apiClient])
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+
+    async function setupListener() {
+      unlisten = await listen<string>("available", (event) => {
+        setSessions(JSON.parse(event.payload));
+      });
+    }
+
+    setupListener();
+
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
+
 
   return (
     <Box

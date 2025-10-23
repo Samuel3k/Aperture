@@ -95,7 +95,7 @@ export interface ApiClient {
    * @param {bigint} id - ID of the session to attach to
    * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be attached
    */
-  attachSession(id: bigint): Promise<void>;
+  connectToSession(id: bigint): Promise<void>;
 
   /** Send a request for a hoevered word.
    * @param hoveredWord - The word that was hovered.

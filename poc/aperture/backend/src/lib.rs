@@ -46,7 +46,7 @@ pub fn run() {
                                 error!("catastrophic serde error: sessions arent serialiseable???");
                                 std::process::exit(6942);
                             };
-                            app_handle.emit_to("sessions", "available", sessions_str).okay();
+                            app_handle.emit( "available", sessions_str).okay();
                         }
                         _ => {}
                     }
@@ -71,6 +71,7 @@ pub fn run() {
             commands::server_connection::connect,
             commands::server_connection::available_sessions,
             commands::server_connection::auth,
+            commands::server_connection::create_session,
             commands::server_connection::connect_to_session,
             commands::server_connection::exit,
             commands::session_connection::attach,

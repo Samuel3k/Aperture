@@ -2,7 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from '../../types/Session';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -48,11 +47,17 @@ export class TauriClient implements ApiClient {
   public async createDefaultConfig(filePath: string): Promise<void> {
     return invoke("create_default_config", { configPath: filePath });
   }
-  public async fetchSessions(_project: bigint): Promise<Session[]> {
+  public async fetchSessions(): Promise<void> {
     throw new Error("Not implemented");
   }
-  public async createSession(_session: SessionConfig): Promise<void> {
-    throw new Error("Not implemented");
+  public async createSession(name: string, sessionConfig: string): Promise<void> {
+    return invoke("create_session", { name, template: sessionConfig });
+  }
+  public async connectToSession(id: bigint): Promise<void> {
+    return invoke("connect_to_session", { id })
+  }
+  public async deleteSession(_id: bigint): Promise<void> {
+    throw new Error("Not implemented")
   }
 
 

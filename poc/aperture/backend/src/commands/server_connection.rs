@@ -27,6 +27,16 @@ pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
 }
 
 #[tauri::command(async)]
+pub async fn create_session(
+    state: State<'_, AppState>,
+    name: String,
+    template: String
+) -> Result<(), ()> {
+    state.core.create_session(name, template).await;
+    Ok(())
+}
+
+#[tauri::command(async)]
 pub async fn connect_to_session(
     state: State<'_, AppState>,
     id: SessionId,

@@ -1,5 +1,8 @@
+import { info } from "@tauri-apps/plugin-log";
 import { Project } from "../../types/Project";
+import { Session, SessionState } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
+import { emit } from "@tauri-apps/api/event";
 
 /**
  * A mock implementation of the ApiClient interface for testing and development.
@@ -17,17 +20,17 @@ export class MockApiClient implements ApiClient {
   }
 
   public async login(email: string, password: string): Promise<any> {
-    console.log("[MockApiClient] login called with:", { email, password });
+    info("[MockApiClient] login called with:" + { email, password });
     return Promise.resolve({ success: true, message: "Mock login successful" });
   }
 
   public async logout(): Promise<any> {
-    console.log("[MockApiClient] logout called");
+    info("[MockApiClient] logout called");
     return Promise.resolve();
   }
 
   public async register(email: string, password: string): Promise<any> {
-    console.log("[MockApiClient] register called with:", { email, password });
+    info("[MockApiClient] register called with:" + { email, password });
     return Promise.resolve({
       success: true,
       message: "Mock registration successful",
@@ -35,38 +38,65 @@ export class MockApiClient implements ApiClient {
   }
 
   public async commitConfig(): Promise<any> {
-    console.log("[MockApiClient] commitConfig called");
+    info("[MockApiClient] commitConfig called");
     return Promise.resolve();
   }
 
   public async readConfig(fileName: string): Promise<string> {
-    console.log("[MockApiClient] readConfig called with:", fileName);
+    info("[MockApiClient] readConfig called with: " + fileName);
     return Promise.resolve(
       "This is the mock content of the configuration file."
     );
   }
 
   public async updateConfigString(_content: string): Promise<any> {
-    console.log("[MockApiClient] updateConfigString called");
+    info("[MockApiClient] updateConfigString called");
     return Promise.resolve();
   }
 
   public async validateConfig(): Promise<any> {
-    console.log("[MockApiClient] validateConfig called");
+    info("[MockApiClient] validateConfig called");
     return Promise.resolve();
   }
 
   public endConfigSession(): void {
-    console.log("[MockApiClient] endConfigSession called");
+    info("[MockApiClient] endConfigSession called");
   }
 
   public async createDefaultConfig(filePath: string): Promise<void> {
-    console.log("[MockApiClient] createDefaultConfig called with:", filePath);
+    info("[MockApiClient] createDefaultConfig called with: " + filePath);
     return Promise.resolve();
   }
 
   public async fetchSessions(): Promise<void> {
-    console.log("[MockApiClient] fetchSessions called");
+    info("[MockApiClient] fetchSessions called");
+    const mockSessions: Session[] = [
+      {
+        id: 0n,
+        name: "Mock Session 1",
+        state: SessionState.Abandoned,
+      },
+      {
+        id: 1n,
+        name: "Session 2",
+        state: SessionState.Unborn,
+      },{
+        id: 2n,
+        name: "Session 3",
+        state: SessionState.Unborn,
+      },{
+        id: 3n,
+        name: "Session 4",
+        state: SessionState.Unborn,
+      },
+    ];
+    const mockSessionsSerialized = mockSessions.map(s => ({
+      ...s,
+      id: s.id.toString(),
+    }));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await emit("available", JSON.stringify(mockSessionsSerialized));
+
     return Promise.resolve();
   }
 
@@ -80,7 +110,7 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async attachSession(id: bigint): Promise<void> {
+  public async connectToSession(id: bigint): Promise<void> {
     console.log("[MockApiClient] attchSession called with:", id);
     return Promise.resolve();
   }
