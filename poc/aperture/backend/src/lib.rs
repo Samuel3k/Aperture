@@ -3,6 +3,7 @@ use std::sync::Arc;
 use aperture_lib::DiscardResult;
 use tauri::Emitter;
 use tauri::Manager;
+use tracing::error;
 
 #[allow(unused_imports)]
 use crate::commands::*;
@@ -42,6 +43,13 @@ pub fn run() {
                         }
                         Event::Error(c, m) => {
                             app_handle.emit("error", format!("{c}:{m}")).okay();
+                        }
+                        Event::AvailableSessions(sessions) => {
+                            let Ok(sessions_str) = serde_json::to_string(&sessions) else {
+                                error!("catastrophic serde error: sessions arent serialiseable???");
+                                std::process::exit(6942);
+                            };
+                            app_handle.emit_to("sessions", "available", sessions_str).okay();
                         }
                         _ => {}
                     }

@@ -15,6 +15,7 @@ use tokio::io::AsyncBufReadExt;
 use tokio::io::BufReader;
 use tokio::sync::broadcast::Receiver;
 use tokio::time::sleep;
+use tracing::debug;
 use tracing::error;
 use tracing::info;
 use tracing::warn;
@@ -77,7 +78,7 @@ async fn main() -> Result<()> {
                 core.available_sessions().await;
             }
             Command::Attach => {
-                core.session_attach().await;
+                debug!("{:?}", core.session_attach().await);
             }
             Command::Exit => {
                 core.shutdown();
