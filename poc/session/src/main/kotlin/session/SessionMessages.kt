@@ -58,10 +58,10 @@ internal data class RemoveFromFile(
 @Serializable
 internal data class CreateFileRequest(
     override val seq: Int,
-    override val path: String,
+    override val path: String = "./",
     val name: String,
     val initContent: String,
-    val virtual: Boolean
+    val virtual: Boolean = false
 ) : FileRequest
 
 @SerialName("file.open")
