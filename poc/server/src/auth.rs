@@ -2,16 +2,23 @@
 
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::token::AuthToken;
+use aperture_lib::token::UserId;
 
-pub fn validate_access_token(token: &AuthToken) -> Result<(), ServerToClient> {
-    // PoC: static token from env DEV_TOKEN (default "dev-token")
-    let expected = std::env::var("DEV_TOKEN").unwrap_or_else(|_| "dev-token".into());
-    if expected.eq(&token.to_string()) {
-        Ok(())
-    } else {
-        Err(ServerToClient::Error {
-            code: "UNAUTHENTICATED".into(),
+use crate::session;
+
+pub async fn validate_access_token(
+    user: &UserId,
+    token: &AuthToken,
+) -> Result<(), ServerToClient> {
+    match session().read().await.storage.users.get(user) {
+        None => Err(ServerToClient::Error {
+            code: "NOT_REGISTERED".into(),
+            message: "this server does not know about you".into(),
+        }),
+        Some(t) if t == token => Ok(()),
+        _ => Err(ServerToClient::Error {
+            code: "UNAUTHORISED".into(),
             message: "access token invalid".into(),
-        })
+        }),
     }
 }

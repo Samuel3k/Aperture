@@ -47,6 +47,9 @@ export class WebApiClient implements ApiClient {
   public async createDefaultConfig(_filePath: string): Promise<void> {
       
   }
+  public async hoverWord(_hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
 }
 
 // TODO: Update types for responses.
