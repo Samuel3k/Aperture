@@ -1,10 +1,11 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
-import { useState } from "react";
-import { ConfigEditor } from "../../components/ConfigEditor";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
+import { useState } from "react";
+
+import { ConfigEditor } from "../../components/development/config/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { SessionConfig } from "../../utils/types";
+import { SessionConfig } from "../../types/Session";
 
 type NewSessionModalProps = {
   modalOpen: boolean;
@@ -51,7 +52,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
           component="h2"
           sx={{ mb: 2 }}
         >
-          Create New Project
+          Create New Session
         </Typography>
         <Box
           sx={{

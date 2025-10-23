@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, Mock, test, vi } from "vitest";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
+import { AvatarMenu } from "../../components/general/AvatarMenu";
 import apiClient from "../../utils/api/ApiClientFactory";
 
 // --- Mocks ---
@@ -27,6 +27,7 @@ vi.mock("react-router", async () => {
 describe("AvatarMenu", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   const setup = () => {
@@ -41,6 +42,7 @@ describe("AvatarMenu", () => {
 
   test("should open the menu when the avatar is clicked and show options", async () => {
     // Arrange
+    localStorage.setItem("user_email", "test.testov@gmail.com");
     const { user } = setup();
 
     // Assert initial state
@@ -52,7 +54,7 @@ describe("AvatarMenu", () => {
     // Assert final state
     expect(screen.getByTestId("logout-button")).toBeInTheDocument();
     expect(screen.getByTestId("username-display")).toBeInTheDocument();
-    expect(screen.getByTestId("username-display")).toHaveTextContent("Alice");
+    expect(screen.getByTestId("username-display")).toHaveTextContent("test.testov@gmail.com");
   });
 
   test("should call logout and navigate when the logout button is clicked", async () => {

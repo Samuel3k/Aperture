@@ -1,5 +1,5 @@
 import { useTheme } from "@mui/material";
-import { SessionStatus } from "../utils/types";
+import { SessionStatus } from "../../types/Session";
 import StatusLight from "./StatusLight";
 
 type SessionStatusLight = {

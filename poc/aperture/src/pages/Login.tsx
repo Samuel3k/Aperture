@@ -3,8 +3,8 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { AuthLayout } from "../components/AuthLayout";
-import TriangleAIcon from "../components/TriangleLogo";
+import { AuthLayout } from "../components/layouts/AuthLayout";
+import TriangleAIcon from "../components/miscellaneous/TriangleLogo";
 import apiClient from "../utils/api/ApiClientFactory";
 
 // Animation variants for the form container
@@ -49,6 +49,7 @@ export const LoginForm = () => {
 
     try {
       await apiClient.login(email, password);
+      localStorage.setItem("user_email", email);
       navigate("/select-project");
     } catch (err: any) {
       setError(

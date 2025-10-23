@@ -1,5 +1,8 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { FC, useState } from "react";
+
+import apiClient from "../../utils/api/ApiClientFactory";
 
 interface NewProjectModalProps {
   open: boolean;
@@ -13,8 +16,18 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   const [projectName, setProjectName] = useState("");
 
   const handleCreate = () => {
-    onClose();
-    setProjectName("");
+    apiClient
+      .createProject(projectName)
+      .then(() => {
+        enqueueSnackbar("Project created successfully", { variant: "success" });
+        onClose();
+        setProjectName("");
+      })
+      .catch((err) => {
+        enqueueSnackbar(`Error creating project: ${err.message}`, {
+          variant: "error",
+        });
+      });
   };
 
   const handleClose = () => {
@@ -23,10 +36,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   };
 
   return (
-    <Modal
-      open={open}
-      aria-labelledby="create-project-modal-title"
-    >
+    <Modal open={open} aria-labelledby="create-project-modal-title">
       <Box
         sx={{
           position: "absolute",
@@ -55,14 +65,27 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           autoFocus
+          slotProps={{
+            htmlInput: {
+              "data-testid": "project-name-input",
+            },
+          }}
         />
         <Box
           sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 3 }}
         >
-          <Button variant="outlined" onClick={handleClose}>
+          <Button
+            variant="outlined"
+            onClick={handleClose}
+            data-testid="cancel-create-project-button"
+          >
             Cancel
           </Button>
-          <Button variant="contained" onClick={handleCreate}>
+          <Button
+            variant="contained"
+            onClick={handleCreate}
+            data-testid="create-project-button"
+          >
             Create Project
           </Button>
         </Box>
