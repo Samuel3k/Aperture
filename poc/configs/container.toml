@@ -1,0 +1,9 @@
+image = "aperture:0.5"
+
+memory = 999999999 # should be overriden by server
+cpus = 42 # same
+max_pids = 6942 # same
+
+[env]
+RUST_LOG = "debug"
+

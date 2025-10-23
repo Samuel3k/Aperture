@@ -2,17 +2,24 @@
 //! all configuration for aperture should be declarative,
 //! the dev stub will hardcode it all here
 
+use std::fmt::Debug;
 use std::fmt::Display;
 use std::path::Path;
+use std::path::PathBuf;
+use std::str::FromStr;
 
 use anyhow::Context;
 use anyhow::Result;
 use serde::Deserialize;
+use serde::Deserializer;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use tracing::debug;
+
+pub trait AbstractConfig: Clone + Serialize + DeserializeOwned + Debug + PartialEq {}
 
 /// universal config for aperture.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq)]
 pub struct Config {
     /// WS heartbeat timeout for all connections
     pub heartbeat_ms: u64,
@@ -75,11 +82,10 @@ impl Config {
     }
 }
 
+impl AbstractConfig for Config {}
+
 impl Default for Config {
     fn default() -> Self {
-        #[cfg(not(debug_assertions))]
-        panic!("release versions should not use default config!");
-
         Config {
             heartbeat_ms: 5000,
             revoke_thresh: 3,
@@ -104,7 +110,7 @@ impl Display for Version {
 }
 
 /// read some config from a declarative config file
-pub fn read_config_file<'a, C: DeserializeOwned>(path: &Path) -> Result<C> {
+pub fn read_config_file<C: DeserializeOwned>(path: &Path) -> Result<C> {
     if !path.exists() {
         return Err(anyhow::anyhow!("config file {:?} does not exist", path));
     }
@@ -131,4 +137,51 @@ pub fn create_default_config_file<C: Serialize + Default>(path: &Path) -> Result
         .context("Could not serialize the config to toml.")?;
     std::fs::write(path, toml).context("Could not write the config file to disk.")?;
     Ok(())
+}
+
+pub fn try_detect_conf_path(env_var: &str, file_name: &str) -> Option<PathBuf> {
+    match std::env::var(env_var) {
+        Ok(s) => match PathBuf::from_str(&s) {
+            Ok(path) => {
+                debug!("config file found: {}", path.display());
+                return Some(path);
+            }
+            Err(e) => debug!("could not parse config var {s:?}: {e:?}"),
+        },
+        Err(e) => debug!("no environment variable for config path found: {e:?}"),
+    }
+
+    match std::env::var("HOME") {
+        Ok(home) => {
+            let default_path = PathBuf::from_str(&home)
+                .expect("misleading home variable")
+                .join(".config")
+                .join("aperture")
+                .join(format!("{file_name}.toml"));
+            if default_path.is_file() {
+                debug!("config file found: {}", default_path.display());
+                return Some(default_path);
+            } else {
+                debug!("no file found at {}", default_path.display());
+            }
+        }
+        Err(e) => debug!("no home variable?? {e:?}"),
+    }
+
+    None
+}
+
+pub fn validate_identifier<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let s = String::deserialize(deserializer)?;
+    let re = regex::Regex::new(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$").unwrap();
+    if re.is_match(&s) {
+        Ok(s)
+    } else {
+        Err(serde::de::Error::custom(
+            "invalid identifier: must match [a-zA-Z0-9][a-zA-Z0-9_.-]*",
+        ))
+    }
 }

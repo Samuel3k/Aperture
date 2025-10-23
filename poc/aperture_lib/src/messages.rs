@@ -3,48 +3,49 @@
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::config::Features;
-use crate::config::Version;
 use crate::session::SessionSummary;
 use crate::token::AuthToken;
+use crate::token::ClientId;
 use crate::token::ConnectionId;
-use crate::token::IdempKey;
-use crate::token::ProjectId;
 use crate::token::SerialId;
+use crate::token::SessionId;
+use crate::token::UserId;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "t")]
 pub enum ClientToServer {
     #[serde(rename = "client_hello")]
     ClientHello {
-        client_version: Version,
-        features: Vec<Features>,
-        #[serde(default)]
-        idemp: Option<IdempKey>,
-        #[serde(default)]
-        req_id: Option<SerialId>,
+        // client_version: Version,
+        client_id: ClientId,
+        // features: Vec<Features>,
+        // #[serde(default)]
+        // idemp: Option<IdempKey>,
+        // #[serde(default)]
+        // req_id: Option<SerialId>,
     },
 
     #[serde(rename = "authenticate")]
-    Authenticate { access: AuthToken },
+    Authenticate { access: AuthToken, user_id: UserId },
 
     #[serde(rename = "heartbeat")]
-    Heartbeat {
-        #[serde(default)]
-        req_id: Option<SerialId>,
-    },
+    Heartbeat, // {
 
-    #[serde(rename = "create_or_attach")]
-    CreateOrAttach {
-        project_ref: ProjectId,
+    #[serde(rename = "request_sessions")]
+    RequestSessions,
+
+    #[serde(rename = "create")]
+    Create {
         /// a declarative config template for the new session,
         /// can specify image + image config
-        #[serde(default)]
-        template: Option<String>,
-        #[serde(default)]
-        idemp: Option<IdempKey>,
-        #[serde(default)]
-        req_id: Option<SerialId>,
+        template: String,
+        name: String,
+        req_id: SerialId,
+    },
+    #[serde(rename = "attach")]
+    ConnectToSession {
+        session_id: SessionId,
+        req_id: SerialId,
     },
 }
 
@@ -54,21 +55,27 @@ pub enum ServerToClient {
     #[serde(rename = "server_hello")]
     ServerHello {
         connection_id: ConnectionId,
-        capabilities: Vec<Features>,
+        // capabilities: Vec<Features>,
         heartbeat_ms: u64,
     },
 
-    #[serde(rename = "sessions")]
-    Sessions { items: Vec<SessionSummary> },
+    #[serde(rename = "authorise")]
+    Authorise { success: bool },
 
     #[serde(rename = "heartbeat_ack")]
-    HeartbeatAck {},
+    HeartbeatAck,
+
+    #[serde(rename = "available_sessions")]
+    AvailableSessions { items: Vec<SessionSummary> },
 
     #[serde(rename = "session_ready")]
     SessionReady {
-        session_id: String,
-        sat: String,
-        capabilities: Vec<Features>,
+        session_id: SessionId,
+        url: String,
+        sat: AuthToken,
+        heartbeat: u64,
+        resp_id: SerialId,
+        // capabilities: Vec<Features>,
     },
 
     #[serde(rename = "error")]

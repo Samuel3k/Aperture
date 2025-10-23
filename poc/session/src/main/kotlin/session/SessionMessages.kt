@@ -4,14 +4,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal sealed interface Request {
-    val seq: Int
-}
+internal sealed interface Request {}
+
 
 @SerialName("lsp")
 @Serializable
 internal sealed interface LspRequest : Request {
-    val language: String
+    val seq: Int
     val isVirtualFile: Boolean
 }
 
@@ -19,11 +18,18 @@ internal sealed interface LspRequest : Request {
 @Serializable
 internal data class LspDefinitionRequest(
     override val seq: Int,
-    override val language: String,
     override val isVirtualFile: Boolean,
     val varName: String,
     val path: String,
 ) : LspRequest
+
+@SerialName("attach")
+@Serializable
+internal data class AttachRequest(
+    val client_id: Long,
+    val sat: Long,
+) : Request
+
 
 /*
  *
@@ -33,6 +39,7 @@ internal data class LspDefinitionRequest(
 @SerialName("file")
 @Serializable
 internal sealed interface FileRequest : Request {
+    val seq: Int
     val path : String
 }
 
@@ -58,10 +65,10 @@ internal data class RemoveFromFile(
 @Serializable
 internal data class CreateFileRequest(
     override val seq: Int,
-    override val path: String,
+    override val path: String = "./",
     val name: String,
     val initContent: String,
-    val virtual: Boolean
+    val virtual: Boolean = false
 ) : FileRequest
 
 @SerialName("file.open")
@@ -90,12 +97,27 @@ internal data class FileSyncRequest(
  * Responses
  *
  */
+
+@Serializable
 internal sealed interface Response {
     val seq: Int
 }
 
+@SerialName("generic")
 @Serializable
 internal data class GenericResponse(
     override val seq: Int,
     val content: String
-) : Response
+) : Response {
+    val t = "generic"
+}
+
+@SerialName("error")
+@Serializable
+internal data class ErrorResponse(
+    override val seq: Int,
+    val code: String,
+    val message: String
+) : Response {
+    val t = "error"
+}

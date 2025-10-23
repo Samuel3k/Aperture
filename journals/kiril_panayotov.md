@@ -52,3 +52,22 @@ teammates and especially with Andreas Tsatsanis, and we agreed to write the
 microkernel for the session in Kotlin. During week 6 I will write the microkernel,
 and we will try our first integration. I believe we have strong positives with our
 custom transportation layer as it will allow for communication over stdio AND sockets.
+
+# Week 6
+
+During week 6 I made a basic pseudo-LSP feature that finds locations of variable
+declarations. More importantly, I made the session microkernel on Kotlin. It 
+acts as a websocket server that user KSerializer to deserialize received packages
+requests and supports sequential-number-based request/response matching. It synchronises
+over the file system of the docker container it will be running it by using Coroutines
+to regularly commit all file changes to it. It also does that on the session end. 
+Additionally, I wrote tests to test those features.
+
+# Week 7
+
+We worked on writing the report and submitting it. I wrote several sections of the report.
+I also explored together with Daniel how to do CRDTs. Lucky for us there was a lecture 
+about them that he attended. After this we discussed more on how to integrate each subsystem. 
+I believe this will be the general goal of the upcoming weeks before the final Swan release. 
+So far, Andreas has recreated the entire orchestrating server, the client is working well and we 
+will be hopefully demonstrating how multiple parties edit the files at the same time.
