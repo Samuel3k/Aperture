@@ -16,7 +16,7 @@ internal class Session(
 ) {
     private val plugins = mutableListOf<Plugin>()
     private val supportedLSPs = mutableMapOf<String, LspPort>()
-    val connections = Collections.synchronizedList<WebSocketServerSession>(ArrayList())
+    val connections: MutableList<WebSocketServerSession> = Collections.synchronizedList(ArrayList())
 
     init {
         supportedLSPs.run {

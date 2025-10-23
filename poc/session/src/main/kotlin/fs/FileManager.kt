@@ -1,11 +1,11 @@
 package fs
 
-import io.ktor.server.websocket.WebSocketServerSession
-import io.ktor.websocket.Frame
+import BASE_FOLDER
+import io.ktor.server.websocket.*
+import io.ktor.websocket.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.serialization.json.Json
 import session.*
 import java.io.File
 
@@ -49,7 +49,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                         return GenericResponse(seq, "Virtual file created")
                     }
 
-                    val response = if (createFsFile(path, name)) "File created" else "File already exists"
+                    val response = if (createFsFile(path, name, initContent)) "File created" else "File already exists"
                     println(response)
                     println("Existing files")
                     openedFiles.forEach {
@@ -90,7 +90,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
 
         if (openedFiles[path] == null) {
             println("opening file")
-            openedFiles[path] = ActiveFile.fromPath(path, fileOpDelay)
+            openedFiles[path] = ActiveFile.fromPath("$BASE_FOLDER/$path", fileOpDelay)
         }
 
         return openedFiles[path]!! as ActiveFile
@@ -117,12 +117,12 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
      */
     suspend fun createFsFile(path: String, name: String, initContent: String? = null): Boolean {
         val pathname = "$path/$name"
-        val file = File(pathname)
+        val file = File("$BASE_FOLDER/$pathname")
         val success = file.createNewFile()
 
         if (success) {
-            openFsFile(pathname)
             if (initContent != null) file.writeText(initContent)
+            openFsFile(pathname)
         }
 
         return success

@@ -18,7 +18,10 @@ import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
+import java.io.File
 import kotlin.time.Duration.Companion.seconds
+
+internal const val BASE_FOLDER = "aperture-project"
 
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
@@ -26,6 +29,12 @@ fun main() {
     val fileManager = FileManager()
     val authorisedClients = HashSet<Long>()
     val session = Session(fileManager, authorisedClients)
+
+    val folder = File(BASE_FOLDER)
+
+    println("folder check")
+    if (!folder.exists()) if (folder.mkdirs()) println("created base folder") else println("failed")
+    else println("already exists")
 
     val server = embeddedServer(Netty, port = 8080) {
         install(WebSockets) {
