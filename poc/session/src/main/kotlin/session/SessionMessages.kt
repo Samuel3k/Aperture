@@ -12,6 +12,7 @@ internal sealed interface Request {}
 internal sealed interface LspRequest : Request {
     val seq: Int
     val isVirtualFile: Boolean
+    val path: String
 }
 
 @SerialName("lsp.definition")
@@ -19,8 +20,8 @@ internal sealed interface LspRequest : Request {
 internal data class LspDefinitionRequest(
     override val seq: Int,
     override val isVirtualFile: Boolean,
+    override val path: String,
     val varName: String,
-    val path: String,
 ) : LspRequest
 
 @SerialName("attach")

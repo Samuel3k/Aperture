@@ -1,14 +1,13 @@
 package session
 
 import fs.FileManager
-import io.ktor.server.websocket.WebSocketServerSession
-import io.ktor.util.toLowerCasePreservingASCIIRules
+import io.ktor.server.websocket.*
 import lsp.JavaLsHybrid
 import lsp.LspPort
 import plugin.Plugin
 import java.io.File
 import java.net.URLClassLoader
-import java.util.Collections
+import java.util.*
 
 internal class Session(
     val fileManager: FileManager,
@@ -28,10 +27,9 @@ internal class Session(
         when (request) {
             is FileRequest -> return fileManager.handle(request, connections)
             is LspRequest -> {
-                if (!supportedLSPs.contains(request.language.toLowerCasePreservingASCIIRules()))
-                    return GenericResponse(request.seq, "Language not supported")
-
-                return supportedLSPs[request.language]!!.handle(request)
+                val ext = request.path.substring(request.path.lastIndexOf("."))
+                return supportedLSPs[ext]?.handle(request) ?:
+                    GenericResponse(request.seq, "Language not supported")
             }
             is AttachRequest -> {
                 val envSat: Long = 69L
