@@ -10,6 +10,7 @@ import React, { useEffect, useState } from "react";
 import { FileSystemNode } from "../../../types/FileSystem";
 import apiClient from "../../../utils/api/ApiClientFactory";
 import { DevPanel } from "../DevPanel";
+import CreateNodeDialog from "./CreateNodeDialog";
 
 interface FileSystemProps {
   onSetActiveFile: (node: FileSystemNode) => void;
@@ -38,6 +39,12 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
   const [items, setItems] = useState<FileSystemNode[]>([]);
   const [selectedNodePath, setSelectedNodePath] = useState<string | null>(null);
 
+  // State for dialogs
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createDialogType, setCreateDialogType] = useState<
+    "file" | "directory"
+  >("file");
+
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
@@ -65,11 +72,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
     };
   }, []);
 
-  const handleCreate = (type: "file" | "directory") => {
-    // TODO: Dedicated UI
-    const nodeName = prompt(`Enter ${type} name:`);
-    if (!nodeName) return;
-
+  const handleCreate = (nodeName: string) => {
     const parent =
       selectedNodePath &&
       findNode(items, selectedNodePath)?.type === "directory"
@@ -77,21 +80,19 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
         : "";
     const newPath = parent ? `${parent}/${nodeName}` : nodeName;
 
-    apiClient.createFileSystemNode(newPath, type).catch(console.error);
+    apiClient
+      .createFileSystemNode(newPath, createDialogType)
+      .catch(console.error);
   };
 
   const handleDelete = () => {
     if (!selectedNodePath) {
-      alert("Please select a file or folder to delete.");
+      enqueueSnackbar("Please select a file or folder to delete.", {
+        variant: "info",
+      });
       return;
     }
-
-    if (
-      // TODO: Dedicated UI
-      window.confirm(`Are you sure you want to delete ${selectedNodePath}?`)
-    ) {
-      apiClient.deleteFileSystemNode(selectedNodePath).catch(console.error);
-    }
+    apiClient.deleteFileSystemNode(selectedNodePath).catch(console.error);
   };
 
   const handleNodeSelect = (
@@ -106,6 +107,11 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
         onSetActiveFile(node);
       }
     }
+  };
+
+  const openCreateDialog = (type: "file" | "directory") => {
+    setCreateDialogType(type);
+    setCreateDialogOpen(true);
   };
 
   return (
@@ -123,14 +129,14 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
           <IconButton
             title="New File"
             size="small"
-            onClick={() => handleCreate("file")}
+            onClick={() => openCreateDialog("file")}
           >
             <NoteAddIcon />
           </IconButton>
           <IconButton
             title="New Folder"
             size="small"
-            onClick={() => handleCreate("directory")}
+            onClick={() => openCreateDialog("directory")}
           >
             <CreateNewFolderIcon />
           </IconButton>
@@ -145,6 +151,13 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
         getItemLabel={(item) => item.name}
         getItemChildren={(item) => item.children ?? []}
         onSelectedItemsChange={handleNodeSelect}
+      />
+
+      <CreateNodeDialog
+        open={createDialogOpen}
+        type={createDialogType}
+        onClose={() => setCreateDialogOpen(false)}
+        onCreate={handleCreate}
       />
     </DevPanel>
   );
