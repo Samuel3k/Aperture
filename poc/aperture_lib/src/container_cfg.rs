@@ -14,6 +14,7 @@ use tracing::warn;
 use crate::config::AbstractConfig;
 use crate::session::SessionSummary;
 use crate::token::AuthToken;
+use crate::token::UserId;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct UserContainerConfig {
@@ -53,18 +54,27 @@ pub struct UserContainerConfig {
     /// 0 or -1 implies unlimited, None to keep default
     #[serde(default)]
     pub max_pids: Option<usize>,
-    // in the future, the user should be able to mount files from the
-    // server onto the container fs.
-    //
-    // this can be used, for example, to let the users share files
-    // with other users, or use the same files across multiple sessions
-    // (for example one session in a linux container and another in a
-    // windows container, for testing)
-    //
-    // to implement this we will need access control lists on the server side,
-    // to check who can mount which directories,
-    // and prevent someone from mounting /etc/passwd to their container
-    // for example.
+
+    /// other users that can access this session
+    #[serde(default)]
+    pub allowlist: Vec<UserId>, /* in the future, the user should be able to mount files
+                                 * from the server onto
+                                 * the container fs.
+                                 *
+                                 * this can be used, for example, to let the users share
+                                 * files
+                                 * with other users, or use the same files across
+                                 * multiple sessions
+                                 * (for example one session in a linux container and
+                                 * another in a
+                                 * windows container, for testing)
+                                 *
+                                 * to implement this we will need access control lists
+                                 * on the server side,
+                                 * to check who can mount which directories,
+                                 * and prevent someone from mounting /etc/passwd to
+                                 * their container
+                                 * for example. */
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
