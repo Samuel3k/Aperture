@@ -46,10 +46,6 @@ const SessionSelection = () => {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
-  useEffect(() => {
-    apiClient.fetchSessions()
-      .catch((e) => enqueueSnackbar(e.toString(), { variant: "error" }))
-  }, [apiClient])
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -62,10 +58,13 @@ const SessionSelection = () => {
 
     setupListener();
 
+    apiClient.fetchSessions()
+      .catch((e: Error) => enqueueSnackbar(`Error when fetching sessions: ${e.message}`, { variant: "error" }))
+
     return () => {
       if (unlisten) unlisten();
     };
-  }, []);
+  }, [apiClient]);
 
 
   return (

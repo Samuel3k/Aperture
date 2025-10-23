@@ -95,7 +95,6 @@ export class MockApiClient implements ApiClient {
       ...s,
       id: s.id.toString(),
     }));
-    await new Promise((resolve) => setTimeout(resolve, 1000));
     await emit("available", JSON.stringify(mockSessionsSerialized));
 
     return Promise.resolve();
