@@ -70,12 +70,24 @@ impl SessionHandler {
         &mut self,
         user: &UserId,
         name: String,
+        in_project: Option<String>,
         cfg: &UserContainerConfig,
     ) -> SessionSummary {
         let info = SessionSummary::new(user.clone(), name, cfg);
         self.storage.sessions.insert(info.id, info.clone());
         self.storage.session_configs.insert(info.id, cfg.clone());
         self.storage.state = 1;
+        if let Some(proj) = &in_project
+            && let Some(p) = self.storage.projects.get_mut(proj)
+        {
+            p.sessions.insert(info.id);
+        } else {
+            tracing::error!(
+                "tried to add session {} to project {:?} but it doesn't exist",
+                info.name,
+                in_project
+            );
+        }
 
         info
     }

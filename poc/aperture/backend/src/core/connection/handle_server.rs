@@ -39,9 +39,8 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             url,
             sat,
             heartbeat,
-            resp_id,
         } => {
-            debug!("session ready! connect at {url}, id({session_id}) sat({sat}) resp_id={resp_id}");
+            debug!("session ready! connect at {url}, id({session_id}) sat({sat})");
             let mut sh = core.state.write().await;
             match sh.session.clone() {
                 SessionStatus::Nonexistent => {
@@ -77,6 +76,9 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
         }
         ServerToClient::AvailableSessions { items } => {
             core.events_tx.send(Event::AvailableSessions(items)).okay();
+        }
+        ServerToClient::AvailableProjects { items } => {
+            core.events_tx.send(Event::AvailableProjects(items)).okay();
         }
     }
 }
