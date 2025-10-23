@@ -1,7 +1,7 @@
 import "./Dev.css";
 
 import { javascript } from "@codemirror/lang-javascript";
-import { EditorView, hoverTooltip } from "@codemirror/view";
+import { drawSelection, EditorView, hoverTooltip } from "@codemirror/view";
 import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -12,11 +12,11 @@ import CodeMirror from "@uiw/react-codemirror";
 import React, { useMemo } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
-
 import { DevPanel } from "../../components/DevPanel";
 import { DevTerminal } from "../../components/DevTerminal";
 import { SideBarButton } from "../../components/SideBarButton";
 import apiClient from "../../utils/api/ApiClientFactory";
+
 
 const hoverExtension = hoverTooltip(async (view, pos, side) => {
   // Get the word at the hovered position
@@ -69,11 +69,7 @@ function Dev() {
           fontSize: "12px",
           fontFamily: '"JetBrains Mono", monospace',
           height: "100%",
-          backgroundColor: theme.palette.background.paper,
-        },
-        // Style the text content area
-        ".cm-content": {
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.palette.background.paper + " !important",
           color: theme.palette.text.primary,
         },
         // The gutter is the container for line numbers
@@ -103,6 +99,16 @@ function Dev() {
           color: "white",
           fontWeight: "bold",
         },
+        // Selection
+        '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
+        {
+          backgroundColor: "rgba(60, 151, 255, 0.4)",
+        },
+
+        // Make sure selection appears above active line
+        '.cm-selectionLayer': {
+          zIndex: 100,
+        },
       }),
     [theme]
   );
@@ -111,7 +117,8 @@ function Dev() {
     javascript({ jsx: true }),
     EditorView.lineWrapping,
     hoverExtension,
-    editorTheme,
+    drawSelection(),
+    editorTheme
   ];
 
   return (
@@ -164,14 +171,14 @@ function Dev() {
               <Panel defaultSize={80}>
                 <PanelGroup direction="vertical">
                   <Panel minSize={10} className="Panel" defaultSize={70}>
-                    <DevPanel>
+                    {/* <DevPanel> */}
                       <CodeMirror
                         value={code}
                         height="100%"
                         extensions={extensions}
                         onChange={onChange}
                       />
-                    </DevPanel>
+                    {/* </DevPanel> */}
                   </Panel>
                   <PanelResizeHandle />
                   <Panel minSize={10} defaultSize={30}>
