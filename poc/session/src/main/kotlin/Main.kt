@@ -1,5 +1,4 @@
 import fs.FileManager
-import session.ApertureJson.json
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -7,17 +6,18 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
-import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import session.ApertureJson.json
 import session.ErrorResponse
 import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
-import java.lang.Exception
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {
@@ -44,38 +44,39 @@ fun main() {
             webSocket("/session") {
                 // send("You are connected to WebSocket!")
 
-                val job = launch {
-                    sharedFlow.collect { message ->
-                        when (message) {
-                            is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
-                            is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
+                supervisorScope {
+                    val job = launch {
+                        sharedFlow.collect { message ->
+                            when (message) {
+                                is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
+                                is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
+                            }
                         }
                     }
-                }
 
-                val savingJob = launch {
+                    val savingJob = launch {
+                        try {
+                            while (true) {
+                                delay(2.5.seconds)
+                                session.fileManager.commitActiveFiles()
+                            }
+                        } catch (e: Exception) {}
+                    }
+
                     try {
-                        while (true) {
-                            delay(2.5.seconds)
-                            session.fileManager.commitActiveFiles()
+                        for (frame in incoming) {
+                            if (frame is Frame.Text) {
+                                val request = json.decodeFromString<Request>(frame.readText())
+                                val response = session.processRequest(request)
+                                messageResponseFlow.emit(response)
+                            }
                         }
-                    } catch (e: Exception) {}
-                }
-
-                runCatching {
-                    incoming.consumeEach { frame ->
-                        if (frame is Frame.Text) {
-                            println("received ${frame.readText()}")
-                            val request = json.decodeFromString<Request>(frame.readText())
-                            val response = session.processRequest(request)
-                            messageResponseFlow.emit(response)
-                        }
+                    } catch (e: Exception) {
+                        println("WebSocket exception: ${e.localizedMessage}")
+                    } finally {
+                        job.cancelAndJoin()
+                        savingJob.cancelAndJoin()
                     }
-                }.onFailure { exception ->
-                    println("WebSocket exception: ${exception.localizedMessage}")
-                }.also {
-                    job.cancel()
-                    savingJob.cancel()
                 }
             }
         }
