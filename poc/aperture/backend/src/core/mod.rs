@@ -221,13 +221,13 @@ impl Core {
     }
 
     /// attach => client connects to the session inside the container
-    pub async fn session_attach(&self) -> String {
+    pub async fn session_attach(&self) -> Result<String, String> {
         match &self.state.read().await.session {
             SessionStatus::Nonexistent => {
-                "cannot connect to session: no session exists".into()
+                Err("cannot connect to session: no session exists".into())
             }
             SessionStatus::Connected {} => {
-                "cannot connect to session: already connected".into()
+                Err("cannot connect to session: already connected".into())
             }
             SessionStatus::Nonconnected { sat, url } => {
                 self.run_session.send(true).okay();
@@ -239,9 +239,14 @@ impl Core {
                     .await
                     .okay();
 
-                url.clone()
+                Ok(url.clone())
             }
         }
+    }
+
+    pub async fn detach_session(&self) {
+        self.state.write().await.session = SessionStatus::Nonexistent;
+        self.run_session.send(false).okay();
     }
 
     pub fn shutdown(&self) {

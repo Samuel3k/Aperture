@@ -1,4 +1,4 @@
-image = "aperture:0.4"
+image = "aperture:0.5"
 
 memory = 999999999 # should be overriden by server
 cpus = 42 # same
