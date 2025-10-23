@@ -19,6 +19,27 @@ const createLocalStorageMock = () => {
   };
 };
 
+// Mock method for CodeMirror
+if (typeof window !== 'undefined') {
+  Range.prototype.getBoundingClientRect = vi.fn(() => ({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    toJSON: () => ({}),
+  }));
+
+  Range.prototype.getClientRects = vi.fn(() => ({
+    item: () => null,
+    length: 0,
+    [Symbol.iterator]: vi.fn(),
+  }));
+}
+
 /// Apply mock to ALL tests
 beforeEach(() => {
   vi.stubGlobal("localStorage", createLocalStorageMock());

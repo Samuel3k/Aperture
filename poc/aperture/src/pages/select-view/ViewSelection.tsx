@@ -6,8 +6,8 @@ import HomeIcon from "@mui/icons-material/Home";
 import { Box, Grid } from "@mui/material";
 import { useNavigate } from "react-router";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
-import { SideBarButton } from "../../components/SideBarButton";
+import { AvatarMenu } from "../../components/general/AvatarMenu";
+import { SideBarButton } from "../../components/general/SideBarButton";
 import { ViewCard } from "./ViewCard";
 
 const views = [

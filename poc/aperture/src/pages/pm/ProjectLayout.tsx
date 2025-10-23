@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { Outlet } from "react-router";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
+import { AvatarMenu } from "../../components/general/AvatarMenu";
 import { ProjectSidebar } from "./ProjectSidebar";
 
 const ProjectLayout = () => {

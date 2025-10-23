@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, Mock, test, vi } from "vitest";
 
-import { AvatarMenu } from "../../components/AvatarMenu";
+import { AvatarMenu } from "../../components/general/AvatarMenu";
 import apiClient from "../../utils/api/ApiClientFactory";
 
 // --- Mocks ---

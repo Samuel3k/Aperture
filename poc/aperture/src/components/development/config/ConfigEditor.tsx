@@ -9,7 +9,7 @@ import { Alert,Box, Button, Snackbar, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Editor from "react-simple-code-editor";
 
-import { DevPanel } from "./DevPanel";
+import { DevPanel } from "../DevPanel";
 
 
 function lineNumbers(code: string) {

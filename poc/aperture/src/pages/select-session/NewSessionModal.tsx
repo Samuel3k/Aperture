@@ -3,7 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 import { useState } from "react";
 
-import { ConfigEditor } from "../../components/ConfigEditor";
+import { ConfigEditor } from "../../components/development/config/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { SessionConfig } from "../../types/Session";
 
