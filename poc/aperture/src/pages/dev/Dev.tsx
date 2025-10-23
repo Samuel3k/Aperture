@@ -119,7 +119,6 @@ function Dev() {
     hoverExtension,
     dracula,
     drawSelection(),
-
     editorTheme
   ];
 
@@ -173,14 +172,16 @@ function Dev() {
               <Panel defaultSize={80}>
                 <PanelGroup direction="vertical">
                   <Panel minSize={10} className="Panel" defaultSize={70}>
-                    {/* <DevPanel> */}
+                    <DevPanel>
+                    <Box sx={{ height: "100%", overflow: "scroll" }}>
                       <CodeMirror
                         value={code}
                         height="100%"
                         extensions={extensions}
                         onChange={onChange}
                       />
-                    {/* </DevPanel> */}
+                      </Box>
+                    </DevPanel>
                   </Panel>
                   <PanelResizeHandle />
                   <Panel minSize={10} defaultSize={30}>
