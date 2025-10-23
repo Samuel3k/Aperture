@@ -71,10 +71,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     connections.forEach {
                         it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
                     }
-                    return GenericResponse(
-                        request.seq,
-                        "Text range [$startOffset, $endOffset] removed"
-                    )
+                    return GenericResponse(request.seq, "Text range [$startOffset, $endOffset] removed")
                 }
                 is CreateFileRequest -> with(request) {
                     println("creating file")
@@ -82,9 +79,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                         createVirtualFile("$path/$name", initContent)
                         println("Virtual file created")
                         println("Existing files")
-                        openedFiles.forEach {
-                            println("${it.key}: ${it.value.path}")
-                        }
+                        openedFiles.forEach { println("${it.key}: ${it.value.path}") }
                         return GenericResponse(seq, "Virtual file created")
                     }
 

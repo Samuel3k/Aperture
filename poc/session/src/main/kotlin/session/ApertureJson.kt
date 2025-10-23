@@ -17,6 +17,9 @@ internal object ApertureJson {
                 subclass(RemoveFromFile::class)
                 subclass(CreateFileRequest::class)
                 subclass(OpenFileRequest::class)
+                subclass(AttachRequest::class)
+                subclass(LspDefinitionRequest::class)
+                subclass(ExecuteCommandRequest::class)
             }
 
             polymorphic(Response::class) {

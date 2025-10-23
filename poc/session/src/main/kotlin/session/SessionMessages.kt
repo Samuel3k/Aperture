@@ -31,6 +31,24 @@ internal data class AttachRequest(
     val sat: Long,
 ) : Request
 
+/*
+ *
+ * EXECUTE
+ *
+ *
+ */
+@SerialName("execute")
+@Serializable
+internal sealed interface ExecuteRequest : Request {
+    val seq: Int
+}
+
+@SerialName("execute.command")
+@Serializable
+internal data class ExecuteCommandRequest(
+    override val seq: Int,
+    val command: String
+) : ExecuteRequest
 
 /*
  *
