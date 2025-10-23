@@ -6,11 +6,50 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.serialization.Serializable
 import session.*
 import java.io.File
 
 internal class FileManager(private val fileOpDelay: Long = 0) {
     private val openedFiles = mutableMapOf<String, ApertureFile>()
+
+    @Serializable
+    internal data class FileSystemNode(
+        val path: String,
+        val name: String,
+        val type: String,
+        val children: List<FileSystemNode>?
+    )
+
+    private fun buildTree(root: File): FileSystemNode {
+        val absPath = root.canonicalPath
+        val nodeType = if (root.isDirectory) "directory" else "file"
+
+        return if (root.isDirectory) {
+            val childNodes = root.listFiles()
+                ?.sortedBy { it.name }
+                ?.map { buildTree(it) }
+                ?.toList()
+
+            FileSystemNode(
+                path = absPath,
+                name = root.name,
+                type = nodeType,
+                children = childNodes
+            )
+        } else {
+            FileSystemNode(
+                path = absPath,
+                name = root.name,
+                type = nodeType,
+                children = null
+            )
+        }
+    }
+
+    fun apertureFolderToJson(): String =
+        ApertureJson.json.encodeToString<FileSystemNode>(buildTree(File("aperture-project")))
+
 
     /**
      * Handle a File Request.
@@ -47,6 +86,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                             println("${it.key}: ${it.value.path}")
                         }
                         return GenericResponse(seq, "Virtual file created")
+                    }
+
+                    connections.forEach {
+                        it.send(Frame.Text(apertureFolderToJson()))
                     }
 
                     val response = if (createFsFile(path, name, initContent)) "File created" else "File already exists"
