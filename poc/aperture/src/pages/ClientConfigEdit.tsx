@@ -87,7 +87,7 @@ function ClientConfigEdit() {
       filters: [
         {
           name: "Config file",
-          extensions: ["conf"],
+          extensions: ["conf", "toml", ""],
         },
       ],
     });

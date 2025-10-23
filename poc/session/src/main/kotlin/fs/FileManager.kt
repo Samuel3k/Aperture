@@ -1,57 +1,123 @@
 package fs
 
+import BASE_FOLDER
+import io.ktor.server.websocket.*
+import io.ktor.websocket.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.serialization.Serializable
 import session.*
 import java.io.File
 
 internal class FileManager(private val fileOpDelay: Long = 0) {
     private val openedFiles = mutableMapOf<String, ApertureFile>()
 
+    @Serializable
+    internal data class FileSystemNode(
+        val path: String,
+        val name: String,
+        val type: String,
+        val children: List<FileSystemNode>?
+    )
+
+    private fun buildTree(root: File): FileSystemNode {
+        val absPath = root.canonicalPath
+        val nodeType = if (root.isDirectory) "directory" else "file"
+
+        return if (root.isDirectory) {
+            val childNodes = root.listFiles()
+                ?.sortedBy { it.name }
+                ?.map { buildTree(it) }
+                ?.toList()
+
+            FileSystemNode(
+                path = absPath,
+                name = root.name,
+                type = nodeType,
+                children = childNodes
+            )
+        } else {
+            FileSystemNode(
+                path = absPath,
+                name = root.name,
+                type = nodeType,
+                children = null
+            )
+        }
+    }
+
+    fun apertureFolderToJson(): String =
+        ApertureJson.json.encodeToString<FileSystemNode>(buildTree(File("aperture-project")))
+
+
     /**
      * Handle a File Request.
      */
-    suspend fun handle(request: FileRequest): GenericResponse {
-        when (request) {
-            is AddInFileRequest -> with(request) {
-                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
-                activeFile.addOperation(ApertureFile.Insertion(offset, content))
-                return GenericResponse(request.seq, activeFile.content)
-            }
-            is RemoveFromFile -> with(request) {
-                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
-                activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
-                return GenericResponse(
-                    request.seq,
-                    "Text range [$startOffset, $endOffset] removed"
-                )
-            }
-            is CreateFileRequest -> with(request) {
-                println("creating file")
-                if (virtual) {
-                    createVirtualFile("$path/$name", initContent)
-                    return GenericResponse(seq, "Virtual file created")
+    suspend fun handle(request: FileRequest, connections: List<WebSocketServerSession>): GenericResponse {
+        try {
+            when (request) {
+                is AddInFileRequest -> with(request) {
+                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    activeFile.addOperation(ApertureFile.Insertion(offset, content))
+                    connections.forEach {
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                    }
+                    return GenericResponse(request.seq, activeFile.content)
                 }
+                is RemoveFromFile -> with(request) {
+                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
+                    connections.forEach {
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                    }
+                    return GenericResponse(
+                        request.seq,
+                        "Text range [$startOffset, $endOffset] removed"
+                    )
+                }
+                is CreateFileRequest -> with(request) {
+                    println("creating file")
+                    if (virtual) {
+                        createVirtualFile("$path/$name", initContent)
+                        println("Virtual file created")
+                        println("Existing files")
+                        openedFiles.forEach {
+                            println("${it.key}: ${it.value.path}")
+                        }
+                        return GenericResponse(seq, "Virtual file created")
+                    }
 
-                val response = if (createFsFile(path, name)) "File created" else "File already exists"
-                return GenericResponse(seq, response)
+                    connections.forEach {
+                        it.send(Frame.Text(apertureFolderToJson()))
+                    }
+
+                    val response = if (createFsFile(path, name, initContent)) "File created" else "File already exists"
+                    println(response)
+                    println("Existing files")
+                    openedFiles.forEach {
+                        println("${it.key}: ${it.value.path}")
+                    }
+                    return GenericResponse(seq, response)
+                }
+                is OpenFileRequest -> with(request) {
+                    println("opening file")
+                    openFsFile(path)
+                    return GenericResponse(seq, "File opened")
+                }
+                is CloseFileRequest -> with(request) {
+                    println("closing file")
+                    closeFile(path)
+                    return GenericResponse(seq, "File closed")
+                }
+                is FileSyncRequest -> with(request) {
+                    println("reading file")
+                    val fileInQuestion = openedFiles[request.path] ?: return GenericResponse(seq, "File not opened")
+                    return GenericResponse(seq, fileInQuestion.content)
+                }
             }
-            is OpenFileRequest -> with(request) {
-                println("opening file")
-                openFsFile(path)
-                return GenericResponse(seq, "File opened")
-            }
-            is CloseFileRequest -> with(request) {
-                println("closing file")
-                closeFile(path)
-                return GenericResponse(seq, "File closed")
-            }
-            is FileSyncRequest -> with(request) {
-                println("reading file")
-                val fileInQuestion = openedFiles[request.path] ?: return GenericResponse(seq, "File not opened")
-                return GenericResponse(seq, fileInQuestion.content)
-            }
+        } catch (e: Exception) {
+            return GenericResponse(request.seq, "Something failed: ${e.localizedMessage}")
         }
     }
 
@@ -65,8 +131,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         if (path.startsWith(VIRT_PSEUDO_ROOT))
             throw IllegalArgumentException("Attempted to load an Aperture virtual file")
 
-        if (openedFiles[path] == null)
-            openedFiles[path] = ActiveFile.fromPath(path, fileOpDelay)
+        if (openedFiles[path] == null) {
+            println("opening file")
+            openedFiles[path] = ActiveFile.fromPath("$BASE_FOLDER/$path", fileOpDelay)
+        }
 
         return openedFiles[path]!! as ActiveFile
     }
@@ -92,12 +160,12 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
      */
     suspend fun createFsFile(path: String, name: String, initContent: String? = null): Boolean {
         val pathname = "$path/$name"
-        val file = File(pathname)
+        val file = File("$BASE_FOLDER/$pathname")
         val success = file.createNewFile()
 
         if (success) {
-            openFsFile(pathname)
             if (initContent != null) file.writeText(initContent)
+            openFsFile(pathname)
         }
 
         return success
