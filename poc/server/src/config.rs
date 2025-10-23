@@ -4,12 +4,13 @@ use core::default::Default;
 use std::path::PathBuf;
 use std::str::FromStr;
 
+use aperture_lib::config::AbstractConfig;
 use aperture_lib::config::Config;
 use aperture_lib::container_cfg::ServerContainerConfig;
 use serde::Deserialize;
 use serde::Serialize;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ServerConfig {
     /// listen on address (e.g. 127.0.0.1)
     pub addr: String,
@@ -28,6 +29,8 @@ pub struct ServerConfig {
     /// all the details about containers
     pub container_cfg: ServerContainerConfig,
 }
+
+impl AbstractConfig for ServerConfig {}
 
 impl Default for ServerConfig {
     fn default() -> Self {

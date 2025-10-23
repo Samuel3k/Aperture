@@ -11,10 +11,11 @@ use serde::Serialize;
 use tracing::error;
 use tracing::warn;
 
+use crate::config::AbstractConfig;
 use crate::session::SessionSummary;
 use crate::token::AuthToken;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct UserContainerConfig {
     /// allow the user to choose from a predefined list of images,
     /// which must include
@@ -66,7 +67,7 @@ pub struct UserContainerConfig {
     // for example.
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ServerContainerConfig {
     /// available images the user can choose from
     pub images: Vec<String>,
@@ -120,6 +121,9 @@ pub struct ServerContainerConfig {
     // - available tools -> potentially also how to install them?
     // - healthcheck [`bollard_stubs::models::HealthConfig`]
 }
+
+impl AbstractConfig for UserContainerConfig {}
+impl AbstractConfig for ServerContainerConfig {}
 
 pub fn combine(
     user_cfg: UserContainerConfig,

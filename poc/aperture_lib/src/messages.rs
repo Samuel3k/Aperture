@@ -18,7 +18,6 @@ pub enum ClientToServer {
     ClientHello {
         // client_version: Version,
         client_id: ClientId,
-        user_id: UserId,
         // features: Vec<Features>,
         // #[serde(default)]
         // idemp: Option<IdempKey>,
@@ -27,7 +26,7 @@ pub enum ClientToServer {
     },
 
     #[serde(rename = "authenticate")]
-    Authenticate { access: AuthToken },
+    Authenticate { access: AuthToken, user_id: UserId },
 
     #[serde(rename = "heartbeat")]
     Heartbeat, // {

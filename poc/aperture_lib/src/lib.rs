@@ -11,6 +11,7 @@ pub mod messages;
 pub mod projects;
 pub mod session;
 pub mod token;
+pub mod seq;
 
 /// shorthand for generating new (non-)random token
 pub fn token() -> Token {

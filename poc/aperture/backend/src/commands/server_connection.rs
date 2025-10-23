@@ -20,13 +20,6 @@ pub async fn available_sessions(state: State<'_, AppState>) -> Result<(), ()> {
     Ok(())
 }
 
-/// attaches the client to the currently requested session
-/// Ok -> string is the url of the session
-/// Err -> just a text error, see core.session_attach
-#[tauri::command(async)]
-pub async fn attach(state: State<'_, AppState>) -> Result<String, String> {
-    state.core.session_attach().await
-}
 
 #[tauri::command(async)]
 pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
@@ -40,12 +33,6 @@ pub async fn connect_to_session(
     id: SessionId,
 ) -> Result<(), ()> {
     state.core.request_session(id).await;
-    Ok(())
-}
-
-#[tauri::command(async)]
-pub async fn detach_session(state: State<'_, AppState>) -> Result<(), ()> {
-    state.core.detach_session().await;
     Ok(())
 }
 

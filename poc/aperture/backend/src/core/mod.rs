@@ -5,6 +5,7 @@ use std::time::Duration;
 use anyhow::anyhow;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
+use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
@@ -81,7 +82,7 @@ pub struct Core {
     session_connection_settings: watch::Sender<Settings>,
 
     // request-response matching
-    pub seq: SerialId,
+    pub seq: MonotonicSeq,
     /// a req-resp map for communication with the session
     pub seshrm:
         Arc<RwLock<BTreeMap<SerialId, oneshot::Sender<anyhow::Result<SessionToClient>>>>>,
@@ -127,7 +128,7 @@ impl Core {
             run_session,
             server_connection_settings,
             session_connection_settings,
-            seq: token().0,
+            seq: MonotonicSeq::new(26082004),
             seshrm: Arc::new(RwLock::new(BTreeMap::new())),
             spawner,
         });
@@ -194,7 +195,6 @@ impl Core {
         self.run_server.send(true).okay();
         self.server_outbound_tx
             .send(ClientToServer::ClientHello {
-                user_id: self.state.read().await.config.user_id.clone(),
                 client_id: self.state.read().await.client_id,
             })
             .await
@@ -205,7 +205,10 @@ impl Core {
     pub async fn auth(&self) {
         let token = self.state.read().await.config.auth_token;
         self.server_outbound_tx
-            .send(ClientToServer::Authenticate { access: token })
+            .send(ClientToServer::Authenticate {
+                user_id: self.state.read().await.config.user_id.clone(),
+                access: token,
+            })
             .await
             .okay();
     }

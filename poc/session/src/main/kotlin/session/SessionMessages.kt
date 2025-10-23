@@ -11,7 +11,6 @@ internal sealed interface Request {}
 @Serializable
 internal sealed interface LspRequest : Request {
     val seq: Int
-    val language: String
     val isVirtualFile: Boolean
 }
 
@@ -19,7 +18,6 @@ internal sealed interface LspRequest : Request {
 @Serializable
 internal data class LspDefinitionRequest(
     override val seq: Int,
-    override val language: String,
     override val isVirtualFile: Boolean,
     val varName: String,
     val path: String,

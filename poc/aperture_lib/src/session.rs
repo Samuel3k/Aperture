@@ -19,7 +19,6 @@ pub enum ClientToSession {
     #[serde(rename = "lsp.definition")]
     LspDefinitionRequest {
         seq: SerialId,
-        language: String,
         #[serde(rename = "isVirtualFile")]
         is_virtual_file: bool,
         #[serde(rename = "varName")]

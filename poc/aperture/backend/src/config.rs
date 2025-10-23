@@ -1,5 +1,6 @@
 //! client side config
 
+use aperture_lib::config::AbstractConfig;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::token;
 use aperture_lib::token::AuthToken;
@@ -31,6 +32,8 @@ pub struct ClientConfig {
     /// user from crashing their own system by loading a huge file
     pub max_file_size: Option<usize>,
 }
+
+impl AbstractConfig for ClientConfig {}
 
 impl Default for ClientConfig {
     fn default() -> Self {

@@ -9,8 +9,8 @@ use std::fmt::Display;
 use std::fmt::Formatter;
 use std::path::PathBuf;
 
+use aperture_lib::config::AbstractConfig;
 use aperture_lib::config::Config;
-use serde::de::DeserializeOwned;
 use serde::Serialize;
 
 #[derive(Debug)]
@@ -24,7 +24,7 @@ pub enum FeError {
 }
 
 #[derive(Debug, Serialize)]
-pub struct ConfigEditSession<C: Serialize + DeserializeOwned + PartialEq> {
+pub struct ConfigEditSession<C: AbstractConfig> {
     /// path to the original config file
     pub config_path: PathBuf,
     /// original config content
@@ -34,7 +34,7 @@ pub struct ConfigEditSession<C: Serialize + DeserializeOwned + PartialEq> {
     pub cur_string: String,
 }
 
-impl<C: Serialize + DeserializeOwned + PartialEq> ConfigEditSession<C> {
+impl<C: AbstractConfig> ConfigEditSession<C> {
     /// create a new config edit session
     pub fn new(config_path: PathBuf) -> Result<Self, FeError> {
         if !config_path.is_file() {

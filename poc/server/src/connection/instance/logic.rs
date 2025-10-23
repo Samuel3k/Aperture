@@ -24,13 +24,8 @@ impl ConnectionInstance {
         self.send_json(&ServerToClient::HeartbeatAck {}).await
     }
 
-    pub async fn on_client_hello(
-        &mut self,
-        client_id: ClientId,
-        user_id: &UserId,
-    ) -> Result<()> {
+    pub async fn on_client_hello(&mut self, client_id: ClientId) -> Result<()> {
         self.client_id = client_id;
-        self.user_id = user_id.clone();
         let connection_id: ConnectionId = self.client_id; // same stub behavior
         let heartbeat_ms = self.server_config.borrow().global_config.heartbeat_ms;
         debug!(heartbeat_ms, "setting heartbeat cadence");
@@ -45,8 +40,13 @@ impl ConnectionInstance {
         Ok(())
     }
 
-    pub async fn on_authenticate(&mut self, access: &AuthToken) -> Result<()> {
-        debug!(?self.client_id, "authenticate");
+    pub async fn on_authenticate(
+        &mut self,
+        user_id: &UserId,
+        access: &AuthToken,
+    ) -> Result<()> {
+        debug!(?self.client_id, ?user_id, "authenticate");
+        self.user_id = user_id.clone();
         match validate_access_token(&self.user_id, access).await {
             Ok(()) => {
                 self.state = ConnectionState::Authorised;

@@ -2,6 +2,7 @@
 //! all configuration for aperture should be declarative,
 //! the dev stub will hardcode it all here
 
+use std::fmt::Debug;
 use std::fmt::Display;
 use std::path::Path;
 use std::path::PathBuf;
@@ -14,6 +15,8 @@ use serde::Deserializer;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tracing::debug;
+
+pub trait AbstractConfig: Clone + Serialize + DeserializeOwned + Debug + PartialEq {}
 
 /// universal config for aperture.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq)]
@@ -78,6 +81,8 @@ impl Config {
         Ok(config)
     }
 }
+
+impl AbstractConfig for Config {}
 
 impl Default for Config {
     fn default() -> Self {
