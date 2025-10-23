@@ -1,11 +1,11 @@
 //! tauri bindings for communicating with hte session
-//!
 
 // template:
 // #[tauri::command(async)]
 // pub async fn cmd(state: State<'_, AppState>) -> Result<(), ()> {}
 
-use aperture_lib::session::{ClientToSession, SessionToClient};
+use aperture_lib::session::ClientToSession;
+use aperture_lib::session::SessionToClient;
 use tauri::State;
 
 use crate::AppState;
@@ -19,7 +19,7 @@ pub async fn attach(state: State<'_, AppState>) -> Result<String, String> {
 }
 
 #[tauri::command(async)]
-pub async fn detach_session(state: State<'_, AppState>) -> Result<(), ()> {
+pub async fn detach(state: State<'_, AppState>) -> Result<(), ()> {
     state.core.detach_session().await;
     Ok(())
 }

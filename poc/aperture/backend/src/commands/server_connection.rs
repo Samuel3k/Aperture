@@ -20,7 +20,6 @@ pub async fn available_sessions(state: State<'_, AppState>) -> Result<(), ()> {
     Ok(())
 }
 
-
 #[tauri::command(async)]
 pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
     state.core.auth().await;
