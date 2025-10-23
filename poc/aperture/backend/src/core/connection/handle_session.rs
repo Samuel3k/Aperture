@@ -14,13 +14,18 @@ pub async fn handle_from_session(core: &Arc<Core>, msg: SessionToClient) {
         SessionToClient::Error { code, message } => {
             core.events_tx.send(Event::Error(code, message)).okay();
         }
-        SessionToClient::GenericResponse { seq, content } => {
+        SessionToClient::GenericResponse { seq, ref content } => {
             core.events_tx
                 .send(Event::Error(
                     "GENERIC_RESPONSE".into(),
-                    format!("received generic response #{seq}: {content}"),
+                    format!("received generic response #{seq}: {}", content.clone()),
                 ))
                 .okay();
+
+            if let Some(chx) = core.seshrm.write().await.remove(&seq) {
+                // resolve the future
+                chx.send(Ok(msg.clone())).okay();
+            }
         }
     }
 }

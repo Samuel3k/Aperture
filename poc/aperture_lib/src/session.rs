@@ -6,10 +6,9 @@ use serde::Serialize;
 use crate::token;
 use crate::token::AuthToken;
 use crate::token::ClientId;
+use crate::token::SerialId;
 use crate::token::SessionId;
 use crate::token::UserId;
-
-pub type Seq = i32;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
@@ -19,7 +18,7 @@ pub enum ClientToSession {
 
     #[serde(rename = "lsp.definition")]
     LspDefinitionRequest {
-        seq: Seq,
+        seq: SerialId,
         language: String,
         #[serde(rename = "isVirtualFile")]
         is_virtual_file: bool,
@@ -31,7 +30,7 @@ pub enum ClientToSession {
     #[serde(rename = "file.add")]
     FileAdd {
         path: String,
-        seq: Seq,
+        seq: SerialId,
         offset: i32,
         content: String,
     },
@@ -39,7 +38,7 @@ pub enum ClientToSession {
     #[serde(rename = "file.remove")]
     FileRemove {
         path: String,
-        seq: Seq,
+        seq: SerialId,
         #[serde(rename = "startOffset")]
         start_offset: i32,
         #[serde(rename = "endOffset")]
@@ -48,7 +47,7 @@ pub enum ClientToSession {
 
     #[serde(rename = "file.create")]
     FileCreate {
-        seq: Seq,
+        seq: SerialId,
         path: String,
         name: String,
         #[serde(rename = "initContent")]
@@ -58,13 +57,13 @@ pub enum ClientToSession {
     },
 
     #[serde(rename = "file.open")]
-    FileOpen { path: String, seq: Seq },
+    FileOpen { path: String, seq: SerialId },
 
     #[serde(rename = "file.close")]
-    FileClose { path: String, seq: Seq },
+    FileClose { path: String, seq: SerialId },
 
     #[serde(rename = "file.sync")]
-    FileSync { path: String, seq: Seq },
+    FileSync { path: String, seq: SerialId },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -76,7 +75,7 @@ pub enum SessionToClient {
     Attach { client_id: ClientId, sat: AuthToken },
 
     #[serde(rename = "generic")]
-    GenericResponse { seq: Seq, content: String },
+    GenericResponse { seq: SerialId, content: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
