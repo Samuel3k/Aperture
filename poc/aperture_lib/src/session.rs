@@ -3,6 +3,7 @@
 use serde::Deserialize;
 use serde::Serialize;
 
+use crate::container_cfg::UserContainerConfig;
 use crate::token;
 use crate::token::AuthToken;
 use crate::token::ClientId;
@@ -97,11 +98,11 @@ pub struct SessionSummary {
 }
 
 impl SessionSummary {
-    pub fn new(user: UserId, name: String) -> Self {
+    pub fn new(user: UserId, name: String, cfg: &UserContainerConfig) -> Self {
         Self {
             owner: user,
             name,
-            with_access: vec![],
+            with_access: cfg.allowlist.clone(),
             id: token(),
             state: SessionState::Unborn,
         }

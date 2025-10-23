@@ -5,12 +5,15 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde::Serialize;
 
+use crate::token::SessionId;
 use crate::token::UserId;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Project {
     pub owner: UserId,
+    pub members: Vec<UserId>,
     pub issues: BTreeMap<u32, Issue>,
+    pub sessions: Vec<SessionId>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

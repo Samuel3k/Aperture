@@ -11,6 +11,7 @@ use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::session::SessionState;
 use aperture_lib::session::SessionSummary;
+use aperture_lib::token::AuthToken;
 use aperture_lib::token::ClientId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
@@ -65,9 +66,15 @@ impl SessionHandler {
             .and_then(|s| self.live_instances.get(s).map(|i| i.info.clone()))
     }
 
-    pub fn create_session(&mut self, user: &UserId, name: String) -> SessionSummary {
-        let info = SessionSummary::new(user.clone(), name);
+    pub fn create_session(
+        &mut self,
+        user: &UserId,
+        name: String,
+        cfg: &UserContainerConfig,
+    ) -> SessionSummary {
+        let info = SessionSummary::new(user.clone(), name, cfg);
         self.storage.sessions.insert(info.id, info.clone());
+        self.storage.session_configs.insert(info.id, cfg.clone());
         self.storage.state = 1;
 
         info
@@ -90,7 +97,7 @@ impl SessionHandler {
     pub async fn request_container(
         orchestrator: Arc<Orchestrator>,
         cfg: UserContainerConfig,
-        info: SessionSummary,
+        info: &SessionSummary,
     ) -> Result<ContainerHandle, String> {
         let name = format!("user-{}-{}", info.owner, info.id);
         if orchestrator
@@ -104,7 +111,7 @@ impl SessionHandler {
                 .map_err(|e| e.to_string())
         } else {
             orchestrator
-                .request_container(cfg, &info)
+                .request_container(cfg, info)
                 .await
                 .map_err(|e| e.to_string())
         }
@@ -116,7 +123,8 @@ impl SessionHandler {
         session_id: SessionId,
         info: SessionSummary,
         container: ContainerHandle,
-    ) {
+    ) -> (AuthToken, String) {
+        let x = (container.sat, container.session_addr.clone());
         let instance = SessionInstance {
             info,
             creator: client_id,
@@ -128,6 +136,8 @@ impl SessionHandler {
             .get_mut(&session_id)
             .expect("what")
             .state = SessionState::Running;
+
+        x
     }
 }
 
