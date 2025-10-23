@@ -1,6 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
-
+import HomeIcon from "@mui/icons-material/Home";
 import {
   Box,
   Button,
@@ -14,18 +14,17 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { AvatarMenu } from "../../components/AvatarMenu";
-import NewSessionModal from "./NewSessionModal";
-import { useNavigate } from "react-router";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+
+import { AvatarMenu } from "../../components/general/AvatarMenu";
+import { SideBarButton } from "../../components/general/SideBarButton";
 import { Session } from "../../types/Session";
-import SessionStatusLight from "../../components/SessionStatusLight";
-import { SideBarButton } from "../../components/SideBarButton";
-import HomeIcon from "@mui/icons-material/Home";
+import NewSessionModal from "./NewSessionModal";
+import SessionStatusLight from "./SessionStatusLight";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { enqueueSnackbar } from "notistack";
 import { listen } from "@tauri-apps/api/event";
-
 
 
 const SessionSelection = () => {

@@ -9,8 +9,8 @@ import { Box, Button,  Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Editor from "react-simple-code-editor";
 
-import { DevPanel } from "./DevPanel";
 import { useSnackbar } from "notistack";
+import { DevPanel } from "../DevPanel";
 
 
 function lineNumbers(code: string) {

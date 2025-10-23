@@ -3,7 +3,7 @@ import { SnackbarProvider } from "notistack";
 import { Route, Routes } from "react-router";
 import { BrowserRouter } from "react-router";
 
-import SnackbarCloseButton from "./components/SnackbarClose";
+import SnackbarCloseButton from "./components/miscellaneous/SnackbarClose";
 import ClientConfigEdit from "./pages/ClientConfigEdit";
 import Dev from "./pages/dev/Dev";
 import Login from "./pages/Login";
@@ -14,8 +14,8 @@ import ProjectMembers from "./pages/pm/ProjectMembers";
 import ProjectSettings from "./pages/pm/ProjectSettings";
 import Register from "./pages/Register";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
-import ViewSelection from "./pages/select-view/ViewSelection";
 import SessionSelection from "./pages/select-session/SessionSelection";
+import ViewSelection from "./pages/select-view/ViewSelection";
 
 const theme = createTheme({
   palette: {

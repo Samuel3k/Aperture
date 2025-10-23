@@ -1,3 +1,4 @@
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 
 /**
@@ -108,7 +109,9 @@ export interface ApiClient {
    * call the provided callback with the new list of projects.
    * @param callback - The function to call when projects are updated.
    */
-  onProjectsUpdate(callback: (projects: Project[]) => void): Promise<() => void>;
+  onProjectsUpdate(
+    callback: (projects: Project[]) => void
+  ): Promise<() => void>;
 
   /**
    * Send a request to create a new project.
@@ -121,6 +124,62 @@ export interface ApiClient {
    * @param projectId - The id of the project.
    */
   deleteProject(projectId: bigint): Promise<any>;
+
+  /**
+   * Executes the code in the specified file.
+   * @param filePath - The full path of the file to execute.
+   */
+  executeCode(filePath: string): Promise<void>;
+
+  /**
+   * When the client receives a message that the list of files has been updated,
+   * call the provided callback with the new list of files.
+   * @param callback - The function to call when files are updated.
+   */
+  onFileSystemUpdate(
+    callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void>;
+
+  /**
+   * Creates a new file or directory at the specified path.
+   * @param path - The full path where the new node should be created.
+   * @param type - The type of the node to create ('file' or 'directory').
+   */
+  createFileSystemNode(path: string, type: "file" | "directory"): Promise<void>;
+
+  /**
+   * Deletes a file or directory at the specified path.
+   * @param path - The full path of the node to delete.
+   */
+  deleteFileSystemNode(path: string): Promise<void>;
+
+  /**
+   * Notifies the backend to load a file into memory and returns its content.
+   * @param path - The full path of the file to open.
+   * @returns The full content of the file.
+   */
+  openFile(path: string): Promise<string>;
+
+  /**
+   * Notifies the backend that a file is no longer active.
+   * @param path - The full path of the file to close.
+   */
+  closeFile(path: string): Promise<void>;
+
+  /**
+   * Sends an incremental update for a file's content to the backend.
+   * @param update - The change to apply (either an add or remove operation).
+   */
+  updateFileContent(update: FileUpdatePayload): Promise<void>;
+
+  /**
+   * Listens for incoming incremental updates for any open file.
+   * @param callback - The function to call when a file's content is updated from the backend.
+   * @returns A promise that resolves to an "unlisten" function.
+   */
+  onFileUpdate(
+    callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void>;
 }
 
 //TODO: Update types for responses

@@ -1,8 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
+<<<<<<< HEAD
 import { ApiClient } from './ApiClient';
+=======
+import { Session, SessionConfig } from "../../types/Session";
+import { ApiClient } from "./ApiClient";
+>>>>>>> dev
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -60,7 +66,6 @@ export class TauriClient implements ApiClient {
     throw new Error("Not implemented")
   }
 
-
   public async hoverWord(hoveredWord: string): Promise<string> {
     return invoke("handle_hover", { hoveredWord });
   }
@@ -69,7 +74,7 @@ export class TauriClient implements ApiClient {
     callback: (projects: Project[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_projects", (event) => {
-      const projects = event.payload as any[];
+      const projects = event.payload as Project[];
       callback(projects);
     });
     return unlisten;
@@ -81,6 +86,66 @@ export class TauriClient implements ApiClient {
 
   public async deleteProject(projectId: bigint): Promise<any> {
     return invoke("delete_project", { projectId });
+  }
+
+  public async executeCode(filePath: string): Promise<void> {
+    await invoke("execute_code", { filePath });
+  }
+
+  public async onFileSystemUpdate(
+    callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_filesystem", (event) => {
+      const files = event.payload as FileSystemNode[];
+      callback(files);
+    });
+    return unlisten;
+  }
+
+  public async createFileSystemNode(
+    path: string,
+    type: "file" | "directory"
+  ): Promise<void> {
+    await invoke("create_fs_node", { path, nodeType: type });
+  }
+
+  public async deleteFileSystemNode(path: string): Promise<void> {
+    await invoke("delete_fs_node", { path });
+  }
+
+  public async openFile(path: string): Promise<string> {
+    const content = await invoke<string>("file_open", { path });
+    return content;
+  }
+
+  public async closeFile(path: string): Promise<void> {
+    await invoke("file_close", { path });
+  }
+
+  public async updateFileContent(update: FileUpdatePayload): Promise<void> {
+    if (update.type === "add") {
+      await invoke("file_add", {
+        path: update.path,
+        offset: update.offset,
+        content: update.content,
+      });
+    } else {
+      await invoke("file_remove", {
+        path: update.path,
+        startOffset: update.startOffset,
+        endOffset: update.endOffset,
+      });
+    }
+  }
+
+  public async onFileUpdate(
+    callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_file", (event) => {
+      const update = event.payload as FileUpdatePayload;
+      callback(update);
+    });
+    return unlisten;
   }
 }
 
