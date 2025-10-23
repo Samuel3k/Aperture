@@ -47,29 +47,12 @@ pub enum Event {
     _Other,
 }
 
-/// frontend to core commands
-#[derive(Debug)]
-pub enum CoreCmd {
-    SendServer(ClientToServer),
-    SendSession(ClientToSession),
-    // GetSnapshot {
-    //     tx: oneshot::Sender<QueryableState>,
-    // },
-    // // higher-level intents:
-    // Login {
-    //     token: String,
-    //     tx: oneshot::Sender<anyhow::Result<()>>,
-    // },
-    // ...
-}
-
 #[allow(dead_code)]
 pub struct Core {
     pub state: RwLock<QueryableState>,
     events_tx: broadcast::Sender<Event>, // frontend subscribes
     server_inbound_tx: mpsc::Sender<ServerToClient>,
     session_inbound_tx: mpsc::Sender<SessionToClient>,
-    cmd_tx: mpsc::Sender<CoreCmd>,
     server_outbound_tx: mpsc::Sender<ClientToServer>,
     session_outbound_tx: mpsc::Sender<ClientToSession>,
     shutdown: watch::Sender<bool>,
@@ -95,7 +78,6 @@ impl Core {
         let (server_inbound_tx, server_inbound_rx) = mpsc::channel::<ServerToClient>(2048);
         let (session_inbound_tx, session_inbound_rx) =
             mpsc::channel::<SessionToClient>(2048);
-        let (cmd_tx, cmd_rx) = mpsc::channel::<CoreCmd>(512);
         let (server_outbound_tx, server_outbound_rx) = mpsc::channel::<ClientToServer>(512);
         let (session_outbound_tx, session_outbound_rx) =
             mpsc::channel::<ClientToSession>(512);
@@ -119,7 +101,6 @@ impl Core {
             events_tx,
             server_inbound_tx,
             session_inbound_tx,
-            cmd_tx: cmd_tx.clone(),
             server_outbound_tx: server_outbound_tx.clone(),
             session_outbound_tx: session_outbound_tx.clone(),
             shutdown,
@@ -135,12 +116,7 @@ impl Core {
         // router task
         {
             let core_ref = Arc::clone(&core);
-            spawner.spawn(router(
-                core_ref,
-                server_inbound_rx,
-                session_inbound_rx,
-                cmd_rx,
-            ));
+            spawner.spawn(router(core_ref, server_inbound_rx, session_inbound_rx));
         }
 
         // server socket task
@@ -177,13 +153,6 @@ impl Core {
 
     pub fn send_event(&self, event: Event) {
         self.events_tx.send(event).okay();
-    }
-
-    // pub async fn snapshot(&self) -> QueryableState {
-    // self.state.read().await.clone() }
-
-    pub async fn send_cmd(&self, cmd: CoreCmd) {
-        self.cmd_tx.send(cmd).await.okay();
     }
 
     pub async fn connect(&self) -> String {
