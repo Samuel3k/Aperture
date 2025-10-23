@@ -3,7 +3,80 @@
 use serde::Deserialize;
 use serde::Serialize;
 
+use crate::container_cfg::UserContainerConfig;
+use crate::token;
+use crate::token::AuthToken;
+use crate::token::ClientId;
+use crate::token::SerialId;
 use crate::token::SessionId;
+use crate::token::UserId;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum ClientToSession {
+    #[serde(rename = "attach")]
+    Attach { client_id: ClientId, sat: AuthToken },
+
+    #[serde(rename = "lsp.definition")]
+    LspDefinitionRequest {
+        seq: SerialId,
+        #[serde(rename = "isVirtualFile")]
+        is_virtual_file: bool,
+        #[serde(rename = "varName")]
+        var_name: String,
+        path: String,
+    },
+
+    #[serde(rename = "file.add")]
+    FileAdd {
+        path: String,
+        seq: SerialId,
+        offset: i32,
+        content: String,
+    },
+
+    #[serde(rename = "file.remove")]
+    FileRemove {
+        path: String,
+        seq: SerialId,
+        #[serde(rename = "startOffset")]
+        start_offset: i32,
+        #[serde(rename = "endOffset")]
+        end_offset: i32,
+    },
+
+    #[serde(rename = "file.create")]
+    FileCreate {
+        seq: SerialId,
+        path: String,
+        name: String,
+        #[serde(rename = "initContent")]
+        init_content: String,
+        #[serde(rename = "virtual")]
+        is_virtual: bool,
+    },
+
+    #[serde(rename = "file.open")]
+    FileOpen { path: String, seq: SerialId },
+
+    #[serde(rename = "file.close")]
+    FileClose { path: String, seq: SerialId },
+
+    #[serde(rename = "file.sync")]
+    FileSync { path: String, seq: SerialId },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "t")]
+pub enum SessionToClient {
+    #[serde(rename = "error")]
+    Error { code: String, message: String },
+    #[serde(rename = "attach")]
+    Attach { client_id: ClientId, sat: AuthToken },
+
+    #[serde(rename = "generic")]
+    GenericResponse { seq: SerialId, content: String },
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SessionState {
@@ -15,7 +88,23 @@ pub enum SessionState {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionSummary {
-    pub session_id: SessionId,
-    pub project_ref: String,
+    /// non-unique, purely for visual descriptiveness
+    pub name: String,
+    /// the username of the person who owns this session
+    pub owner: UserId,
+    pub with_access: Vec<UserId>,
+    pub id: SessionId,
     pub state: SessionState,
+}
+
+impl SessionSummary {
+    pub fn new(user: UserId, name: String, cfg: &UserContainerConfig) -> Self {
+        Self {
+            owner: user,
+            name,
+            with_access: cfg.allowlist.clone(),
+            id: token(),
+            state: SessionState::Unborn,
+        }
+    }
 }
