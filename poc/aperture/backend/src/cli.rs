@@ -9,6 +9,7 @@ use aperture_lib::token::SessionId;
 use aperture_lib::token::Token;
 use client_lib::core::Core;
 use client_lib::core::Event;
+use client_lib::spawning::SpawnerObj;
 use client_lib::spawning::TokioSpawner;
 use tokio::io::stdin;
 use tokio::io::AsyncBufReadExt;
@@ -40,7 +41,7 @@ async fn main() -> Result<()> {
         .init();
 
     // 1. instantiate Core
-    let core = Core::new(TokioSpawner);
+    let core = Core::new(SpawnerObj::Tok(TokioSpawner));
 
     tokio::spawn(print_events(core.subscribe()));
 

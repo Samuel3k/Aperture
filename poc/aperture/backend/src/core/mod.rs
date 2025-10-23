@@ -1,25 +1,33 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
 
+use anyhow::anyhow;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
+use aperture_lib::token;
+use aperture_lib::token::SerialId;
 use aperture_lib::token::SessionId;
 use aperture_lib::DiscardResult;
 use serde::Deserialize;
 use serde::Serialize;
 use tokio::sync::broadcast;
 use tokio::sync::mpsc;
+use tokio::sync::oneshot;
+use tokio::sync::oneshot::Receiver;
 use tokio::sync::watch;
 use tokio::sync::RwLock;
+use tokio::time::sleep;
 
 use crate::core::connection::socket::socket_task;
 use crate::core::connection::Settings;
 use crate::core::queryable::QueryableState;
 use crate::core::router::router;
 use crate::core::session_status::SessionStatus;
-use crate::spawning::Spawner;
+use crate::spawning::SpawnerObj;
 pub mod config_edit;
 pub mod connection;
 pub mod file_edit;
@@ -71,10 +79,18 @@ pub struct Core {
     // currently duplicates state.config
     server_connection_settings: watch::Sender<Settings>,
     session_connection_settings: watch::Sender<Settings>,
+
+    // request-response matching
+    pub seq: SerialId,
+    /// a req-resp map for communication with the session
+    pub seshrm:
+        Arc<RwLock<BTreeMap<SerialId, oneshot::Sender<anyhow::Result<SessionToClient>>>>>,
+
+    spawner: SpawnerObj,
 }
 
 impl Core {
-    pub fn new(spawner: impl Spawner) -> Arc<Self> {
+    pub fn new(spawner: SpawnerObj) -> Arc<Self> {
         let (events_tx, _rx) = broadcast::channel(1024);
         let (server_inbound_tx, server_inbound_rx) = mpsc::channel::<ServerToClient>(2048);
         let (session_inbound_tx, session_inbound_rx) =
@@ -111,6 +127,9 @@ impl Core {
             run_session,
             server_connection_settings,
             session_connection_settings,
+            seq: token().0,
+            seshrm: Arc::new(RwLock::new(BTreeMap::new())),
+            spawner,
         });
 
         // router task
@@ -242,6 +261,30 @@ impl Core {
                 Ok(url.clone())
             }
         }
+    }
+
+    /// request a value from the session,
+    /// and asynchronously await a response.
+    pub async fn session_request(
+        &self,
+        seq: SerialId,
+        msg: ClientToSession,
+    ) -> anyhow::Result<Receiver<anyhow::Result<SessionToClient>>> {
+        let (chx, chr) = oneshot::channel();
+
+        self.session_outbound_tx.send(msg).await.okay();
+
+        self.seshrm.write().await.insert(seq, chx);
+
+        let shrm = self.seshrm.clone();
+        self.spawner.spawn(async move {
+            sleep(Duration::from_millis(6969)).await;
+            if let Some(e) = shrm.write().await.remove(&seq) {
+                e.send(Err(anyhow!("request timed out"))).okay();
+            }
+        });
+
+        Ok(chr)
     }
 
     pub async fn detach_session(&self) {
