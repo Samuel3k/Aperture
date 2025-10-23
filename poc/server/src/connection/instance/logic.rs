@@ -179,19 +179,15 @@ impl ConnectionInstance {
             }
         };
 
-        let handle = SessionHandler::request_container(orchestrator, cfg, sesh.clone())
+        let handle = SessionHandler::request_container(orchestrator, cfg, &sesh)
             .await
             .map_err(|e| anyhow!(e).context("failed to request container"))?;
 
         // commit + fetch sat
         let (sat, url) = {
             let mut sh = session().write().await;
-            sh.commit_launch(self.client_id, session_id, sesh.clone(), handle);
-            sh.live_instances
-                .get(&session_id)
-                .map(|inst| (inst.container.sat, inst.container.session_addr.clone()))
-        }
-        .ok_or_else(|| anyhow!("live instance missing after commit"))?;
+            sh.commit_launch(self.client_id, session_id, sesh.clone(), handle)
+        };
 
         let heartbeat = session()
             .read()
@@ -256,30 +252,25 @@ impl ConnectionInstance {
         };
 
         // create + prepare (no await under lock)
-        let (session_id, orchestrator, info) = {
+        let (info, orchestrator) = {
             let mut sh = session().write().await;
-            let session_summary = sh.create_session(&self.user_id, name.to_string());
-            let session_id = session_summary.id;
-            sh.storage.session_configs.insert(session_id, cfg.clone());
-            sh.prepare_launch(session_id)
-                .map(|(o, i)| (session_id, o, i))
-        }
-        .map_err(|e| anyhow!(e).context("prepare_launch failed"))?;
+            (
+                sh.create_session(&self.user_id, name.to_string(), &cfg),
+                sh.orchestrator.clone(),
+            )
+        };
 
         // async container request
-        let container = SessionHandler::request_container(orchestrator, cfg, info.clone())
+        let container = SessionHandler::request_container(orchestrator, cfg, &info)
             .await
             .map_err(|e| anyhow!(e).context("failed to request container"))?;
 
         // commit + fetch sat
         let (sat, url) = {
             let mut sh = session().write().await;
-            sh.commit_launch(self.client_id, session_id, info.clone(), container);
-            sh.live_instances
-                .get(&session_id)
-                .map(|inst| (inst.container.sat, inst.container.session_addr.clone()))
-        }
-        .ok_or_else(|| anyhow!("live instance missing after commit"))?;
+            // mark instance as live
+            sh.commit_launch(self.client_id, info.id, info.clone(), container)
+        };
 
         let heartbeat = session()
             .read()
@@ -290,7 +281,7 @@ impl ConnectionInstance {
             .heartbeat_ms;
         // Respond
         self.send_json(&ServerToClient::SessionReady {
-            session_id,
+            session_id: info.id,
             url,
             resp_id: req_id,
             heartbeat,

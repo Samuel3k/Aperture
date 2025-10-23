@@ -58,10 +58,11 @@ impl ClientConfig {
 /// if it becomes a feature it should be integrated somewhere else
 pub fn default_user_container_cfg() -> UserContainerConfig {
     UserContainerConfig {
-        image: "ubuntu".into(),
+        image: "aperture:latest".into(),
         env: Default::default(),
         memory: None,
         cpus: None,
         max_pids: None,
+        allowlist: vec![],
     }
 }
