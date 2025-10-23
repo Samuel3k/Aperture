@@ -16,61 +16,65 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
      * Handle a File Request.
      */
     suspend fun handle(request: FileRequest, connections: List<WebSocketServerSession>): GenericResponse {
-        when (request) {
-            is AddInFileRequest -> with(request) {
-                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
-                activeFile.addOperation(ApertureFile.Insertion(offset, content))
-                connections.forEach {
-                    it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+        try {
+            when (request) {
+                is AddInFileRequest -> with(request) {
+                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    activeFile.addOperation(ApertureFile.Insertion(offset, content))
+                    connections.forEach {
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                    }
+                    return GenericResponse(request.seq, activeFile.content)
                 }
-                return GenericResponse(request.seq, activeFile.content)
-            }
-            is RemoveFromFile -> with(request) {
-                val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
-                activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
-                connections.forEach {
-                    it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                is RemoveFromFile -> with(request) {
+                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
+                    connections.forEach {
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                    }
+                    return GenericResponse(
+                        request.seq,
+                        "Text range [$startOffset, $endOffset] removed"
+                    )
                 }
-                return GenericResponse(
-                    request.seq,
-                    "Text range [$startOffset, $endOffset] removed"
-                )
-            }
-            is CreateFileRequest -> with(request) {
-                println("creating file")
-                if (virtual) {
-                    createVirtualFile("$path/$name", initContent)
-                    println("Virtual file created")
+                is CreateFileRequest -> with(request) {
+                    println("creating file")
+                    if (virtual) {
+                        createVirtualFile("$path/$name", initContent)
+                        println("Virtual file created")
+                        println("Existing files")
+                        openedFiles.forEach {
+                            println("${it.key}: ${it.value.path}")
+                        }
+                        return GenericResponse(seq, "Virtual file created")
+                    }
+
+                    val response = if (createFsFile(path, name)) "File created" else "File already exists"
+                    println(response)
                     println("Existing files")
                     openedFiles.forEach {
                         println("${it.key}: ${it.value.path}")
                     }
-                    return GenericResponse(seq, "Virtual file created")
+                    return GenericResponse(seq, response)
                 }
-
-                val response = if (createFsFile(path, name)) "File created" else "File already exists"
-                println(response)
-                println("Existing files")
-                openedFiles.forEach {
-                    println("${it.key}: ${it.value.path}")
+                is OpenFileRequest -> with(request) {
+                    println("opening file")
+                    openFsFile(path)
+                    return GenericResponse(seq, "File opened")
                 }
-                return GenericResponse(seq, response)
+                is CloseFileRequest -> with(request) {
+                    println("closing file")
+                    closeFile(path)
+                    return GenericResponse(seq, "File closed")
+                }
+                is FileSyncRequest -> with(request) {
+                    println("reading file")
+                    val fileInQuestion = openedFiles[request.path] ?: return GenericResponse(seq, "File not opened")
+                    return GenericResponse(seq, fileInQuestion.content)
+                }
             }
-            is OpenFileRequest -> with(request) {
-                println("opening file")
-                openFsFile(path)
-                return GenericResponse(seq, "File opened")
-            }
-            is CloseFileRequest -> with(request) {
-                println("closing file")
-                closeFile(path)
-                return GenericResponse(seq, "File closed")
-            }
-            is FileSyncRequest -> with(request) {
-                println("reading file")
-                val fileInQuestion = openedFiles[request.path] ?: return GenericResponse(seq, "File not opened")
-                return GenericResponse(seq, fileInQuestion.content)
-            }
+        } catch (e: Exception) {
+            return GenericResponse(request.seq, "Something failed: ${e.localizedMessage}")
         }
     }
 
@@ -84,8 +88,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         if (path.startsWith(VIRT_PSEUDO_ROOT))
             throw IllegalArgumentException("Attempted to load an Aperture virtual file")
 
-        if (openedFiles[path] == null)
+        if (openedFiles[path] == null) {
+            println("opening file")
             openedFiles[path] = ActiveFile.fromPath(path, fileOpDelay)
+        }
 
         return openedFiles[path]!! as ActiveFile
     }
