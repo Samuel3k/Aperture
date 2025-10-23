@@ -71,7 +71,15 @@ pub fn run() {
             commands::config::update_config_string,
             commands::config::validate_config,
             commands::config::commit_config,
-            commands::config::end_config_session
+            commands::config::end_config_session,
+            commands::server_connection::connect,
+            commands::server_connection::available_sessions,
+            commands::server_connection::auth,
+            commands::server_connection::connect_to_session,
+            commands::server_connection::exit,
+            commands::session_connection::attach,
+            commands::session_connection::detach,
+            commands::session_connection::lsp_definition,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
