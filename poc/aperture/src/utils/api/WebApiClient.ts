@@ -1,4 +1,5 @@
-import { Session, SessionConfig } from '../types';
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from '../../types/Session';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -56,6 +57,13 @@ export class WebApiClient implements ApiClient {
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
+  public async onProjectsUpdate(
+    _callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async createProject(_projectName: string): Promise<any> {}
+  public async deleteProject(_projectId: bigint): Promise<any> {}
 }
 
 // TODO: Update types for responses.

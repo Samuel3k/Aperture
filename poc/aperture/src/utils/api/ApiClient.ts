@@ -1,4 +1,5 @@
-import { Session, SessionConfig } from "../types";
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from "../../types/Session";
 
 /**
  * Defines the contract for all API clients, ensuring a consistent
@@ -87,6 +88,25 @@ export interface ApiClient {
    * @returns - Promise that resolves in success or in error if LSP handled the request
    */
   hoverWord(hoveredWord: string): Promise<string>;
+
+  /**
+   * When the client receives a message that the list of projects has been updated,
+   * call the provided callback with the new list of projects.
+   * @param callback - The function to call when projects are updated.
+   */
+  onProjectsUpdate(callback: (projects: Project[]) => void): Promise<() => void>;
+
+  /**
+   * Send a request to create a new project.
+   * @param projectName - The name of the new project.
+   */
+  createProject(projectName: string): Promise<any>;
+
+  /**
+   * Send a request to delete a project.
+   * @param projectId - The id of the project.
+   */
+  deleteProject(projectId: bigint): Promise<any>;
 }
 
 //TODO: Update types for responses

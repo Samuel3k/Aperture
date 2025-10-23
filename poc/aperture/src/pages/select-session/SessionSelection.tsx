@@ -19,7 +19,7 @@ import { AvatarMenu } from "../../components/AvatarMenu";
 import NewSessionModal from "./NewSessionModal";
 import { useNavigate } from "react-router";
 import { useState } from "react";
-import { Session, SessionStatus } from "../../utils/types";
+import { Session, SessionStatus } from "../../types/Session";
 import SessionStatusLight from "../../components/SessionStatusLight";
 import { SideBarButton } from "../../components/SideBarButton";
 import HomeIcon from "@mui/icons-material/Home";

@@ -1,4 +1,5 @@
-import { Session, SessionConfig, SessionStatus } from "../types";
+import { Project } from "../../types/Project";
+import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -109,5 +110,38 @@ export class MockApiClient implements ApiClient {
   public async hoverWord(hoveredWord: string): Promise<string> {
     console.log("[MockApiClient] hoverWord called with:", hoveredWord);
     return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  }
+
+  public async onProjectsUpdate(
+    callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    console.log("[MockApiClient] onProjectsUpdate called");
+
+    const timeoutId = setTimeout(() => {
+      const mockProjects = [
+        { id: 1n, name: "Mock Project 1" },
+        { id: 2n, name: "Mock Project 2" },
+      ];
+      console.log("[MockApiClient] Simulating projects update:", mockProjects);
+      callback(mockProjects);
+    }, 500);
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from projects updates");
+    };
+
+    // Return an unsubscribe function
+    return Promise.resolve(unlistenFn);
+  }
+
+  public async createProject(projectName: string): Promise<any> {
+    console.log("[MockApiClient] createProject called with:", projectName);
+    return Promise.resolve();
+  }
+
+  public async deleteProject(projectId: bigint): Promise<any> {
+    console.log("[MockApiClient] deleteProject called with:", projectId);
+    return Promise.resolve();
   }
 }
