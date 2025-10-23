@@ -16,7 +16,7 @@ import { DevPanel } from "../../components/DevPanel";
 import { DevTerminal } from "../../components/DevTerminal";
 import { SideBarButton } from "../../components/SideBarButton";
 import apiClient from "../../utils/api/ApiClientFactory";
-
+import { dracula } from "@uiw/codemirror-theme-dracula";
 
 const hoverExtension = hoverTooltip(async (view, pos, side) => {
   // Get the word at the hovered position
@@ -117,7 +117,9 @@ function Dev() {
     javascript({ jsx: true }),
     EditorView.lineWrapping,
     hoverExtension,
+    dracula,
     drawSelection(),
+
     editorTheme
   ];
 
