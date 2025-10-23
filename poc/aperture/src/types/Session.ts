@@ -1,11 +1,3 @@
-export type Session = {
-  id: bigint;
-  activeUsers: number;
-  ownerName: string;
-  status: SessionStatus;
-  config: SessionConfig;
-};
-
 export enum SessionStatus {
   Unborn,
   Running,
@@ -13,9 +5,8 @@ export enum SessionStatus {
   Comatose,
 }
 
-export type SessionConfig = {
-  name: string;
-  owner: bigint;
-  maxRam: number;
-  image: string;
-};
+export type Session = {
+  name: string,
+  id: bigint,
+  state: SessionStatus
+}

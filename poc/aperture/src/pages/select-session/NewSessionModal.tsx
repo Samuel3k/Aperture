@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ConfigEditor } from "../../components/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { SessionConfig } from "../../types/Session";
+import { useNavigate } from "react-router";
 
 type NewSessionModalProps = {
   modalOpen: boolean;
@@ -15,14 +15,11 @@ type NewSessionModalProps = {
 const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   const [sessionName, setSessionName] = useState("");
   const [configContent, setConfigContent] = useState("");
-  const [maxMemory, setMaxMemory] = useState("");
-  const [imageName, setImageName] = useState("");
+  const navigate = useNavigate();
 
   function clearContents() {
     setSessionName("");
     setConfigContent("");
-    setMaxMemory("");
-    setImageName("");
   }
 
   function closeModal(): void {
@@ -107,19 +104,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               content={sessionName}
               onChange={(event) => setSessionName(event.target.value)}
             ></TextField>
-            <TextField
-              label="Max memory usage (MiB)"
-              type="number"
-              placeholder="9999"
-              content={maxMemory}
-              onChange={(event) => setMaxMemory(event.target.value)}
-            ></TextField>
-            <TextField
-              label="Base image"
-              placeholder="ubuntu:latest"
-              content={imageName}
-              onChange={(event) => setImageName(event.target.value)}
-            ></TextField>
           </Box>
         </Box>
       </Box>
@@ -130,15 +114,12 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
     return new Promise(() => {}); //TODO
   }
 
-  function save(): Promise<void> {
-    closeModal(); //todo: only close if successful
-    const s: SessionConfig = {
-      name: sessionName,
-      maxRam: parseInt(maxMemory, 10), //unsafe
-      owner: 0n, //todo
-      image: imageName,
-    };
-    return apiClient.createSession(s);
+  async function save(): Promise<void> {
+    return apiClient.createSession(sessionName, configContent)
+      .then(() => {
+        closeModal();
+        navigate("/select-view");
+      });
   }
 
   async function handlePickFile() {

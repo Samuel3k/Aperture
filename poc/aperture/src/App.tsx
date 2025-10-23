@@ -27,7 +27,7 @@ function App() {
   return (
     <BrowserRouter>
       <SnackbarProvider
-        action={(snackbarKey) => (
+        action={(snackbarKey: any) => (
           <SnackbarCloseButton snackbarKey={snackbarKey} />
         )}
       />

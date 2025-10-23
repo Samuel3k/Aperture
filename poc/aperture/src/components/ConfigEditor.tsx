@@ -5,11 +5,12 @@ import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 import "prismjs/themes/prism.css";
 
-import { Alert,Box, Button, Snackbar, Typography } from "@mui/material";
+import { Box, Button,  Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Editor from "react-simple-code-editor";
 
 import { DevPanel } from "./DevPanel";
+import { useSnackbar } from "notistack";
 
 
 function lineNumbers(code: string) {
@@ -27,8 +28,9 @@ interface ConfigEditorProps {
   save: () => Promise<void>;
   content: string;
   setContent: (x: string) => Promise<void>;
-  validate: () => Promise<void>;
+  validate?: () => Promise<void>;
   trackChanges?: boolean;
+  saveButtonName?: string;
 }
 
 export const ConfigEditor = ({
@@ -37,17 +39,18 @@ export const ConfigEditor = ({
   setContent,
   validate,
   trackChanges = true,
+  saveButtonName = "Save"
 }: ConfigEditorProps) => {
-  const [openSuccess, setOpenSuccess] = useState<boolean>(false);
-  const [openError, setOpenError] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
 
   const [isValid, setIsValid] = useState<boolean>(true);
   const [saved, setSaved] = useState<boolean>(true);
 
+  const { enqueueSnackbar } = useSnackbar();
+
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const VALIDATION_DELAY = 500;
-
+  
+  if(validate) {
   useEffect(() => {
     // Only validate content if user has not been typing for some time
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -62,7 +65,7 @@ export const ConfigEditor = ({
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
   }, [content, validate]);
-
+  }
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <Box sx={{ flex: "1 1 0", overflow: "hidden", marginBottom: "8px" }}>
@@ -84,11 +87,11 @@ export const ConfigEditor = ({
           </Box>
         </DevPanel>
       </Box>
-      {isValid ? (
+      {validate && (isValid ? (
         <Typography color="success">Config is valid!</Typography>
       ) : (
         <Typography color="error">Config invalid!</Typography>
-      )}
+      ))}
       {trackChanges && (saved ? (
         <Typography>All changes saved</Typography>
       ) : (
@@ -100,48 +103,19 @@ export const ConfigEditor = ({
         variant="contained"
         sx={{ mt: 1, alignSelf: "flex-start" }}
       >
-        Save
+        {saveButtonName}
       </Button>
-      <Snackbar
-        open={openSuccess}
-        autoHideDuration={2000}
-        onClose={() => setOpenSuccess(false)}
-      >
-        <Alert
-          onClose={() => setOpenSuccess(false)}
-          severity="success"
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          Successfully saved config!
-        </Alert>
-      </Snackbar>
-      <Snackbar
-        open={openError}
-        autoHideDuration={2000}
-        onClose={() => setOpenError(false)}
-      >
-        <Alert
-          onClose={() => setOpenError(false)}
-          severity="error"
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          {"Error saving config: " + errorMessage}
-        </Alert>
-      </Snackbar>
     </Box>
   );
 
   function handleSave(): void {
     save()
       .then(() => {
-        setOpenSuccess(true);
+        enqueueSnackbar("Saved successfully", { variant: "success" });
         setSaved(true);
       })
       .catch((e) => {
-        setErrorMessage(e.toString());
-        setOpenError(true);
+        enqueueSnackbar("Error saving config: " + e.toString(), { variant: "error"});
       });
   }
 
