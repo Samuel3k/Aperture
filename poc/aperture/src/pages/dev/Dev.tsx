@@ -14,6 +14,7 @@ import { DevTerminal } from "../../components/development/DevTerminal";
 import FileSystem from "../../components/development/filesystem/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { FileSystemNode } from "../../types/FileSystem";
+import apiClient from "../../utils/api/ApiClientFactory";
 
 function Dev() {
   const navigate = useNavigate();
@@ -49,7 +50,10 @@ function Dev() {
               <SideBarButton onClick={() => navigate("/select-project")}>
                 <HomeIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
-              <SideBarButton>
+              <SideBarButton
+                disabled={!activeFile || !activeFile.path}
+                onClick={() => apiClient.executeCode(activeFile?.path ?? "")}
+              >
                 <PlayArrowIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton>
@@ -63,7 +67,7 @@ function Dev() {
         <PanelGroup direction="horizontal">
           {/* --- Left content: File System --- */}
           <Panel className="Panel" defaultSize={20} maxSize={40} minSize={10}>
-            <FileSystem onSetActiveFile={setActiveFile}/>
+            <FileSystem onSetActiveFile={setActiveFile} />
           </Panel>
 
           <PanelResizeHandle />
@@ -76,7 +80,7 @@ function Dev() {
                   {/* --- Code Editor --- */}
                   <Panel minSize={10} className="Panel" defaultSize={70}>
                     <DevPanel>
-                      <CodeEditor activeFile={activeFile}/>
+                      <CodeEditor activeFile={activeFile} />
                     </DevPanel>
                   </Panel>
 
