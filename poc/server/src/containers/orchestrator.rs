@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Duration;
 
 use anyhow::Result;
 use anyhow::anyhow;
@@ -14,6 +15,7 @@ use bollard::query_parameters::ListContainersOptionsBuilder;
 use bollard::query_parameters::StartContainerOptionsBuilder;
 use bollard::secret::ContainerInspectResponse;
 use tokio::sync::watch::Receiver;
+use tokio::time::sleep;
 use tracing::debug;
 
 use crate::config::ServerConfig;
@@ -70,13 +72,7 @@ impl Orchestrator {
             .await?;
 
         // discover the published host port
-        let info = self
-            .docker
-            .inspect_container(
-                &created.id,
-                Some(InspectContainerOptionsBuilder::new().build()),
-            )
-            .await?;
+        let info = self.wait_container_up(&name, 8080, 32).await?;
 
         let session_port = discover_session_port(&info)
             .ok_or(anyhow!("could not discover ports for new container"))?;
@@ -117,6 +113,37 @@ impl Orchestrator {
         }))
     }
 
+    pub async fn wait_container_up(
+        &self,
+        name: &str,
+        internal_port: u16,
+        timeout_secs: u64,
+    ) -> Result<ContainerInspectResponse> {
+        let key = format!("{}/tcp", internal_port);
+
+        let mut elapsed = 0;
+        loop {
+            let info = self
+                .docker
+                .inspect_container(
+                    name,
+                    Some(InspectContainerOptionsBuilder::new().build()),
+                )
+                .await?;
+            if let Some(ns) = &info.network_settings
+                && let Some(ports) = &ns.ports
+                && ports.get(&key).and_then(|v| v.as_ref()).is_some()
+            {
+                return Ok(info);
+            }
+            if elapsed >= timeout_secs {
+                anyhow::bail!("timed out waiting for port mapping on {name}");
+            }
+            sleep(Duration::from_millis(200)).await;
+            elapsed += 1;
+        }
+    }
+
     /// start an existing container (by name)
     pub async fn start_existing_container(&self, name: &str) -> Result<ContainerHandle> {
         debug!("starting existing container: {name}");
@@ -147,6 +174,8 @@ impl Orchestrator {
                 Err(e) => return Err(e.into()),
             }
         }
+
+        let info = self.wait_container_up(name, 8080, 20).await?;
 
         // determine host address
         let session_port = discover_session_port(&info)

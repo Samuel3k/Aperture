@@ -9,6 +9,7 @@ use std::sync::OnceLock;
 use anyhow::Result;
 use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
+use aperture_lib::session::SessionState;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::token::AuthToken;
 use aperture_lib::token::ClientId;
@@ -124,6 +125,11 @@ impl SessionHandler {
             container,
         };
         self.live_instances.insert(session_id, instance);
+        self.storage
+            .sessions
+            .get_mut(&session_id)
+            .expect("what")
+            .state = SessionState::Running;
     }
 }
 
@@ -143,15 +149,19 @@ impl SessionHandler {
 
         // shut down all container
         let docker = self.orchestrator.docker.clone();
-        let ids = self
-            .live_instances
-            .values()
-            .map(|i| i.container.id.clone())
-            .collect::<Vec<_>>();
-        for id in ids {
+        let ids = self.live_instances.values().collect::<Vec<_>>();
+        for inst in ids {
             let _ = docker
-                .stop_container(&id, Some(StopContainerOptionsBuilder::new().t(5).build())) // sigterm then kill after 5s
+                .stop_container(
+                    &inst.container.id,
+                    Some(StopContainerOptionsBuilder::new().t(5).build()),
+                ) // sigterm then kill after 5s
                 .await;
+            self.storage
+                .sessions
+                .get_mut(&inst.info.id)
+                .expect("huh")
+                .state = SessionState::Comatose;
         }
 
         eprintln!("saving storage...");
