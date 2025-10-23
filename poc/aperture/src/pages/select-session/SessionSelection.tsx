@@ -1,5 +1,4 @@
 import AddIcon from "@mui/icons-material/Add";
-import SettingsIcon from "@mui/icons-material/Settings";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 import {
@@ -19,83 +18,31 @@ import { AvatarMenu } from "../../components/AvatarMenu";
 import NewSessionModal from "./NewSessionModal";
 import { useNavigate } from "react-router";
 import { useState } from "react";
-import { Session, SessionStatus } from "../../types/Session";
+import { Session, SessionState } from "../../types/Session";
 import SessionStatusLight from "../../components/SessionStatusLight";
 import { SideBarButton } from "../../components/SideBarButton";
 import HomeIcon from "@mui/icons-material/Home";
+import apiClient from "../../utils/api/ApiClientFactory";
+import { enqueueSnackbar } from "notistack";
 
 const mockSessions: Session[] = [
   {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
     id: 0n,
-    activeUsers: 0,
-    status: SessionStatus.Unborn,
+    name: "Session 1",
+    state: SessionState.Abandoned,
   },
   {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
     id: 1n,
-    activeUsers: 0,
-    status: SessionStatus.Running,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
+    name: "Session 2",
+    state: SessionState.Unborn,
+  },{
     id: 2n,
-    activeUsers: 0,
-    status: SessionStatus.Abandoned,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
+    name: "Session 3",
+    state: SessionState.Unborn,
+  },{
     id: 3n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 4n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 5n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
+    name: "Session 4",
+    state: SessionState.Unborn,
   },
 ];
 
@@ -104,9 +51,15 @@ const SessionSelection = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleSessionClick = () => {
-    navigate("/select-view");
+  const handleSessionClick = (id: bigint) => {
+    apiClient.attachSession(id)
+      .then(() => navigate("/select-view"))
+      .catch((e: any) => enqueueSnackbar(e.toString(), { variant: "error" }));
   };
+  const handleSessionDelete = (id: bigint) => {
+    apiClient.deleteSession(id)
+      .catch((e: any) => enqueueSnackbar(e.toString(), { variant: "error" }))
+  }
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
@@ -178,8 +131,6 @@ const SessionSelection = () => {
               <TableRow>
                 <TableCell sx={{ width: "60%" }}>Name</TableCell>
                 <TableCell align="center">Status</TableCell>
-                <TableCell>Owner</TableCell>
-                <TableCell>Active users</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -187,13 +138,13 @@ const SessionSelection = () => {
               {sessions.map((session) => (
                 <TableRow key={session.id}>
                   <TableCell
-                    onClick={handleSessionClick}
+                    onClick={() => handleSessionClick(session.id)}
                     sx={{
                       cursor: "pointer",
                       "&:hover": { backgroundColor: "action.hover" },
                     }}
                   >
-                    {session.config.name}
+                    {session.name}
                   </TableCell>
                   <TableCell>
                     <Box
@@ -204,16 +155,13 @@ const SessionSelection = () => {
                         height: "100%",
                       }}
                     >
-                      <SessionStatusLight status={session.status} />
+                      <SessionStatusLight status={session.state} />
                     </Box>
                   </TableCell>
-                  <TableCell>{session.ownerName}</TableCell>
-                  <TableCell>{session.activeUsers}</TableCell>
                   <TableCell>
-                    <IconButton>
-                      <SettingsIcon />
-                    </IconButton>
-                    <IconButton>
+                    <IconButton
+                      onClick={() => handleSessionDelete(session.id)}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>

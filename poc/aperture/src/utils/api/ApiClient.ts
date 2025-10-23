@@ -71,9 +71,9 @@ export interface ApiClient {
 
   /**
    * Fetch sessions from the server (for the current user)
-   * @returns {Promise<Session[]>} - All the session for this project
+   * @returns {Promise<void>} - All the session for this project
    */
-  fetchSessions(): Promise<Session[]>;
+  fetchSessions(): Promise<void>;
 
   /**
    * Create session on server and connect to it
@@ -89,6 +89,13 @@ export interface ApiClient {
    * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be deleted
    */
   deleteSession(id: bigint): Promise<void>;
+
+  /**
+   * Attach to an existing session
+   * @param {bigint} id - ID of the session to attach to
+   * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be attached
+   */
+  attachSession(id: bigint): Promise<void>;
 
   /** Send a request for a hoevered word.
    * @param hoveredWord - The word that was hovered.

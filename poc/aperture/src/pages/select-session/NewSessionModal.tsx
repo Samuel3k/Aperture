@@ -78,7 +78,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               content={configContent}
               setContent={(x: string) => new Promise(() => setConfigContent(x))}
               save={save}
-              validate={validateNix}
               trackChanges={false}
             ></ConfigEditor>
             <Button
@@ -109,10 +108,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
       </Box>
     </Modal>
   );
-
-  function validateNix(): Promise<void> {
-    return new Promise(() => {}); //TODO
-  }
 
   async function save(): Promise<void> {
     return apiClient.createSession(sessionName, configContent)

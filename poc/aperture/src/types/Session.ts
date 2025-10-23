@@ -1,4 +1,4 @@
-export enum SessionStatus {
+export enum SessionState {
   Unborn,
   Running,
   Abandoned,
@@ -8,5 +8,5 @@ export enum SessionStatus {
 export type Session = {
   name: string,
   id: bigint,
-  state: SessionStatus
+  state: SessionState
 }
