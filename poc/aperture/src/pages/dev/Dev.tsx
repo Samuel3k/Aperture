@@ -11,7 +11,7 @@ import { useNavigate } from "react-router";
 import CodeEditor from "../../components/development/CodeEditor";
 import { DevPanel } from "../../components/development/DevPanel";
 import { DevTerminal } from "../../components/development/DevTerminal";
-import FileSystem from "../../components/development/FileSystem";
+import FileSystem from "../../components/development/filesystem/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { FileSystemNode } from "../../types/FileSystem";
 

@@ -7,9 +7,9 @@ import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 
-import { FileSystemNode } from "../../types/FileSystem";
-import apiClient from "../../utils/api/ApiClientFactory";
-import { DevPanel } from "./DevPanel";
+import { FileSystemNode } from "../../../types/FileSystem";
+import apiClient from "../../../utils/api/ApiClientFactory";
+import { DevPanel } from "../DevPanel";
 
 interface FileSystemProps {
   onSetActiveFile: (node: FileSystemNode) => void;
