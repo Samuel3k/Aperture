@@ -54,11 +54,14 @@ function CreateNodeDialog({
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+          slotProps={{
+            htmlInput: { "data-testid": "node-name-input" },
+          }}
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose}>Cancel</Button>
-        <Button onClick={handleCreate} disabled={!name}>
+        <Button onClick={handleClose} data-testid="cancel-create-node-button">Cancel</Button>
+        <Button onClick={handleCreate} disabled={!name} data-testid="create-node-button">
           Create
         </Button>
       </DialogActions>

@@ -127,6 +127,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
         <FolderOpenOutlinedIcon />
         <Box>
           <IconButton
+            data-testid="new-file-button"
             title="New File"
             size="small"
             onClick={() => openCreateDialog("file")}
@@ -134,13 +135,19 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
             <NoteAddIcon />
           </IconButton>
           <IconButton
+            data-testid="new-folder-button"
             title="New Folder"
             size="small"
             onClick={() => openCreateDialog("directory")}
           >
             <CreateNewFolderIcon />
           </IconButton>
-          <IconButton title="Delete" size="small" onClick={handleDelete}>
+          <IconButton
+            data-testid="delete-node-button"
+            title="Delete"
+            size="small"
+            onClick={handleDelete}
+          >
             <DeleteOutlineOutlinedIcon />
           </IconButton>
         </Box>
