@@ -1,3 +1,5 @@
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from '../../types/Session';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -8,10 +10,10 @@ import { ApiClient } from './ApiClient';
  * will be used when the application is deployed as a website.
  */
 export class WebApiClient implements ApiClient {
-  // @ts-ignore
+  // @ts-expect-error TODO: Use base URL from config
   private baseUrl: string;
 
-  constructor(baseUrl: string = 'https://api.aperture.dev') {
+  constructor(baseUrl: string = "https://api.aperture.dev") {
     this.baseUrl = baseUrl;
   }
 
@@ -24,17 +26,15 @@ export class WebApiClient implements ApiClient {
     // return response.json();
   }
 
+  public async logout(): Promise<any> {}
+
   public async register(_email: string, _password: string): Promise<any> {
     // This would use the `fetch` API to make a POST request to the
     // server's registration endpoint.
   }
-  
-  public async validateConfig(): Promise<any> {
-    
-  }
-  public async commitConfig(): Promise<any> {
-    
-  }
+
+  public async validateConfig(): Promise<any> {}
+  public async commitConfig(): Promise<any> {}
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
@@ -47,6 +47,23 @@ export class WebApiClient implements ApiClient {
   public async createDefaultConfig(_filePath: string): Promise<void> {
       
   }
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
+  }
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  
+  public async hoverWord(_hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
+  public async onProjectsUpdate(
+    _callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async createProject(_projectName: string): Promise<any> {}
+  public async deleteProject(_projectId: bigint): Promise<any> {}
 }
 
 // TODO: Update types for responses.

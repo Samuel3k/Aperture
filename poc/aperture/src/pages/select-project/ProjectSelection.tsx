@@ -11,35 +11,70 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { enqueueSnackbar } from "notistack";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/AvatarMenu";
+import { Project } from "../../types/Project";
+import apiClient from "../../utils/api/ApiClientFactory";
 import { NewProjectModal } from "./NewProjectModal";
 
 // Mock data for projects
-const projects = [
-  { id: 1, name: "Aperture Client" },
-  { id: 2, name: "Project GLaDOS" },
-  { id: 3, name: "Chell's Escape Plan" },
-  { id: 4, name: "Neurotoxin Delivery System" },
-  { id: 5, name: "Companion Cube Redesign" },
-  { id: 6, name: "Long Fall Boots Mk. II" },
-  { id: 7, name: "Turret Symphony" },
-  { id: 8, name: "Cake Recipe API" },
-];
-
 const ProjectSelection = () => {
   const navigate = useNavigate();
 
+  const [projects, setProjects] = useState<Project[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProjectClick = () => {
-    navigate("/select-view");
+    // TODO: Set selected project for session screen.
+    navigate("/select-session");
+  };
+  const handleDelete = (projectId: bigint) => {
+    apiClient
+      .deleteProject(projectId)
+      .then(() => {
+        setProjects(projects.filter((p) => p.id !== projectId));
+        enqueueSnackbar("Project deleted successfully", { variant: "success" });
+      })
+      .catch((err) => {
+        enqueueSnackbar(`Error deleting project: ${err.message}`, {
+          variant: "error",
+        });
+      });
   };
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    // Subscribe to project updates
+    apiClient
+      .onProjectsUpdate((newProjects) => {
+        setProjects(newProjects);
+      })
+      .then((unlistenFn) => {
+        unsubscribe = unlistenFn;
+      })
+      .catch((err) => {
+        enqueueSnackbar(
+          `Error subscribing to project updates: ${err.message}`,
+          {
+            variant: "error",
+          }
+        );
+      });
+
+    // Cleanup on unmount
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, []);
 
   return (
     <Box
@@ -96,9 +131,10 @@ const ProjectSelection = () => {
                 disablePadding
                 secondaryAction={
                   <IconButton
+                    data-testid={`delete-project-${project.id}`}
                     edge="end"
                     aria-label="delete"
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={() => handleDelete(project.id)}
                   >
                     <DeleteIcon />
                   </IconButton>

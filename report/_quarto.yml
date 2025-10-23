@@ -22,6 +22,7 @@ format:
   pdf:
     number-sections: true
     toc: true
+    link-citations: true
   html:
     number-sections: true
     toc: true

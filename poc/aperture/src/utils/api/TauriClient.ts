@@ -1,5 +1,8 @@
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from '../../types/Session';
 import { ApiClient } from './ApiClient';
 
 /**
@@ -10,33 +13,70 @@ import { ApiClient } from './ApiClient';
  * bridge. The Rust backend is responsible for all direct network communication.
  */
 export class TauriClient implements ApiClient {
-  public async login(_email: string, _password: string): Promise<any> {
-    // return invoke('login_command', { email, password });
+  public async login(email: string, password: string): Promise<any> {
+    return invoke("login", { email, password });
   }
 
-  public async register(_email: string, _password: string): Promise<any> {
-    // return invoke('register_command', { email, password });
+  public async logout(): Promise<any> {
+    return invoke("logout");
   }
+
+  public async register(email: string, password: string): Promise<any> {
+    return invoke("register", { email, password });
+  }
+
   public async commitConfig(): Promise<any> {
-    return invoke('commit_config');
+    return invoke("commit_config");
   }
+
   public async readConfig(fileName: string): Promise<string> {
-    return invoke('open_config', { configPath: fileName }).catch((e: any) => {throw e}) as Promise<string>;
+    return invoke("open_config", { configPath: fileName });
   }
+
   public async updateConfigString(content: string): Promise<any> {
-    return invoke('update_config_string', { newString: content });
+    return invoke("update_config_string", { newString: content });
   }
+
   public async validateConfig(): Promise<any> {
-    return invoke('validate_config');
+    return invoke("validate_config");
   }
+
   public endConfigSession(): void {
-    invoke('end_config_session');
+    invoke("end_config_session");
   }
+
   public async createDefaultConfig(filePath: string): Promise<void> {
-      return invoke('create_default_config', { configPath: filePath });
+    return invoke("create_default_config", { configPath: filePath });
+  }
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
+  }
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
   }
 
 
+  public async hoverWord(hoveredWord: string): Promise<string> {
+    return invoke("handle_hover", { hoveredWord });
+  }
+
+  public async onProjectsUpdate(
+    callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("update_projects", (event) => {
+      const projects = event.payload as any[];
+      callback(projects);
+    });
+    return unlisten;
+  }
+
+  public async createProject(projectName: string): Promise<any> {
+    return invoke("create_project", { projectName });
+  }
+
+  public async deleteProject(projectId: bigint): Promise<any> {
+    return invoke("delete_project", { projectId });
+  }
 }
 
 //TODO: Update types for responses

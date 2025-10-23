@@ -1,3 +1,6 @@
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from "../../types/Session";
+
 /**
  * Defines the contract for all API clients, ensuring a consistent
  * set of methods is available regardless of the execution environment
@@ -14,6 +17,12 @@ export interface ApiClient {
    * @returns {Promise<any>} A promise that resolves with user data and a session token on success.
    */
   login(email: string, password: string): Promise<any>;
+
+  /**
+   * Logs out the currently authenticated user.
+   * @returns {Promise<any>} A promise that resolves when the user is successfully logged out.
+   */
+  logout(): Promise<any>;
 
   /**
    * Creates a new user account on the server.
@@ -54,7 +63,6 @@ export interface ApiClient {
    */
   endConfigSession(): void;
 
-
   /**
    * Create a default config
    * @param {string} filePath - The path where the default config should be created
@@ -62,7 +70,43 @@ export interface ApiClient {
    */
   createDefaultConfig(filePath: string): Promise<void>;
 
+  /**
+   * Fetch sessions from the server
+   * @param {bigint} project - Token representing the project
+   * @returns {Promise<Session[]>} - All the session for this project
+   */
+  fetchSessions(project: bigint): Promise<Session[]>;
 
+  /**
+   * Create session on server
+   * @param {Session} session - The session that should be created
+   */
+  createSession(session: SessionConfig): Promise<void>;
+
+  /** Send a request for a hoevered word.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(hoveredWord: string): Promise<string>;
+
+  /**
+   * When the client receives a message that the list of projects has been updated,
+   * call the provided callback with the new list of projects.
+   * @param callback - The function to call when projects are updated.
+   */
+  onProjectsUpdate(callback: (projects: Project[]) => void): Promise<() => void>;
+
+  /**
+   * Send a request to create a new project.
+   * @param projectName - The name of the new project.
+   */
+  createProject(projectName: string): Promise<any>;
+
+  /**
+   * Send a request to delete a project.
+   * @param projectId - The id of the project.
+   */
+  deleteProject(projectId: bigint): Promise<any>;
 }
 
 //TODO: Update types for responses

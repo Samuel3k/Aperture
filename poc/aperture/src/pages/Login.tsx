@@ -49,6 +49,7 @@ export const LoginForm = () => {
 
     try {
       await apiClient.login(email, password);
+      localStorage.setItem("user_email", email);
       navigate("/select-project");
     } catch (err: any) {
       setError(
@@ -112,7 +113,11 @@ export const LoginForm = () => {
       {/* Conditionally render error message */}
       {error && (
         <motion.div variants={itemVariants} style={{ width: "100%" }}>
-          <Alert severity="error" sx={{ width: "100%" }}>
+          <Alert
+            data-testid="error-alert"
+            severity="error"
+            sx={{ width: "100%" }}
+          >
             {error}
           </Alert>
         </motion.div>
@@ -126,6 +131,11 @@ export const LoginForm = () => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "email-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
@@ -138,10 +148,16 @@ export const LoginForm = () => {
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={handleKeyPress}
           disabled={loading}
+          slotProps={{
+            htmlInput: {
+              "data-testid": "password-input",
+            },
+          }}
         />
       </motion.div>
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <Button
+          data-testid="login-button"
           variant="contained"
           size="large"
           fullWidth
@@ -155,6 +171,7 @@ export const LoginForm = () => {
         <Typography variant="body2" sx={{ color: "white" }}>
           Don't have an account?{" "}
           <Link
+            data-testid="register-link"
             to="/register"
             style={{ color: "#90caf9", textDecoration: "underline" }}
           >
@@ -164,6 +181,7 @@ export const LoginForm = () => {
       </motion.div>
       <motion.div variants={itemVariants}>
         <Button
+          data-testid="edit-config-button"
           onClick={() => navigate("/client-config")}
         >
           Edit config
