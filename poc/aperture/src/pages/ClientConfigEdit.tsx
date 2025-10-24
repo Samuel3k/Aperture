@@ -13,6 +13,8 @@ function ClientConfigEdit() {
 
   const [content, setContent] = useState<string>("");
   const [configPath, setConfigPath] = useState<string>("");
+  const [saved, setSaved] = useState<boolean>(true);
+  const [isValid, setIsValid] = useState<boolean>(true);
 
   return (
     <Box
@@ -51,11 +53,22 @@ function ClientConfigEdit() {
             setContent(newContent);
             apiClient.updateConfigString(newContent).catch((e) => error(e));
           }}
-          save={apiClient.commitConfig}
+          saved={saved}
+          setSaved={setSaved}
+          isValid={isValid}
+          setIsValid={setIsValid}
           validate={apiClient.validateConfig}
         />
       </Box>
       <Box sx={{ height: "20%", flexGrow: 1, marginTop: "16px" }}>
+      <Button
+        onClick={handleSave}
+        disabled={saved || !isValid}
+        variant="contained"
+        sx={{ mt: 1, alignSelf: "flex-start" }}
+      >
+        Save
+      </Button>
         <Button
           onClick={() => {
             apiClient.endConfigSession();
@@ -124,6 +137,16 @@ function ClientConfigEdit() {
         enqueueSnackbar("Error creating default config: " + e, {
           variant: "error",
         });
+      });
+  }
+  function handleSave(): void {
+    save()
+      .then(() => {
+        enqueueSnackbar("Saved successfully", { variant: "success" });
+        setSaved(true);
+      })
+      .catch((e) => {
+        enqueueSnackbar(`Error saving config: ${e.toString()}`, { variant: "error"});
       });
   }
 }

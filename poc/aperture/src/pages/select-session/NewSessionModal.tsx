@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ConfigEditor } from "../../components/development/config/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { useNavigate } from "react-router";
+import { enqueueSnackbar } from "notistack";
 
 type NewSessionModalProps = {
   modalOpen: boolean;
@@ -77,16 +78,22 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
             <ConfigEditor
               content={configContent}
               setContent={(x: string) => new Promise(() => setConfigContent(x))}
-              save={save}
               trackChanges={false}
             ></ConfigEditor>
+            <Button
+              onClick={handleSave}
+              variant="contained"
+              sx={{ mt: 1, alignSelf: "flex-start" }}
+            >
+              Save
+            </Button>
             <Button
               onClick={closeModal}
               variant="contained"
               sx={{ alignSelf: "flex-start" }}
               color="error"
             >
-              Close without saving
+              Close
             </Button>
           </Box>
           <Box
@@ -109,12 +116,13 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
     </Modal>
   );
 
-  async function save(): Promise<void> {
+  async function handleSave() {
     apiClient.createSession(sessionName, configContent)
       .then(() => {
         closeModal();
         navigate("/select-view");
       })
+      .catch((e: Error) => enqueueSnackbar(`Error creating session: ${e.message}`))
   }
 
   async function handlePickFile() {

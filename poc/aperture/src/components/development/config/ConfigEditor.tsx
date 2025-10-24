@@ -5,11 +5,10 @@ import "prismjs/components/prism-clike";
 import "prismjs/components/prism-javascript";
 import "prismjs/themes/prism.css";
 
-import { Box, Button,  Typography } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { useEffect, useRef } from "react";
 import Editor from "react-simple-code-editor";
 
-import { useSnackbar } from "notistack";
 import { DevPanel } from "../DevPanel";
 
 
@@ -25,27 +24,28 @@ function lineNumbers(code: string) {
 
 
 interface ConfigEditorProps {
-  save: () => Promise<void>;
   content: string;
   setContent: (x: string) => Promise<void>;
   validate?: () => Promise<void>;
   trackChanges?: boolean;
   saveButtonName?: string;
+  saved?: boolean;
+  setSaved?: (x: boolean) => void;
+  isValid?: boolean
+  setIsValid?: (x: boolean) => void;
 }
 
 export const ConfigEditor = ({
-  save,
+  saved = true,
+  setSaved = () => new Promise(() => {}),
+  isValid,
+  setIsValid = () => new Promise(() => {}),
   content,
   setContent,
   validate,
   trackChanges = true,
-  saveButtonName = "Save"
 }: ConfigEditorProps) => {
 
-  const [isValid, setIsValid] = useState<boolean>(true);
-  const [saved, setSaved] = useState<boolean>(true);
-
-  const { enqueueSnackbar } = useSnackbar();
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const VALIDATION_DELAY = 500;
@@ -98,27 +98,10 @@ export const ConfigEditor = ({
       ) : (
         <Typography color="error">*You have unsaved changes!</Typography>
       ))}
-      <Button
-        onClick={handleSave}
-        disabled={saved && trackChanges}
-        variant="contained"
-        sx={{ mt: 1, alignSelf: "flex-start" }}
-      >
-        {saveButtonName}
-      </Button>
     </Box>
   );
 
-  function handleSave(): void {
-    save()
-      .then(() => {
-        enqueueSnackbar("Saved successfully", { variant: "success" });
-        setSaved(true);
-      })
-      .catch((e) => {
-        enqueueSnackbar(`Error saving config: ${e.toString()}`, { variant: "error"});
-      });
-  }
+
 
   function handleChange(newContent: string) {
     setSaved(false);
