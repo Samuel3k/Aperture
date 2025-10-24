@@ -110,11 +110,11 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   );
 
   async function save(): Promise<void> {
-    return apiClient.createSession(sessionName, configContent)
+    apiClient.createSession(sessionName, configContent)
       .then(() => {
         closeModal();
         navigate("/select-view");
-      });
+      })
   }
 
   async function handlePickFile() {

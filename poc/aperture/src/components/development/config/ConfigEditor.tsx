@@ -83,6 +83,7 @@ export const ConfigEditor = ({
               highlight={lineNumbers}
               className="editor"
               textareaId="codeArea"
+              aria-label="configeditor"
             />
           </Box>
         </DevPanel>
@@ -115,7 +116,7 @@ export const ConfigEditor = ({
         setSaved(true);
       })
       .catch((e) => {
-        enqueueSnackbar("Error saving config: " + e.toString(), { variant: "error"});
+        enqueueSnackbar(`Error saving config: ${e.toString()}`, { variant: "error"});
       });
   }
 
