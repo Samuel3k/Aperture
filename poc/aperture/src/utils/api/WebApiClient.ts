@@ -1,6 +1,5 @@
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -42,10 +41,16 @@ export class WebApiClient implements ApiClient {
   public endConfigSession(): void {}
   public async updateConfigString(_content: string): Promise<any> {}
   public async createDefaultConfig(_filePath: string): Promise<void> {}
-  public async fetchSessions(_project: bigint): Promise<Session[]> {
+  public async fetchSessions(): Promise<any> {
     throw new Error("Not implemented");
   }
-  public async createSession(_session: SessionConfig): Promise<void> {
+  public async createSession(_name: string, _config: string): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  public async deleteSession(_id: bigint): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  public async connectToSession(_id: bigint): Promise<void> {
     throw new Error("Not implemented");
   }
 
