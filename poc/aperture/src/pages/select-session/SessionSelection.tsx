@@ -36,11 +36,11 @@ const SessionSelection = () => {
   const handleSessionClick = (id: bigint) => {
     apiClient.connectToSession(id)
       .then(() => navigate("/select-view"))
-      .catch((e: any) => enqueueSnackbar(e.toString(), { variant: "error" }));
+      .catch((e: Error) => enqueueSnackbar(`Error connecting to session: ${e.message}`, { variant: "error" }));
   };
   const handleSessionDelete = (id: bigint) => {
     apiClient.deleteSession(id)
-      .catch((e: any) => enqueueSnackbar(e.toString(), { variant: "error" }))
+      .catch((e: Error) => enqueueSnackbar(`Error deleting session: ${e.message}`, { variant: "error" }))
   }
 
   const handleOpenModal = () => setIsModalOpen(true);
@@ -52,7 +52,11 @@ const SessionSelection = () => {
 
     async function setupListener() {
       unlisten = await listen<string>("available", (event) => {
-        setSessions(JSON.parse(event.payload));
+        const newSessions = JSON.parse(event.payload).map((s: any) => ({
+          ...s,
+          id: BigInt(s.id)
+        }));
+        setSessions(newSessions);
       });
     }
 
@@ -162,6 +166,7 @@ const SessionSelection = () => {
                   <TableCell>
                     <IconButton
                       onClick={() => handleSessionDelete(session.id)}
+                      aria-label={`delete-${session.id}`}
                     >
                       <DeleteIcon />
                     </IconButton>

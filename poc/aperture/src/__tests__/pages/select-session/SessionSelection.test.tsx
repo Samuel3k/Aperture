@@ -126,5 +126,93 @@ describe("SessionsSelection", () => {
         // Assert
         expect(mockNavigate).toHaveBeenCalledWith("/select-view");
 
+    });
+    test("should handle error when trying to connect to existing session", async () => {
+        // Arrange
+        const mockNavigate = vi.fn();
+        (useNavigate as Mock).mockReturnValue(mockNavigate);
+
+        const connectionError = new Error("beep boop");
+        (apiClient.connectToSession as Mock).mockRejectedValue(connectionError);
+        (apiClient.fetchSessions as Mock).mockResolvedValue(undefined);
+        mockIPC(() => {}, { shouldMockEvents: true });
+        const mockSessionsSerialized = mockSessions.map(s => ({
+            ...s,
+            id: s.id.toString(),
+        }));
+        const { user } = setup();
+
+        emit("available", JSON.stringify(mockSessionsSerialized));
+
+        
+        await screen.findByText("MockSession foo");
+        const sessionButton = screen.getByText("MockSession foo");
+
+
+        // Act
+        await user.click(sessionButton)
+        
+        // Assert
+        await waitFor(() => {
+            expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
+              `Error connecting to session: ${connectionError.message}`,
+              { variant: "error" }
+            );
+          });
+        expect(mockNavigate).not.toHaveBeenCalled();
+    });
+    test("should be able to delete a session", async () => {
+         // Arrange
+         (apiClient.deleteSession as Mock).mockResolvedValue(undefined);
+         (apiClient.fetchSessions as Mock).mockResolvedValue(undefined);
+
+         mockIPC(() => {}, { shouldMockEvents: true });
+         const mockSessionsSerialized = mockSessions.map(s => ({
+             ...s,
+             id: s.id.toString(),
+         }));
+         const { user } = setup();
+ 
+         emit("available", JSON.stringify(mockSessionsSerialized));
+ 
+         
+         await screen.findByText("MockSession foo");
+         const deleteButton = screen.getByLabelText("delete-0");
+
+         // Act
+         await user.click(deleteButton);
+
+         // Assert
+         expect(apiClient.deleteSession).toHaveBeenCalledWith(0n);
+    });
+    test("should handle errors when failing to delete a session", async () => {
+        // Arrange
+        const deleteError = new Error("Session does not exist");
+        (apiClient.deleteSession as Mock).mockRejectedValue(deleteError);
+        (apiClient.fetchSessions as Mock).mockResolvedValue(undefined);
+
+        mockIPC(() => {}, { shouldMockEvents: true });
+        const mockSessionsSerialized = mockSessions.map(s => ({
+            ...s,
+            id: s.id.toString(),
+        }));
+        const { user } = setup();
+
+        emit("available", JSON.stringify(mockSessionsSerialized));
+
+        
+        await screen.findByText("MockSession foo");
+        const deleteButton = screen.getByLabelText("delete-0");
+
+        // Act
+        await user.click(deleteButton);
+
+        // Assert
+        await waitFor(() => {
+            expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
+              `Error deleting session: ${deleteError.message}`,
+              { variant: "error" }
+            );
+          });
     })
 })
