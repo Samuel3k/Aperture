@@ -93,7 +93,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               sx={{ alignSelf: "flex-start" }}
               color="error"
             >
-              Close
+              Cancel
             </Button>
           </Box>
           <Box
@@ -107,8 +107,14 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
           >
             <TextField
               label="Session name"
-              content={sessionName}
+              value={sessionName}
               onChange={(event) => setSessionName(event.target.value)}
+              aria-label="config-name-input"
+              slotProps={{
+                htmlInput: {
+                  "data-testid": "config-name-input",
+                },
+              }}
             ></TextField>
           </Box>
         </Box>
@@ -122,7 +128,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
         closeModal();
         navigate("/select-view");
       })
-      .catch((e: Error) => enqueueSnackbar(`Error creating session: ${e.message}`))
+      .catch((e: Error) => enqueueSnackbar(`Error creating session: ${e.message}`, {variant: "error"}))
   }
 
   async function handlePickFile() {

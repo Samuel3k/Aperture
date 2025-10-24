@@ -52,8 +52,9 @@ describe("NewSessionModal", () => {
         (useNavigate as Mock).mockReturnValue(mockNavigate);
 
         const { user } = setup();
-        const configInput = screen.getByLabelText("configeditor");
-        const nameInput = screen.getByText("Session name");
+        const configEditor = screen.getByLabelText("configeditor");
+        const configInput = configEditor.querySelector("textarea") as HTMLElement;
+        const nameInput = screen.getByTestId("config-name-input");
         const saveButton = screen.getByText("Save");
 
         // Act
@@ -62,20 +63,21 @@ describe("NewSessionModal", () => {
         await user.click(saveButton);
 
         // Assert
-        expect(apiClient.createSession).toHaveBeenCalledWith("testSession", "ubuntu:latest");
         await waitFor(() => {
               expect(mockOnClose).toHaveBeenCalledTimes(1);
         });
+        expect(apiClient.createSession).toHaveBeenCalledWith("testSession", "ubuntu:latest");
         expect(mockNavigate).toHaveBeenCalledWith("/select-view");
     });
     test("should handle error when creating session", async () => {
-        (apiClient.createSession as Mock).mockResolvedValue(undefined);
+        const creationError = new Error("Not enough resources");
+        (apiClient.createSession as Mock).mockRejectedValue(creationError);
         const mockNavigate = vi.fn();
         (useNavigate as Mock).mockReturnValue(mockNavigate);
 
         const { user } = setup();
         const configInput = screen.getByLabelText("configeditor");
-        const nameInput = screen.getByText("Session name");
+        const nameInput = screen.getByLabelText("config-name-input");
         const saveButton = screen.getByText("Save");
 
         // Act
@@ -86,5 +88,22 @@ describe("NewSessionModal", () => {
         // Assert
         expect(mockOnClose).not.toHaveBeenCalled();
         expect(mockNavigate).not.toHaveBeenCalled();
+        await waitFor(() => {
+              expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
+                `Error creating session: ${creationError.message}`,
+                { variant: "error" }
+              );
+        });
+    });
+    test("should call onClose when the cancel button is clicked", async () => {
+        // Arrange
+        const { user } = setup();
+        const cancelButton = screen.getByText("Cancel");
+
+        // Act
+        await user.click(cancelButton);
+
+        // Assert
+        expect(mockOnClose).toHaveBeenCalledTimes(1);
     })
 });
