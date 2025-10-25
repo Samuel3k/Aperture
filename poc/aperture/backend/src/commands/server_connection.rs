@@ -47,7 +47,7 @@ pub async fn request_projects(state: State<'_, AppState>) -> Result<(), ()> {
 pub async fn create_project(
     state: State<'_, AppState>,
     name: String,
-    members: Vec<String>,
+    members: Vec<UserId>,
 ) -> Result<(), ()> {
     state.core.create_project(name, members).await;
     Ok(())
