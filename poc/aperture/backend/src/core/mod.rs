@@ -284,6 +284,11 @@ impl Core {
         .await;
     }
 
+    pub async fn delete_session(&self, session_id: SessionId) {
+        self.send(ClientToServer::DeleteSession { session_id })
+            .await;
+    }
+
     pub fn shutdown(&self) {
         self.shutdown.send(true).okay();
     }

@@ -288,6 +288,52 @@ impl ConnectionInstance {
         .await
     }
 
+    pub async fn on_delete_sesh(&mut self, session_id: SessionId) {
+        // checks:
+        // - session exists
+        // - user is owner
+
+        let maybe_sesh = {
+            let mut sh = session().write().await;
+            let Some(info) = sh.storage.sessions.get(&session_id) else {
+                self.send_json(&ServerToClient::Error {
+                    code: "SESSION_NOT_FOUND".into(),
+                    message: format!("cannot delete session {session_id}, it doesnt exist"),
+                })
+                .await
+                .okay();
+                return;
+            };
+
+            if info.owner != self.user_id {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_SESSION_ERR".into(),
+                    message: "permission denied".into(),
+                })
+                .await
+                .okay();
+                return;
+            }
+
+            let _ = sh.storage.sessions.remove(&session_id);
+
+            sh.live_instances
+                .remove(&session_id)
+                .map(|i| (i, sh.orchestrator.clone()))
+        };
+
+        if let Some((inst, orchestrator)) = maybe_sesh
+            && let Err(message) = orchestrator.delete_container(&inst.container.name).await
+        {
+            self.send_json(&ServerToClient::Error {
+                code: "DELETE_SESSION_ERR".into(),
+                message,
+            })
+            .await
+            .okay();
+        }
+    }
+
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
         let mut sh = session().write().await;
         if sh.storage.projects.contains_key(name) {

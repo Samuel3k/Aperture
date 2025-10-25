@@ -29,6 +29,12 @@ pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
 }
 
 #[tauri::command(async)]
+pub async fn delete_session(state: State<'_, AppState>, id: SessionId) -> Result<(), ()> {
+    state.core.delete_session(id).await;
+    Ok(())
+}
+
+#[tauri::command(async)]
 pub async fn connect_to_session(
     state: State<'_, AppState>,
     id: SessionId,

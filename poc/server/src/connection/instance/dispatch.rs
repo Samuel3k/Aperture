@@ -37,6 +37,11 @@ impl ConnectionInstance {
                 self.on_connect_sesh(*session_id).await
             }
 
+            (ConnectionState::Authorised, DeleteSession { session_id }) => {
+                self.on_delete_sesh(*session_id).await;
+                Ok(())
+            }
+
             (ConnectionState::Authorised, RequestProjects) => {
                 self.on_request_projects().await;
                 Ok(())

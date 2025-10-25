@@ -58,6 +58,9 @@ pub enum ClientToServer {
         assigned: Vec<UserId>,
     },
 
+    #[serde(rename = "delete_session")]
+    DeleteSession { session_id: SessionId },
+
     #[serde(rename = "attach")]
     ConnectToSession { session_id: SessionId },
 }
