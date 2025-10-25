@@ -17,7 +17,7 @@ pub struct Token(pub u64);
 pub type AuthToken = Token;
 
 // todo: turn type into struct ?
-pub type ProjectId = Token;
+pub type ProjectId = String;
 
 /// idempotency
 pub type IdempKey = Token;
