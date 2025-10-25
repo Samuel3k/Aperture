@@ -48,6 +48,7 @@ pub enum Event {
     ServerConnected,
     Authorised,
     Unauthorised,
+    SessionGeneric(SessionToClient),
     _Other,
 }
 
