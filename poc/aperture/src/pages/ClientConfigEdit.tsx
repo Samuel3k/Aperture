@@ -60,12 +60,11 @@ function ClientConfigEdit() {
           validate={apiClient.validateConfig}
         />
       </Box>
-      <Box sx={{ height: "20%", flexGrow: 1, marginTop: "16px" }}>
+      <Box sx={{ flexGrow: 1, marginTop: "16px", display: "flex", flexDirection: "row", gap: "16px", alignItems: "center", }}>
       <Button
         onClick={handleSave}
         disabled={saved || !isValid}
         variant="contained"
-        sx={{ mt: 1, alignSelf: "flex-start" }}
       >
         Save
       </Button>
@@ -140,7 +139,7 @@ function ClientConfigEdit() {
       });
   }
   function handleSave(): void {
-    save()
+    apiClient.commitConfig()
       .then(() => {
         enqueueSnackbar("Saved successfully", { variant: "success" });
         setSaved(true);

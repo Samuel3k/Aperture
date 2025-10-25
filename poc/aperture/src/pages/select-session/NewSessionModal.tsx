@@ -135,16 +135,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
     const file = await open({
       multiple: false,
       directory: false,
-      filters: [
-        {
-          name: "Nix Config files",
-          extensions: ["nix"],
-        },
-        {
-          name: "All files",
-          extensions: ["*"],
-        },
-      ],
     });
     if (typeof file == "string") {
       const text = await readTextFile(file);
