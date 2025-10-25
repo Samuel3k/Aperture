@@ -39,6 +39,7 @@ pub async fn create_session(
     Ok(())
 }
 
+#[tauri::command(async)]
 pub async fn delete_session(state: State<'_, AppState>, id: SessionId) -> Result<(), ()> {
     state.core.delete_session(id).await;
     Ok(())

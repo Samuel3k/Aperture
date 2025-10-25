@@ -57,8 +57,8 @@ export class TauriClient implements ApiClient {
   public async connectToSession(id: bigint): Promise<void> {
     return invoke("connect_to_session", { id })
   }
-  public async deleteSession(_id: bigint): Promise<void> {
-    throw new Error("Not implemented")
+  public async deleteSession(id: bigint): Promise<void> {
+    return invoke("delete_session", { id })
   }
 
   public async hoverWord(hoveredWord: string): Promise<string> {

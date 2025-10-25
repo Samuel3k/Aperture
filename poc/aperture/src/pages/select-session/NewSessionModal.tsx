@@ -123,7 +123,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   );
 
   async function handleSave() {
-    apiClient.createSession(sessionName, configContent)
+    apiClient.createSession(sessionName, configContent) // TODO: pass project here (or does only rust know this?)
       .then(() => {
         closeModal();
         navigate("/select-view");
