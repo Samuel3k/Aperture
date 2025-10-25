@@ -32,9 +32,15 @@ pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
 pub async fn create_session(
     state: State<'_, AppState>,
     name: String,
-    template: String
+    template: String,
+    project: Option<String>
 ) -> Result<(), ()> {
-    state.core.create_session(name, template).await;
+    state.core.create_session(name, project, template).await;
+    Ok(())
+}
+
+pub async fn delete_session(state: State<'_, AppState>, id: SessionId) -> Result<(), ()> {
+    state.core.delete_session(id).await;
     Ok(())
 }
 
