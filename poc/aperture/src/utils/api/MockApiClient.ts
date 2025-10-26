@@ -1,9 +1,10 @@
+import { emit } from "@tauri-apps/api/event";
 import { info } from "@tauri-apps/plugin-log";
+
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
-import { emit } from "@tauri-apps/api/event";
 
 /**
  * A mock implementation of the ApiClient interface for testing and development.
@@ -124,8 +125,20 @@ export class MockApiClient implements ApiClient {
 
     const timeoutId = setTimeout(() => {
       const mockProjects: Project[] = [
-        { id: 1n, name: "Mock Project 1" },
-        { id: 2n, name: "Mock Project 2" },
+        {
+          id: 1n, name: "Mock Project 1",
+          owner: "",
+          members: [],
+          issues: [],
+          sessions: []
+        },
+        {
+          id: 2n, name: "Mock Project 2",
+          owner: "",
+          members: [],
+          issues: [],
+          sessions: []
+        },
       ];
       console.log("[MockApiClient] Simulating projects update:", mockProjects);
       callback(mockProjects);

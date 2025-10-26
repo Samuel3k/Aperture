@@ -4,9 +4,9 @@ export interface Project {
   id: bigint;
   name: string;
   owner: string;
-  members: [string];
-  issues: [Issue];
-  sessions: [Session];
+  members: string[];
+  issues: Issue[];
+  sessions: Session[];
 }
 
 export interface Issue {
