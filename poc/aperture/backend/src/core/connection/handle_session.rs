@@ -29,5 +29,11 @@ pub async fn handle_from_session(core: &Arc<Core>, msg: SessionToClient) {
                 chx.send(Ok(msg.clone())).okay();
             }
         }
+        SessionToClient::AddInFileResponse { path, offset, content } => {
+            core.events_tx.send(Event::AddInFileEvent(path, offset, content)).okay();
+        }
+        SessionToClient::RemoveInFileResponse { path, start_offset, end_offset } => {
+            core.events_tx.send(Event::RemoveInFileEvent(path, start_offset, end_offset)).okay();
+        }
     }
 }

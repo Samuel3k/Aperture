@@ -87,6 +87,22 @@ pub enum SessionToClient {
 
     #[serde(rename = "generic")]
     GenericResponse { seq: SerialId, content: String },
+
+    #[serde(rename = "file.event.add")]
+    AddInFileResponse { 
+        path: String,
+        offset: i32,
+        content: String, 
+    },
+
+    #[serde(rename = "file.event.remove")]
+    RemoveInFileResponse { 
+        path: String,
+        #[serde(rename = "startOffset")]
+        start_offset: i32,
+        #[serde(rename = "endOffset")]
+        end_offset: i32, 
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
