@@ -54,10 +54,9 @@ impl<C: AbstractConfig> ConfigEditSession<C> {
     }
 
     /// validate the current string as config
-    pub fn validate(&self) -> Result<(), FeError> {
-        let _config: C = Config::from_string(&self.cur_string)
-            .map_err(|e| FeError::InvalidConfig(e.to_string()))?;
-        Ok(())
+    pub fn validate(&self) -> Result<C, FeError> {
+        Config::from_string(&self.cur_string)
+            .map_err(|e| FeError::InvalidConfig(e.to_string()))
     }
 
     /// check if the original config was changed
@@ -76,9 +75,9 @@ impl<C: AbstractConfig> ConfigEditSession<C> {
 
     /// commit the changes by writing to the original file
     /// * will validate the config before committing
-    pub fn commit(&self) -> Result<(), FeError> {
+    pub fn commit(&self) -> Result<(C, PathBuf), FeError> {
         // validate the current string
-        self.validate()?;
+        let new_conf = self.validate()?;
 
         // check if the original file was changed
         if self.original_changed() {
@@ -86,7 +85,7 @@ impl<C: AbstractConfig> ConfigEditSession<C> {
         }
 
         std::fs::write(&self.config_path, &self.cur_string).map_err(FeError::Io)?;
-        Ok(())
+        Ok((new_conf, self.config_path.clone()))
     }
 }
 

@@ -25,6 +25,7 @@ pub struct AppState {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_log::Builder::new().build())
         .setup(move |app| {
@@ -45,7 +46,14 @@ pub fn run() {
                                 error!("catastrophic serde error: sessions arent serialiseable???");
                                 std::process::exit(6942);
                             };
-                            app_handle.emit_to("sessions", "available", sessions_str).okay();
+                            app_handle.emit("sessions", sessions_str).okay();
+                        }
+                        Event::AvailableProjects(projects) => {
+                            let Ok(projects_str) = serde_json::to_string(&projects) else {
+                                error!("catastrophic serde error: projects arent serialiseable???");
+                                std::process::exit(6942);
+                            };
+                            app_handle.emit("projects", projects_str).okay();
                         }
                         _ => {}
                     }
@@ -61,6 +69,7 @@ pub fn run() {
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            commands::config::detected_config,
             commands::config::create_default_config,
             commands::config::open_config,
             commands::config::update_config_string,
@@ -71,10 +80,21 @@ pub fn run() {
             commands::server_connection::available_sessions,
             commands::server_connection::auth,
             commands::server_connection::connect_to_session,
+            commands::server_connection::delete_session,
+            commands::server_connection::create_project,
+            commands::server_connection::create_issue,
+            commands::server_connection::request_projects,
+            commands::server_connection::delete_project,
             commands::server_connection::exit,
             commands::session_connection::attach,
             commands::session_connection::detach,
             commands::session_connection::lsp_definition,
+            commands::session_connection::file_add,
+            commands::session_connection::file_remove,
+            commands::session_connection::file_create,
+            commands::session_connection::file_open,
+            commands::session_connection::file_close,
+            commands::session_connection::file_sync,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

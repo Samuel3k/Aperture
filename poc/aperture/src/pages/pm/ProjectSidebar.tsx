@@ -5,7 +5,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router";
 
-import { SideBarButton } from "../../components/SideBarButton";
+import { SideBarButton } from "../../components/general/SideBarButton";
 
 export const ProjectSidebar = () => {
   const navigate = useNavigate();

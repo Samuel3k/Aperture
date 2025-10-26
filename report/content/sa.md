@@ -1,4 +1,4 @@
-# Solution Analysis
+# Solution Analysis {#solution-analysis}
 
 This section focuses on more isolated parts of the solution and continues the problem analysis on identified smaller (but not detailed) scopes. 
 
@@ -15,15 +15,15 @@ In particular, we describe the quality attributes our system should have as a wh
 
 Given the analysed problems in the sections on Stakeholders and Scenarios we identify several key quality attributes: Ease of integration, extensibility, compatibility, and reliability.
 
-### The necessity of Ease of integration and extensibility
+### The Necessity of Ease of Integration and Extensibility
 
 From an external viewpoint, in the modern software development world, we see a lot of different disciplines being involved and tightly working together: software engineers in mid to large sized companies rarely work on their own without interacting with QA Engineers and project managers. **However,** those practitioners often work with established industry-standard solutions: e.g. Jira, YouTrack etc. Therefore, ensuring compatibility with virtually any such solution can bring great benefit to the users.
 
-In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the functionality of Aperture.
+In order for an implementation to fulfill the above said requirements, the internal structure of such a module should allow for extensions on provided extension points i.e. our software must be able to support additional extensions that implement a specified interface. This not only allows for easier development of features, but also allows for external developers to extend the functionality of the system. Therefore, it is ideal for Aperture to be open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Moreover, anyone can contribute directly to the project and fix security vulnerabilities, provide suggestions for features, translations etc.
 
-As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future. 
+As a tradeoff, we lose on integrity, as such a system will allow for externally made functionalities. While this is good quality attribute to have, it is not as relevant in our system. Strong integrity will hinder the productiveness of our users with the miniscule upside that the code will be written entirely by us. To mitigate the major downside of possible security vulnerabilities in the external extensions, a vetting system may be implemented in the future.
 
-### The necessity of Compatibility
+### The Necessity of Compatibility
 
 Another "feature" of the current state of the software development world are the multiple standardised hosts for development, a.k.a. operating systems. The notorious phrase "It works on my machine" reflects on the issues related to this characteristic. One of the main unique selling points of Aperture is the provided reproducibility of executions and builds of the software under development. 
 
@@ -31,15 +31,13 @@ Therefore, the Aperture client should be compatible with modern hosts (be it in 
 
 As a downside, this will prolong the time-to-market attribute in the beginning, since making an architecture that allows for compatibility with multiple systems would require more comprehensive infrastructure to run on. However, the initial investment of time into such an infrastructure will mitigate future problems with compatibility, thus the result justifies the means.
 
-### The necessity of Reliability
+### The Necessity of Reliability
 
 Working on software alone is a burdensome task. We have seen a lot of companies in industry trying their best to lift off any additional burden off the developers - JetBrains IDEs providing a lot fo inspections that fix common code problems, GitHub's dependabot scanning for vulnerable dependencies etc. A non-reliable connection and file editing would be a huge problems for the developers as it would result in additional cognitive stress. Therefore, reliability is an important necessity in the system. 
 
-Additionally, Aperture is open-source. This builds trust in the users as they know what software they are using and can always inspect it down to implementation details. Additionally, anyone can contribute directly to the project and fix security vulnerabilities, provide (suggests for) features, translations etc.
+Achieving this high degree of reliability, however, introduces a trade-off against raw performance and system complexity. Implementing robust fault-tolerance, state synchronization, and error-recovery mechanisms requires additional network overhead and more sophisticated logic. For example, guaranteeing that no data is lost during a network disruption might require more frequent communication between the client and server, which could introduce minor latency. Despite this, we believe that for a professional development tool, the integrity of a developer's work is paramount. The potential for lost work and the cognitive stress caused by an unreliable system are far more detrimental than a marginal decrease in responsiveness.
 
-[//]: # (TODO: @drachev pls fill in the tradeoff here)
-
-## Pricing model (and Architectural Implications)
+## Pricing Model (and Architectural Implications) {#pricing-model}
 
 As said above Aperture is open-source and self-hostable (and thus fundamentally free). One downside of open source software is the difficulties with monetizing your product. Any business model revolving around advertisements is impossible due to the fact that a soft-fork of the project without ads will inevitably be created. 
 
@@ -48,11 +46,10 @@ Therefore, Aperture will subsidise itself by providing users with the option to 
 Additionally, the clients for QAs, DevOp engineers and Project Managers (which are proprietary) will be paid features unless used in development for open-source software. This is because usually those positions are only relevant within companies, which have the budget to acquire the tools necessary for their employees.
 
 ## Desired System
-Now, we want to map our insights from the stakeholder analysis and the quality attributes to a high-level overview of the system. We will achieve this
-by utilizing the C4 model by Simon Bronw @brown_c4model. This way, we are able to showcase the most essential interactions between components, and gain 
+Now, we want to map our insights from the stakeholder analysis and the quality attributes to a high-level overview of the system. We will achieve this by utilizing the C4 model by Simon Brown @brown_c4model. This way, we are able to showcase the most essential interactions between components, and gain 
 a better understanding of the flow of the system. In the following subsections, we will go over the desirable qualities for each element in our system.
 
-![image](../assets/context-view.png)
+![Context view: Aperture](../assets/context-view.png)
 
 ### Different Clients on Different Views
 
@@ -70,7 +67,7 @@ As the core of the infrastructure, the server is responsible for safety, privacy
 
 Additionally, the server must allow for a _configurable and enforcable_ distribution of hardware resources, for example between a varying number of expected clients, or clients of different status (senior dev vs. intern). If so desired, this allocation should also function as a usage limit, to prevent, for example, a single session's memory leak from taking down the company server.
 
-### Reproducible environments
+### Reproducible Environments
 
 As stated above, sessions take on the responsibility of ensuring good experience of the different types of users. One such core necessity of good experience are *reproducible environments*.
 
@@ -80,7 +77,7 @@ Additionally, if the produced output of the environment is often times identical
 
 Finally, software development often does not target only one particular host system as build target. Products are available on wide set of devices, operating systems, CPU architectures and viewports. Therefore, a strong bonus would be the ability for development teams to define their build targets.
 
-### Reliable communication between server and client
+### Reliable Communication between Server and Client
 
 We established that our system should allow various clients to communicate with the server. One of the most fundamental problems in networking is latency. It is essential for each of our stakeholders that we provide a seamless experience. For the CLI view, it is a requirement that the server does not allow a user to perform actions before their previous command has fully executed. Without proper safeguards, the remote shell coupled with latency is an excellent way to break a project.
 

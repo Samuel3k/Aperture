@@ -17,13 +17,13 @@ pub struct Token(pub u64);
 pub type AuthToken = Token;
 
 // todo: turn type into struct ?
-pub type ProjectId = Token;
+pub type ProjectId = String;
 
 /// idempotency
 pub type IdempKey = Token;
 
 /// for request-response matching, just a number, might change later
-pub type SerialId = u64;
+pub type SerialId = i64;
 
 pub type SessionId = Token;
 pub type ConnectionId = Token;
@@ -66,5 +66,11 @@ impl TryFrom<&String> for Token {
     fn try_from(value: &String) -> Result<Self, Self::Error> {
         let v: u64 = value.parse().map_err(|_| ())?;
         Ok(Token(v))
+    }
+}
+
+impl From<u64> for Token {
+    fn from(value: u64) -> Self {
+        Self(value)
     }
 }

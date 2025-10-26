@@ -10,7 +10,7 @@ pub async fn validate_access_token(
     user: &UserId,
     token: &AuthToken,
 ) -> Result<(), ServerToClient> {
-    match session().read().await.storage.users.get(user) {
+    match session().read().await.server_cfg.borrow().users.get(user) {
         None => Err(ServerToClient::Error {
             code: "NOT_REGISTERED".into(),
             message: "this server does not know about you".into(),

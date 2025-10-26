@@ -66,9 +66,12 @@ Week 6 started with me finishing my work on the project management view. I added
 
 
 ## Week 7
-...
+This week began with the Heron release. I added a new introduction based on the recommendations of our TA, as well as a section on our use of open-source components. Additionally, I added a link for the GitLab repository to the preface of the report, and I updated the README.md so that users with different operating systems could try it out. My final contributions included adding container / component view diagrams and also integrating CodeMirror into the editor. Later in the week, I added a section to introduce our solution, which also included a roadmap, and I restructured our last subsection.
 
 ### Tasks
+- Lectures
 - Code reviews
 - Improving the first part of the report based on TA feedback
 - Writing parts of second part of report
+- Integrating CodeMirror into the PoC
+- Improving the second part of the report based on TA feedback

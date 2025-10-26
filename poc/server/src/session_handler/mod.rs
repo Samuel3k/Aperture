@@ -38,9 +38,11 @@ pub struct SessionHandler {
 }
 
 impl SessionHandler {
-    pub fn new(server_cfg: Receiver<ServerConfig>) -> Result<Self> {
+    pub async fn new(server_cfg: Receiver<ServerConfig>) -> Result<Self> {
         println!("session handler has been initialised");
-        let storage = SessionStorage::from_file(&server_cfg.borrow().storage_path).unwrap();
+        let storage = SessionStorage::from_file(&server_cfg.borrow().storage_path)
+            .await
+            .unwrap();
 
         Ok(Self {
             storage,
@@ -70,12 +72,24 @@ impl SessionHandler {
         &mut self,
         user: &UserId,
         name: String,
+        in_project: Option<String>,
         cfg: &UserContainerConfig,
     ) -> SessionSummary {
         let info = SessionSummary::new(user.clone(), name, cfg);
         self.storage.sessions.insert(info.id, info.clone());
         self.storage.session_configs.insert(info.id, cfg.clone());
         self.storage.state = 1;
+        if let Some(proj) = &in_project
+            && let Some(p) = self.storage.projects.get_mut(proj)
+        {
+            p.sessions.insert(info.id);
+        } else {
+            tracing::error!(
+                "tried to add session {} to project {:?} but it doesn't exist",
+                info.name,
+                in_project
+            );
+        }
 
         info
     }
@@ -136,6 +150,7 @@ impl SessionHandler {
             .get_mut(&session_id)
             .expect("what")
             .state = SessionState::Running;
+        self.storage.state = 1;
 
         x
     }

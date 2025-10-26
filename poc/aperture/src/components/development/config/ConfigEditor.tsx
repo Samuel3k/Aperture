@@ -9,7 +9,7 @@ import { Alert,Box, Button, Snackbar, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Editor from "react-simple-code-editor";
 
-import { DevPanel } from "./DevPanel";
+import { DevPanel } from "../DevPanel";
 
 
 function lineNumbers(code: string) {
@@ -28,6 +28,7 @@ interface ConfigEditorProps {
   content: string;
   setContent: (x: string) => Promise<void>;
   validate: () => Promise<void>;
+  trackChanges?: boolean;
 }
 
 export const ConfigEditor = ({
@@ -35,6 +36,7 @@ export const ConfigEditor = ({
   content,
   setContent,
   validate,
+  trackChanges = true,
 }: ConfigEditorProps) => {
   const [openSuccess, setOpenSuccess] = useState<boolean>(false);
   const [openError, setOpenError] = useState<boolean>(false);
@@ -46,7 +48,8 @@ export const ConfigEditor = ({
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const VALIDATION_DELAY = 500;
 
-  useEffect(() => { // Only validate content if user has not been typing for some time 
+  useEffect(() => {
+    // Only validate content if user has not been typing for some time
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     typingTimeoutRef.current = setTimeout(() => {
@@ -62,21 +65,23 @@ export const ConfigEditor = ({
 
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box sx={{ flexGrow: 1, overflow: "scroll", marginBottom: "8px" }}>
+      <Box sx={{ flex: "1 1 0", overflow: "hidden", marginBottom: "8px" }}>
         <DevPanel>
-          <Editor
-            value={content}
-            onValueChange={handleChange}
-            style={{
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: 12,
-              width: "100%",
-            }}
-            padding={10}
-            highlight={lineNumbers}
-            className="editor"
-            textareaId="codeArea"
-          />
+          <Box sx={{ height: "100%", overflow: "scroll" }}>
+            <Editor
+              value={content}
+              onValueChange={handleChange}
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: 12,
+                width: "100%",
+              }}
+              padding={10}
+              highlight={lineNumbers}
+              className="editor"
+              textareaId="codeArea"
+            />
+          </Box>
         </DevPanel>
       </Box>
       {isValid ? (
@@ -84,14 +89,14 @@ export const ConfigEditor = ({
       ) : (
         <Typography color="error">Config invalid!</Typography>
       )}
-      {saved ? (
+      {trackChanges && (saved ? (
         <Typography>All changes saved</Typography>
       ) : (
         <Typography color="error">*You have unsaved changes!</Typography>
-      )}
+      ))}
       <Button
         onClick={handleSave}
-        disabled={saved}
+        disabled={saved && trackChanges}
         variant="contained"
         sx={{ mt: 1, alignSelf: "flex-start" }}
       >

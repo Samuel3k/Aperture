@@ -1,4 +1,7 @@
-import { ApiClient } from './ApiClient';
+import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
+import { Project } from "../../types/Project";
+import { Session, SessionConfig } from "../../types/Session";
+import { ApiClient } from "./ApiClient";
 
 /**
  * Implements the ApiClient interface for the standard web browser environment.
@@ -8,48 +11,69 @@ import { ApiClient } from './ApiClient';
  * will be used when the application is deployed as a website.
  */
 export class WebApiClient implements ApiClient {
-  // @ts-ignore
+  // @ts-expect-error TODO: Use base URL from config
   private baseUrl: string;
 
-  constructor(baseUrl: string = 'https://api.aperture.dev') {
+  constructor(baseUrl: string = "https://api.aperture.dev") {
     this.baseUrl = baseUrl;
   }
 
-  public async login(_email: string, _password: string): Promise<any> {
-    // const response = await fetch(`${this.baseUrl}/auth/login`, {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ email, password }),
-    // });
-    // return response.json();
-  }
+  public async connect(): Promise<void> {}
+  public async login(): Promise<void> {}
+  public async logout(): Promise<void> {}
 
-  public async register(_email: string, _password: string): Promise<any> {
-    // This would use the `fetch` API to make a POST request to the
-    // server's registration endpoint.
-  }
-  
-  public async validateConfig(): Promise<any> {
-    
-  }
-  public async commitConfig(): Promise<any> {
-    
-  }
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {
-    
+  public async createDefaultConfig(_filePath: string): Promise<void> {}
+  public async updateConfigString(_content: string): Promise<void> {}
+  public async validateConfig(): Promise<void> {}
+    public async commitConfig(): Promise<void> {}
+  public endConfigSession(): void {}
+
+  public async fetchSessions(_project: bigint): Promise<Session[]> {
+    throw new Error("Not implemented");
   }
-  public async updateConfigString(_content: string): Promise<any> {
-    
+  public async createSession(_session: SessionConfig): Promise<void> {
+    throw new Error("Not implemented");
   }
-  public async createDefaultConfig(_filePath: string): Promise<void> {
-      
+
+  public async requestsProjects(): Promise<void> {
+      return invoke("request_projects");
+    }
+  public async onProjectsUpdate(
+    _callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async createProject(_projectName: string): Promise<void> {}
+  public async deleteProject(_projectId: bigint): Promise<void> {}
+
+  public async executeCode(_filePath: string): Promise<void> {}
+  public async onFileSystemUpdate(
+    _callback: (files: FileSystemNode[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async createFileSystemNode(
+    _path: string,
+    _type: "file" | "directory"
+  ): Promise<void> {}
+  public async deleteFileSystemNode(_path: string): Promise<void> {}
+  public async openFile(path: string): Promise<string> {
+    return Promise.resolve(path);
+  }
+  public async closeFile(_path: string): Promise<void> {}
+  public async updateFileContent(_update: FileUpdatePayload): Promise<void> {}
+  public async onFileUpdate(
+    _callback: (update: FileUpdatePayload) => void
+  ): Promise<() => void> {
+    return Promise.resolve(() => {});
   }
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
+  
 }
 
 // TODO: Update types for responses.
