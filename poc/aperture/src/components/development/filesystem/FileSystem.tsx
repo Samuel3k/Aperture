@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 
 import { FileSystemNode } from "../../../types/FileSystem";
 import apiClient from "../../../utils/api/ApiClientFactory";
+import { getFileName } from "../../../utils/helpers";
 import { DevPanel } from "../DevPanel";
 import CreateNodeDialog from "./CreateNodeDialog";
 
@@ -81,7 +82,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
     const newPath = parent ? `${parent}/${nodeName}` : nodeName;
 
     apiClient
-      .createFileSystemNode(newPath, createDialogType)
+      .createFileSystemNode(newPath, nodeName, createDialogType)
       .catch(console.error);
   };
 
@@ -92,7 +93,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
       });
       return;
     }
-    apiClient.deleteFileSystemNode(selectedNodePath).catch(console.error);
+    apiClient.deleteFileSystemNode(selectedNodePath, getFileName(selectedNodePath)).catch(console.error);
   };
 
   const handleNodeSelect = (

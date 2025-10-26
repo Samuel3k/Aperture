@@ -101,13 +101,18 @@ export class TauriClient implements ApiClient {
 
   public async createFileSystemNode(
     path: string,
+    name: string,
     type: "file" | "directory"
   ): Promise<void> {
-    await invoke("create_fs_node", { path:path, nodeType: type, init_content: "" });
+    if (type === "file") {
+      await invoke("file_create", { path:path, name: name, init_content: "" });
+    } else {
+      await invoke("folder_create", { path:path, name: name });
+    }
   }
 
-  public async deleteFileSystemNode(path: string): Promise<void> {
-    await invoke("delete_fs_node", { path });
+  public async deleteFileSystemNode(path: string, name: string): Promise<void> {
+    await invoke("file_delete", { path: path, name: name });
   }
 
   public async openFile(path: string): Promise<void> {
