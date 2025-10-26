@@ -1,17 +1,18 @@
-import { useState } from "react";
-import { ConfigEditor } from "../components/ConfigEditor";
-import apiClient from "../utils/api/ApiClientFactory";
-import { Alert, Box, Button, Snackbar, TextField } from "@mui/material";
-import { useNavigate } from "react-router";
-import { error } from "@tauri-apps/plugin-log";
+import { Box, Button, TextField } from "@mui/material";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { error } from "@tauri-apps/plugin-log";
+import { enqueueSnackbar } from "notistack";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+
+import { ConfigEditor } from "../components/development/config/ConfigEditor";
+import apiClient from "../utils/api/ApiClientFactory";
 
 function ClientConfigEdit() {
+  const navigate = useNavigate();
+
   const [content, setContent] = useState<string>("");
   const [configPath, setConfigPath] = useState<string>("");
-  const [openError, setOpenError] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const navigate = useNavigate();
 
   return (
     <Box
@@ -65,20 +66,6 @@ function ClientConfigEdit() {
           Back to login
         </Button>
       </Box>
-      <Snackbar
-              open={openError}
-              autoHideDuration={3000}
-              onClose={() => setOpenError(false)}
-            >
-              <Alert
-                onClose={() => setOpenError(false)}
-                severity="error"
-                variant="filled"
-                sx={{ width: "100%" }}
-              >
-                {errorMessage}
-              </Alert>
-            </Snackbar>
     </Box>
   );
 
@@ -109,13 +96,14 @@ function ClientConfigEdit() {
       createDefaultConfig(path);
     }
   }
+  
   async function loadConfig(path: string) {
     apiClient.endConfigSession();
     return apiClient
       .readConfig(path)
       .then(setContent)
       .catch((e) => {
-        spawnError("Error loading config: " + e);
+        enqueueSnackbar("Error loading config: " + e, { variant: "error" });
       });
   }
   async function createDefaultConfig(path: string) {
@@ -126,18 +114,17 @@ function ClientConfigEdit() {
         apiClient
           .readConfig(path)
           .then(setContent)
-          .catch((e) =>{
-            spawnError("Error reading default config: " + e);
-  }),
+          .catch((e) => {
+            enqueueSnackbar("Error reading default config: " + e, {
+              variant: "error",
+            });
+          })
       )
       .catch((e) => {
-        spawnError("Error creating default config: " + e);
+        enqueueSnackbar("Error creating default config: " + e, {
+          variant: "error",
+        });
       });
-  }
-  
-  function spawnError(message: string) {
-    setErrorMessage(message);
-    setOpenError(true);
   }
 }
 export default ClientConfigEdit;

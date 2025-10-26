@@ -17,13 +17,13 @@ pub struct Token(pub u64);
 pub type AuthToken = Token;
 
 // todo: turn type into struct ?
-pub type ProjectId = Token;
+pub type ProjectId = String;
 
 /// idempotency
 pub type IdempKey = Token;
 
 /// for request-response matching, just a number, might change later
-pub type SerialId = u64;
+pub type SerialId = i64;
 
 pub type SessionId = Token;
 pub type ConnectionId = Token;

@@ -29,12 +29,41 @@ impl ConnectionInstance {
                 Create {
                     template,
                     name,
-                    req_id,
+                    project,
                 },
-            ) => self.on_create(template, name, *req_id).await,
+            ) => self.on_create(template, name, project.clone()).await,
 
-            (ConnectionState::Authorised, ConnectToSession { session_id, req_id }) => {
-                self.on_connect_sesh(*session_id, *req_id).await
+            (ConnectionState::Authorised, ConnectToSession { session_id }) => {
+                self.on_connect_sesh(*session_id).await
+            }
+
+            (ConnectionState::Authorised, DeleteSession { session_id }) => {
+                self.on_delete_sesh(*session_id).await;
+                Ok(())
+            }
+
+            (ConnectionState::Authorised, RequestProjects) => {
+                self.on_request_projects().await;
+                Ok(())
+            }
+
+            (ConnectionState::Authorised, CreateProject { name, members }) => {
+                self.on_create_project(name, members).await;
+                Ok(())
+            }
+
+            (
+                ConnectionState::Authorised,
+                CreateIssue {
+                    in_project,
+                    title,
+                    desc,
+                    assigned,
+                },
+            ) => {
+                self.on_create_issue(in_project, title, desc, assigned)
+                    .await;
+                Ok(())
             }
 
             // everything else ignore for now

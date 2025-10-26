@@ -1,12 +1,17 @@
+use std::collections::BTreeSet;
+
 use anyhow::Result;
 use anyhow::anyhow;
 use aperture_lib::DiscardResult;
 use aperture_lib::connection::ConnectionState;
 use aperture_lib::messages::ServerToClient;
+use aperture_lib::projects::Issue;
+use aperture_lib::projects::IssueStatus;
+use aperture_lib::projects::Project;
 use aperture_lib::token::AuthToken;
 use aperture_lib::token::ClientId;
 use aperture_lib::token::ConnectionId;
-use aperture_lib::token::SerialId;
+use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use tokio::time::Instant;
@@ -73,11 +78,7 @@ impl ConnectionInstance {
             .await
     }
 
-    pub async fn on_connect_sesh(
-        &mut self,
-        session_id: SessionId,
-        req_id: SerialId,
-    ) -> Result<()> {
+    pub async fn on_connect_sesh(&mut self, session_id: SessionId) -> Result<()> {
         debug!(?self.client_id, "attach");
 
         // first check whether this user is already connected,
@@ -119,7 +120,6 @@ impl ConnectionInstance {
                         Some(ServerToClient::SessionReady {
                             session_id,
                             url: instance.container.session_addr.clone(),
-                            resp_id: req_id,
                             heartbeat: sh.server_cfg.borrow().global_config.heartbeat_ms,
                             sat: instance.container.sat,
                         })
@@ -200,7 +200,6 @@ impl ConnectionInstance {
         self.send_json(&ServerToClient::SessionReady {
             session_id,
             url,
-            resp_id: req_id,
             heartbeat,
             sat,
         })
@@ -211,7 +210,7 @@ impl ConnectionInstance {
         &mut self,
         template: &str,
         name: &str,
-        req_id: SerialId,
+        project: Option<ProjectId>,
     ) -> Result<()> {
         debug!(?self.client_id, "create");
 
@@ -255,7 +254,7 @@ impl ConnectionInstance {
         let (info, orchestrator) = {
             let mut sh = session().write().await;
             (
-                sh.create_session(&self.user_id, name.to_string(), &cfg),
+                sh.create_session(&self.user_id, name.to_string(), project, &cfg),
                 sh.orchestrator.clone(),
             )
         };
@@ -283,10 +282,116 @@ impl ConnectionInstance {
         self.send_json(&ServerToClient::SessionReady {
             session_id: info.id,
             url,
-            resp_id: req_id,
             heartbeat,
             sat,
         })
         .await
+    }
+
+    pub async fn on_delete_sesh(&mut self, session_id: SessionId) {
+        // checks:
+        // - session exists
+        // - user is owner
+
+        let maybe_sesh = {
+            let mut sh = session().write().await;
+            let Some(info) = sh.storage.sessions.get(&session_id) else {
+                self.send_json(&ServerToClient::Error {
+                    code: "SESSION_NOT_FOUND".into(),
+                    message: format!("cannot delete session {session_id}, it doesnt exist"),
+                })
+                .await
+                .okay();
+                return;
+            };
+
+            if info.owner != self.user_id {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_SESSION_ERR".into(),
+                    message: "permission denied".into(),
+                })
+                .await
+                .okay();
+                return;
+            }
+
+            let _ = sh.storage.sessions.remove(&session_id);
+
+            sh.live_instances
+                .remove(&session_id)
+                .map(|i| (i, sh.orchestrator.clone()))
+        };
+
+        if let Some((inst, orchestrator)) = maybe_sesh
+            && let Err(message) = orchestrator.delete_container(&inst.container.name).await
+        {
+            self.send_json(&ServerToClient::Error {
+                code: "DELETE_SESSION_ERR".into(),
+                message,
+            })
+            .await
+            .okay();
+        }
+    }
+
+    pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
+        let mut sh = session().write().await;
+        if sh.storage.projects.contains_key(name) {
+            self.send_json(&ServerToClient::Error {
+                code: "PROJECT_EXISTS".into(),
+                message: format!("project {name} already exists"),
+            })
+            .await
+            .okay();
+            return;
+        }
+        sh.storage.projects.insert(
+            name.to_string(),
+            Project {
+                owner: self.user_id.clone(),
+                members: members.iter().map(|x| x.to_string()).collect(),
+                issues: BTreeSet::new(),
+                sessions: BTreeSet::new(),
+            },
+        );
+    }
+
+    pub async fn on_request_projects(&mut self) {
+        let sh = session().read().await;
+        let projects = sh
+            .storage
+            .projects
+            .values()
+            .filter(|v| v.owner == self.user_id || v.members.contains(&self.user_id))
+            .cloned()
+            .collect::<Vec<_>>();
+        self.send_json(&ServerToClient::AvailableProjects { items: projects })
+            .await
+            .okay();
+    }
+
+    pub async fn on_create_issue(
+        &mut self,
+        in_project: &ProjectId,
+        title: &str,
+        desc: &str,
+        assigned: &[UserId],
+    ) {
+        let mut sh = session().write().await;
+        if let Some(p) = sh.storage.projects.get_mut(in_project) {
+            p.issues.insert(Issue {
+                status: IssueStatus::Open,
+                assigned: assigned.iter().map(|x| x.to_string()).collect(),
+                title: title.to_string(),
+                description: desc.to_string(),
+            });
+        } else {
+            self.send_json(&ServerToClient::Error {
+                code: "PROJECT_NOT_FOUND".into(),
+                message: format!("could not create issue {title}, no project {in_project}"),
+            })
+            .await
+            .okay();
+        }
     }
 }

@@ -4,10 +4,14 @@
 // #[tauri::command(async)]
 // pub async fn cmd(state: State<'_, AppState>) -> Result<(), ()> {}
 
+use std::sync::Arc;
+
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionToClient;
+use aperture_lib::token::SerialId;
 use tauri::State;
 
+use crate::core::Core;
 use crate::AppState;
 
 /// attaches the client to the currently requested session
@@ -31,14 +35,117 @@ pub async fn lsp_definition(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    let msg = ClientToSession::LspDefinitionRequest {
+    send_await(
+        &state.core,
         seq,
-        is_virtual_file: false,
-        var_name,
-        path,
-    };
-    let chr = state
-        .core
+        ClientToSession::LspDefinitionRequest {
+            seq,
+            is_virtual_file: false,
+            var_name,
+            path,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
+pub async fn file_add(
+    state: State<'_, AppState>,
+    path: String,
+    offset: i32,
+    content: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(
+        &state.core,
+        seq,
+        ClientToSession::FileAdd {
+            path,
+            seq,
+            offset,
+            content,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
+pub async fn file_remove(
+    state: State<'_, AppState>,
+    path: String,
+    start_offset: i32,
+    end_offset: i32,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(
+        &state.core,
+        seq,
+        ClientToSession::FileRemove {
+            path,
+            seq,
+            start_offset,
+            end_offset,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
+pub async fn file_create(
+    state: State<'_, AppState>,
+    path: String,
+    name: String,
+    init_content: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(
+        &state.core,
+        seq,
+        ClientToSession::FileCreate {
+            path,
+            seq,
+            name,
+            init_content,
+            is_virtual: false,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
+pub async fn file_open(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FileOpen { path, seq }).await
+}
+
+#[tauri::command(async)]
+pub async fn file_close(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FileOpen { path, seq }).await
+}
+
+#[tauri::command(async)]
+pub async fn file_sync(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FileSync { path, seq }).await
+}
+
+/// helper
+async fn send_await(
+    core: &Arc<Core>,
+    seq: SerialId,
+    msg: ClientToSession,
+) -> Result<SessionToClient, String> {
+    let chr = core
         .session_request(seq, msg)
         .await
         .map_err(|e| e.to_string())?;
