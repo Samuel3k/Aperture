@@ -195,10 +195,9 @@ export class MockApiClient implements ApiClient {
 
   public async createFileSystemNode(
     path: string,
-    name: string,
     type: "file" | "directory"
   ): Promise<void> {
-    console.log(`[MockApiClient] Simulating creation of ${name} with ${type} at: ${path}`);
+    console.log(`[MockApiClient] Simulating creation of ${type} at: ${path}`);
     return Promise.resolve();
   }
 

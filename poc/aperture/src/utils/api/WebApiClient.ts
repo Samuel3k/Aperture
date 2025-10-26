@@ -58,10 +58,9 @@ export class WebApiClient implements ApiClient {
   }
   public async createFileSystemNode(
     _path: string,
-    _name: string,
     _type: "file" | "directory"
   ): Promise<void> {}
-  public async deleteFileSystemNode(_path: string, _name: string): Promise<void> {}
+  public async deleteFileSystemNode(_path: string): Promise<void> {}
   public async openFile(_path: string): Promise<void> {}
   public async closeFile(_path: string): Promise<void> {}
   public async syncFile(_path: string): Promise<string> {

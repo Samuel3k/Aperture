@@ -49,14 +49,12 @@ pub enum ClientToSession {
     FolderCreate {
         seq: SerialId,
         path: String,
-        name: String,
     },
 
     #[serde(rename = "file.create")]
     FileCreate {
         seq: SerialId,
         path: String,
-        name: String,
         #[serde(rename = "initContent")]
         init_content: String,
         #[serde(rename = "virtual")]
@@ -67,7 +65,6 @@ pub enum ClientToSession {
     FileDelete {
         seq: SerialId,
         path: String,
-        name: String,
     },
 
     #[serde(rename = "file.open")]

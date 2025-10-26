@@ -94,7 +94,6 @@ pub async fn file_remove(
 pub async fn folder_create(
     state: State<'_, AppState>,
     path: String,
-    name: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -103,7 +102,6 @@ pub async fn folder_create(
         ClientToSession::FolderCreate {
             seq,
             path,
-            name,
         },
     )
     .await
@@ -113,7 +111,6 @@ pub async fn folder_create(
 pub async fn file_create(
     state: State<'_, AppState>,
     path: String,
-    name: String,
     init_content: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
@@ -123,7 +120,6 @@ pub async fn file_create(
         ClientToSession::FileCreate {
             path,
             seq,
-            name,
             init_content,
             is_virtual: false,
         },
@@ -135,7 +131,6 @@ pub async fn file_create(
 pub async fn file_delete(
     state: State<'_, AppState>,
     path: String,
-    name: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -144,7 +139,6 @@ pub async fn file_delete(
         ClientToSession::FileDelete {
             seq,
             path,
-            name,
         },
     )
     .await

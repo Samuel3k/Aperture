@@ -85,7 +85,7 @@ export interface ApiClient {
    * @param {Session} session - The session that should be created
    */
   createSession(session: SessionConfig): Promise<void>;
-  
+
   /** Initiate a request for the available projects.
    * @returns - Always resolves in succecss.
    */
@@ -130,17 +130,15 @@ export interface ApiClient {
   /**
    * Creates a new file or directory at the specified path.
    * @param path - The full path where the new node should be created.
-   * @param name - The name of the new file or directoy.
    * @param type - The type of the node to create ('file' or 'directory').
    */
-  createFileSystemNode(path: string, name: string, type: "file" | "directory"): Promise<void>;
+  createFileSystemNode(path: string, type: "file" | "directory"): Promise<void>;
 
   /**
    * Deletes a file or directory at the specified path.
-   * @param path - The full path of the node to delete.
    * @param name - The name of the file or directory.
    */
-  deleteFileSystemNode(path: string, name: string): Promise<void>;
+  deleteFileSystemNode(path: string): Promise<void>;
 
   /**
    * Notifies the backend to load a file into memory.
