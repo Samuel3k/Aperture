@@ -19,7 +19,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async logout(): Promise<any> {
-    return invoke("logout");
+    return invoke("exit");
   }
 
   public async register(email: string, password: string): Promise<any> {
