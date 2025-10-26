@@ -1,14 +1,14 @@
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::AtomicI64;
 use std::sync::atomic::Ordering;
 
 use crate::token::SerialId;
 
-pub struct MonotonicSeq(AtomicU64);
+pub struct MonotonicSeq(AtomicI64);
 
 impl MonotonicSeq {
     /// start at `start` e.g. 0
     pub const fn new(start: SerialId) -> Self {
-        Self(AtomicU64::new(start))
+        Self(AtomicI64::new(start))
     }
 
     /// get the next sequence number (unique, globally increasing mod 2^64).

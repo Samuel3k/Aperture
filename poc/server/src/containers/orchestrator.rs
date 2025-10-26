@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use anyhow::Result;
 use anyhow::anyhow;
+use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::container_cfg::combine;
 use aperture_lib::session::SessionSummary;
@@ -14,7 +15,9 @@ use bollard::errors::Error;
 use bollard::query_parameters::CreateContainerOptionsBuilder;
 use bollard::query_parameters::InspectContainerOptionsBuilder;
 use bollard::query_parameters::ListContainersOptionsBuilder;
+use bollard::query_parameters::RemoveContainerOptionsBuilder;
 use bollard::query_parameters::StartContainerOptionsBuilder;
+use bollard::query_parameters::StopContainerOptionsBuilder;
 use bollard::secret::ContainerInspectResponse;
 use tokio::sync::watch::Receiver;
 use tokio::time::sleep;
@@ -213,6 +216,27 @@ impl Orchestrator {
             session_addr: session_addr(session_port),
             sat,
         })
+    }
+
+    pub async fn shutdown_container(&self, name: &str) {
+        // if the container is running,
+        // kill it. this can fail if its not running,
+        // but then it wasnt running so its still fine.
+        self.docker
+            .stop_container(name, Some(StopContainerOptionsBuilder::new().t(10).build()))
+            .await
+            .okay();
+    }
+
+    pub async fn delete_container(&self, name: &str) -> Result<(), String> {
+        self.shutdown_container(name).await;
+        self.docker
+            .remove_container(
+                name,
+                Some(RemoveContainerOptionsBuilder::new().force(true).build()),
+            )
+            .await
+            .map_err(|e| e.to_string())
     }
 }
 

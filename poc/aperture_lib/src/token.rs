@@ -23,7 +23,7 @@ pub type ProjectId = String;
 pub type IdempKey = Token;
 
 /// for request-response matching, just a number, might change later
-pub type SerialId = u64;
+pub type SerialId = i64;
 
 pub type SessionId = Token;
 pub type ConnectionId = Token;

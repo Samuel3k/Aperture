@@ -48,6 +48,7 @@ pub enum Event {
     ServerConnected,
     Authorised,
     Unauthorised,
+    SessionGeneric(SessionToClient),
     _Other,
 }
 
@@ -281,6 +282,11 @@ impl Core {
             assigned,
         })
         .await;
+    }
+
+    pub async fn delete_session(&self, session_id: SessionId) {
+        self.send(ClientToServer::DeleteSession { session_id })
+            .await;
     }
 
     pub fn shutdown(&self) {
