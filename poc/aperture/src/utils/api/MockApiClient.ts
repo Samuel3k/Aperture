@@ -33,6 +33,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async detectConfig(): Promise<string> {
+    console.log("[MockApiClient] detectConfig");
+    return Promise.resolve("this/is/my/config.toml");
+  }
+
   public async readConfig(fileName: string): Promise<string> {
     console.log("[MockApiClient] readConfig called with:", fileName);
     return Promise.resolve(

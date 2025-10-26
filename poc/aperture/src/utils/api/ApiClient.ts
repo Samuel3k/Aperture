@@ -19,7 +19,7 @@ export interface ApiClient {
 
   /**
    * Authenticates a user with the server using their credentials.
-   * @returns {Promise<void>}A promise that resolves when the user is successfully authenticated.
+   * @returns {Promise<void>} A promise that resolves when the user is successfully authenticated.
    */
   login(): Promise<void>;
 
@@ -28,6 +28,12 @@ export interface ApiClient {
    * @returns {Promise<void>} A promise that resolves when the user is successfully logged out.
    */
   logout(): Promise<void>;
+
+  /**
+   * Sends a request to check if a config file was automatically detected.
+   * @returns {Promise<string>} - The path for the detected config file.
+   */
+  detectConfig(): Promise<string>;
 
   /**
    * Retrieve client config and start a config editing session

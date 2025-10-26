@@ -21,6 +21,9 @@ export class WebApiClient implements ApiClient {
   public async connect(): Promise<void> {}
   public async login(): Promise<void> {}
   public async logout(): Promise<void> {}
+  public async detectConfig(): Promise<string> {
+    throw new Error("Not implemented");
+  }
 
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
@@ -38,9 +41,7 @@ export class WebApiClient implements ApiClient {
     throw new Error("Not implemented");
   }
 
-  public async requestsProjects(): Promise<void> {
-      return invoke("request_projects");
-    }
+  public async requestsProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
   ): Promise<() => void> {

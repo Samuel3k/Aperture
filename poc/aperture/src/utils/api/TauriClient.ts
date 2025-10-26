@@ -27,6 +27,10 @@ export class TauriClient implements ApiClient {
     return invoke("disconnect");
   }
 
+  public async detectConfig(): Promise<string> {
+    return invoke("detected_config");
+  }
+
   public async readConfig(fileName: string): Promise<string> {
     return invoke("open_config", { configPath: fileName });
   }
@@ -56,10 +60,6 @@ export class TauriClient implements ApiClient {
   }
   public async createSession(_session: SessionConfig): Promise<void> {
     throw new Error("Not implemented");
-  }
-
-  public async hoverWord(hoveredWord: string): Promise<string> {
-    return invoke("handle_hover", { hoveredWord });
   }
 
   public async requestsProjects(): Promise<void> {
@@ -143,6 +143,10 @@ export class TauriClient implements ApiClient {
       callback(update);
     });
     return unlisten;
+  }
+
+  public async hoverWord(hoveredWord: string): Promise<string> {
+    return invoke("handle_hover", { hoveredWord });
   }
 }
 
