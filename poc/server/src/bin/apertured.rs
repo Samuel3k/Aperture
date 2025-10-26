@@ -129,15 +129,13 @@ async fn main() -> anyhow::Result<()> {
                         let Ok(Some(token)) = reader.next_line().await else {
                             unreachable!()
                         };
-                        session()
-                            .write()
-                            .await
-                            .storage
-                            .users
-                            .insert(
-                                name.clone(),
-                                aperture_lib::token::Token::try_from(&token).unwrap()
-                            );
+                        let mut sh = session().write().await;
+                        sh.storage.users.insert(
+                            name.clone(),
+                            aperture_lib::token::Token::try_from(&token).unwrap()
+                        );
+                        sh.storage.state = 1;
+
                         info!("added {name} with pwd {token}");
                     } else if line.starts_with("readb") {
                         let mut sh = session().write().await;

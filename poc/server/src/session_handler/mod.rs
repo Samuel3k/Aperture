@@ -148,6 +148,7 @@ impl SessionHandler {
             .get_mut(&session_id)
             .expect("what")
             .state = SessionState::Running;
+        self.storage.state = 1;
 
         x
     }
