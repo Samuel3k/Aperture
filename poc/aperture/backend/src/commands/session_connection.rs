@@ -91,6 +91,25 @@ pub async fn file_remove(
 }
 
 #[tauri::command(async)]
+pub async fn folder_create(
+    state: State<'_, AppState>,
+    path: String,
+    name: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(
+        &state.core,
+        seq,
+        ClientToSession::FolderCreate {
+            seq,
+            path,
+            name,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
 pub async fn file_create(
     state: State<'_, AppState>,
     path: String,
@@ -107,6 +126,25 @@ pub async fn file_create(
             name,
             init_content,
             is_virtual: false,
+        },
+    )
+    .await
+}
+
+#[tauri::command(async)]
+pub async fn file_delete(
+    state: State<'_, AppState>,
+    path: String,
+    name: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(
+        &state.core,
+        seq,
+        ClientToSession::FileDelete {
+            seq,
+            path,
+            name,
         },
     )
     .await

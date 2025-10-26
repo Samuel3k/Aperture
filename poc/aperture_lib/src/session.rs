@@ -45,6 +45,13 @@ pub enum ClientToSession {
         end_offset: i32,
     },
 
+    #[serde(rename = "file.create.dir")]
+    FolderCreate {
+        seq: SerialId,
+        path: String,
+        name: String,
+    },
+
     #[serde(rename = "file.create")]
     FileCreate {
         seq: SerialId,
@@ -54,6 +61,13 @@ pub enum ClientToSession {
         init_content: String,
         #[serde(rename = "virtual")]
         is_virtual: bool,
+    },
+
+    #[serde(rename = "file.delete")]
+    FileDelete {
+        seq: SerialId,
+        path: String,
+        name: String,
     },
 
     #[serde(rename = "file.open")]
