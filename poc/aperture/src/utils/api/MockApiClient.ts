@@ -33,11 +33,6 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async commitConfig(): Promise<any> {
-    console.log("[MockApiClient] commitConfig called");
-    return Promise.resolve();
-  }
-
   public async readConfig(fileName: string): Promise<string> {
     console.log("[MockApiClient] readConfig called with:", fileName);
     return Promise.resolve(
@@ -45,23 +40,28 @@ export class MockApiClient implements ApiClient {
     );
   }
 
-  public async updateConfigString(_content: string): Promise<any> {
-    console.log("[MockApiClient] updateConfigString called");
+  public async createDefaultConfig(filePath: string): Promise<void> {
+    console.log("[MockApiClient] createDefaultConfig called with:", filePath);
     return Promise.resolve();
   }
 
-  public async validateConfig(): Promise<any> {
+  public async updateConfigString(content: string): Promise<void> {
+    console.log("[MockApiClient] updateConfigString called with", content);
+    return Promise.resolve();
+  }
+
+  public async validateConfig(): Promise<void> {
     console.log("[MockApiClient] validateConfig called");
+    return Promise.resolve();
+  }
+
+  public async commitConfig(): Promise<void> {
+    console.log("[MockApiClient] commitConfig called");
     return Promise.resolve();
   }
 
   public endConfigSession(): void {
     console.log("[MockApiClient] endConfigSession called");
-  }
-
-  public async createDefaultConfig(filePath: string): Promise<void> {
-    console.log("[MockApiClient] createDefaultConfig called with:", filePath);
-    return Promise.resolve();
   }
 
   public async fetchSessions(project: bigint): Promise<Session[]> {

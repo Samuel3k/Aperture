@@ -30,12 +30,6 @@ export interface ApiClient {
   logout(): Promise<void>;
 
   /**
-   * Saves the client config that is currently being edited
-   * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
-   */
-  commitConfig(): Promise<any>;
-
-  /**
    * Retrieve client config and start a config editing session
    * @param {string} fileName - The name of the config file to read
    * @returns {Promise<string>} - The content of the config file
@@ -43,29 +37,35 @@ export interface ApiClient {
   readConfig(fileName: string): Promise<string>;
 
   /**
-   * Update the content of the config that is currently being edited
-   * @param {string} content - This will be the new content of the config
-   * @returns {Promise<any>} - Promise that resolves in success after writing or in error if not editing anything
-   */
-  updateConfigString(content: string): Promise<any>;
-
-  /**
-   * Validate that the config currently being edited is valid
-   * @returns {Promise<any>} - Promise that resolves in success or in error if the config is invalid
-   */
-  validateConfig(): Promise<any>;
-
-  /**
-   * Ends the current client config editing session
-   */
-  endConfigSession(): void;
-
-  /**
    * Create a default config
    * @param {string} filePath - The path where the default config should be created
    * @returns {Promise<any>} - Promise that resolves in success or in error if config cannot be written
    */
   createDefaultConfig(filePath: string): Promise<void>;
+
+  /**
+   * Update the content of the config that is currently being edited
+   * @param {string} content - This will be the new content of the config
+   * @returns {Promise<any>} - Promise that resolves in success after writing or in error if not editing anything
+   */
+  updateConfigString(content: string): Promise<void>;
+
+  /**
+   * Validate that the config currently being edited is valid
+   * @returns {Promise<any>} - Promise that resolves in success or in error if the config is invalid
+   */
+  validateConfig(): Promise<void>;
+
+  /**
+   * Saves the client config that is currently being edited
+   * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
+   */
+  commitConfig(): Promise<void>;
+
+  /**
+   * Ends the current client config editing session
+   */
+  endConfigSession(): void;
 
   /**
    * Fetch sessions from the server

@@ -27,12 +27,12 @@ export class TauriClient implements ApiClient {
     return invoke("exit");
   }
 
-  public async commitConfig(): Promise<any> {
-    return invoke("commit_config");
-  }
-
   public async readConfig(fileName: string): Promise<string> {
     return invoke("open_config", { configPath: fileName });
+  }
+
+  public async createDefaultConfig(filePath: string): Promise<void> {
+    return invoke("create_default_config", { configPath: filePath });
   }
 
   public async updateConfigString(content: string): Promise<void> {
@@ -43,13 +43,14 @@ export class TauriClient implements ApiClient {
     return invoke("validate_config");
   }
 
+  public async commitConfig(): Promise<void> {
+    return invoke("commit_config");
+  }
+
   public endConfigSession(): void {
     invoke("end_config_session");
   }
 
-  public async createDefaultConfig(filePath: string): Promise<void> {
-    return invoke("create_default_config", { configPath: filePath });
-  }
   public async fetchSessions(_project: bigint): Promise<Session[]> {
     throw new Error("Not implemented");
   }

@@ -22,14 +22,15 @@ export class WebApiClient implements ApiClient {
   public async login(): Promise<void> {}
   public async logout(): Promise<void> {}
 
-  public async validateConfig(): Promise<any> {}
-  public async commitConfig(): Promise<any> {}
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {}
-  public async updateConfigString(_content: string): Promise<any> {}
   public async createDefaultConfig(_filePath: string): Promise<void> {}
+  public async updateConfigString(_content: string): Promise<void> {}
+  public async validateConfig(): Promise<void> {}
+    public async commitConfig(): Promise<void> {}
+  public endConfigSession(): void {}
+
   public async fetchSessions(_project: bigint): Promise<Session[]> {
     throw new Error("Not implemented");
   }
