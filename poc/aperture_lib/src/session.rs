@@ -64,6 +64,9 @@ pub enum ClientToSession {
 
     #[serde(rename = "file.sync")]
     FileSync { path: String, seq: SerialId },
+
+    #[serde(rename = "execute.command")]
+    ExecuteCommandRequest { command: String, seq: SerialId },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -76,6 +79,9 @@ pub enum SessionToClient {
 
     #[serde(rename = "generic")]
     GenericResponse { seq: SerialId, content: String },
+
+    #[serde(rename = "terminalout")]
+    TerminalOutResponse { content: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

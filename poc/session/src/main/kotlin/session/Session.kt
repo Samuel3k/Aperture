@@ -30,7 +30,7 @@ internal class Session(
         terminalChild.onOutput { line ->
             connections.forEach { session ->
                 scope.launch {
-                    session.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-2, line))))
+                    session.send(Frame.Text(ApertureJson.json.encodeToString(TerminalOutResponse(line))))
                 }
             }
         }

@@ -46,3 +46,17 @@ pub async fn lsp_definition(
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())
 }
+
+#[tauri::command(async)]
+pub async fn execute_command(
+    state: State<'_, AppState>,
+    command: String,
+) -> Result<(), ()> {
+    let seq = state.core.seq.next();
+    state
+        .core
+        .execute_command(seq, command)
+        .await;
+    Ok(())
+
+}

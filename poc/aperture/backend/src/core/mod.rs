@@ -44,6 +44,7 @@ pub enum Event {
     ServerConnected,
     Authorised,
     Unauthorised,
+    TerminalOut(String),
     _Other,
 }
 
@@ -256,6 +257,13 @@ impl Core {
         });
 
         Ok(chr)
+    }
+
+    pub async fn execute_command(&self, seq: SerialId, command: String) {
+        self.session_outbound_tx
+            .send(ClientToSession::ExecuteCommandRequest { command: command, seq: seq })
+            .await
+            .okay()
     }
 
     pub async fn detach_session(&self) {

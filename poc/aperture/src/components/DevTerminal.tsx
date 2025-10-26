@@ -1,8 +1,14 @@
-import React from "react";
+import React, { forwardRef, useImperativeHandle } from "react";
 import { useXTerm } from "react-xtermjs";
 
-export const DevTerminal = () => {
-  const { instance, ref } = useXTerm();
+
+export interface DevTerminalHandle {
+  write: (text: string) => void;
+}
+
+
+export const DevTerminal = forwardRef<DevTerminalHandle>((_props, ref) => {
+  const { instance, ref: termRef } = useXTerm();
   React.useEffect(() => {
     if (instance) {
       instance.write('dev@devcontainer:~/projects/exampleproject$');
@@ -11,6 +17,12 @@ export const DevTerminal = () => {
 
   }, [instance]);
 
+  useImperativeHandle(ref, () => ({
+    write: (text: string) => {
+      if (instance) instance.write(text);
+    },
+  }));
 
-  return <div ref={ref as React.RefObject<HTMLDivElement>} style={{ width: '100%', height: '100%', color: "white" }} />;
-};
+
+  return <div ref={termRef as React.RefObject<HTMLDivElement>} style={{ width: '100%', height: '100%', color: "white" }} />;
+});

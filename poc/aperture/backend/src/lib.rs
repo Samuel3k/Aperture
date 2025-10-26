@@ -47,6 +47,9 @@ pub fn run() {
                             };
                             app_handle.emit_to("sessions", "available", sessions_str).okay();
                         }
+                        Event::TerminalOut(c) => {
+                            app_handle.emit("terminalout", c).okay();
+                        }
                         _ => {}
                     }
                 }
@@ -75,6 +78,7 @@ pub fn run() {
             commands::session_connection::attach,
             commands::session_connection::detach,
             commands::session_connection::lsp_definition,
+            commands::session_connection::execute_command,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

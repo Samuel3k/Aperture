@@ -27,5 +27,8 @@ pub async fn handle_from_session(core: &Arc<Core>, msg: SessionToClient) {
                 chx.send(Ok(msg.clone())).okay();
             }
         }
+        SessionToClient::TerminalOutResponse { content } => {
+            core.events_tx.send(Event::TerminalOut(content)).okay();
+        }
     }
 }

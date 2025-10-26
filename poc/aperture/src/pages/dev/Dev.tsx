@@ -5,18 +5,19 @@ import { EditorView, hoverTooltip } from "@codemirror/view";
 import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Box, useTheme } from "@mui/material";
+import { Box, Button, TextField, useTheme } from "@mui/material";
 import { TreeViewBaseItem } from "@mui/x-tree-view/models";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import CodeMirror from "@uiw/react-codemirror";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
 import { DevPanel } from "../../components/DevPanel";
-import { DevTerminal } from "../../components/DevTerminal";
+import { DevTerminal, DevTerminalHandle } from "../../components/DevTerminal";
 import { SideBarButton } from "../../components/SideBarButton";
 import apiClient from "../../utils/api/ApiClientFactory";
+import { listen } from "@tauri-apps/api/event";
 
 const hoverExtension = hoverTooltip(async (view, pos, side) => {
   // Get the word at the hovered position
@@ -57,10 +58,17 @@ function Dev() {
   const [code, setCode] = React.useState(
     `function add(a, b) {\n  return a + b;\n}`
   );
+  const [command, setCommand] = useState("");
 
   const onChange = React.useCallback((value: string) => {
     setCode(value);
   }, []);
+
+  const handleExecuteCommand = () => {
+    apiClient.executeCommand(command)
+      .catch((e: Error) => enqueueSnackbar(`Error executing command: ${e.message}`, { variant: "error" }))
+    setCommand("");
+  } 
 
   const editorTheme = useMemo(
     () =>
@@ -113,6 +121,27 @@ function Dev() {
     hoverExtension,
     editorTheme,
   ];
+
+  const termRef = useRef<DevTerminalHandle>(null);
+
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+
+    async function setupListener() {
+      unlisten = await listen<string>("terminalout", (event) => {
+        termRef.current?.write(event.payload)
+      });
+    }
+
+    setupListener();
+
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
+
+  
 
   return (
     <Box
@@ -176,7 +205,17 @@ function Dev() {
                   <PanelResizeHandle />
                   <Panel minSize={10} defaultSize={30}>
                     <DevPanel>
-                      <DevTerminal />
+                      <DevTerminal ref={termRef}/>
+                      <TextField
+                        label="Command"
+                        value={command}
+                        onChange={(event) => setCommand(event.target.value)}
+                      ></TextField>
+                      <Button
+                        onClick={handleExecuteCommand}
+                      >
+                        Execute
+                      </Button>
                     </DevPanel>
                   </Panel>
                 </PanelGroup>

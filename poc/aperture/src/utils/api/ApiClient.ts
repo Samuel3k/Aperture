@@ -68,6 +68,13 @@ export interface ApiClient {
    * @returns - Promise that resolves in success or in error if LSP handled the request
    */
   hoverWord(hoveredWord: string): Promise<string>;
+
+  /**
+   * Executes a command in the session
+   * @param command - The command string to be executed.
+   * @returns - Promise that resolves in success or in error if command could not be submitted
+   */
+  executeCommand(command: string): Promise<any>;
 }
 
 //TODO: Update types for responses

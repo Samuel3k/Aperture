@@ -50,6 +50,9 @@ export class WebApiClient implements ApiClient {
   public async hoverWord(_hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
+  public async executeCommand(_command: string): Promise<any> {
+      throw new Error("unimplemented")
+  }
 }
 
 // TODO: Update types for responses.

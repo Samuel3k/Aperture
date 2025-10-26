@@ -38,6 +38,9 @@ export class TauriClient implements ApiClient {
   public async hoverWord(hoveredWord: string): Promise<string> {
       return invoke("handle_hover", { hoveredWord });
   }
+  public async executeCommand(command: string): Promise<any> {
+      return invoke("execute_command", { command });
+  }
 }
 
 //TODO: Update types for responses
