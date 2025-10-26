@@ -24,7 +24,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async logout(): Promise<void> {
-    return invoke("exit");
+    return invoke("disconnect");
   }
 
   public async readConfig(fileName: string): Promise<string> {
@@ -62,19 +62,23 @@ export class TauriClient implements ApiClient {
     return invoke("handle_hover", { hoveredWord });
   }
 
+  public async requestsProjects(): Promise<void> {
+    return invoke("request_projects");
+  }
+
   public async onProjectsUpdate(
     callback: (projects: Project[]) => void
   ): Promise<() => void> {
-    const unlisten = await listen("update_projects", (event) => {
-      const projects = event.payload as Project[];
+    const unlisten = await listen("projects", (event) => {
+      console.log(event.payload);
+      const projects = JSON.parse(event.payload as string) as Project[];
       callback(projects);
     });
     return unlisten;
   }
 
   public async createProject(projectName: string): Promise<void> {
-    console.log(invoke("create_project", { name: projectName, members: [] }));
-    return;
+    return invoke("create_project", { name: projectName, members: [] });
   }
 
   public async deleteProject(projectId: bigint): Promise<void> {

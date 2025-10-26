@@ -86,6 +86,12 @@ export interface ApiClient {
    */
   hoverWord(hoveredWord: string): Promise<string>;
 
+  
+  /** Initiate a request for the available projects.
+   * @returns - Always resolves in succecss.
+   */
+  requestsProjects(): Promise<void>;
+
   /**
    * When the client receives a message that the list of projects has been updated,
    * call the provided callback with the new list of projects.

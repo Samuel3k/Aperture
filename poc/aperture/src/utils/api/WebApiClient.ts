@@ -38,9 +38,9 @@ export class WebApiClient implements ApiClient {
     throw new Error("Not implemented");
   }
 
-  public async hoverWord(_hoveredWord: string): Promise<string> {
-    return new Promise(() => {});
-  }
+  public async requestsProjects(): Promise<void> {
+      return invoke("request_projects");
+    }
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
   ): Promise<() => void> {
@@ -48,7 +48,7 @@ export class WebApiClient implements ApiClient {
   }
   public async createProject(_projectName: string): Promise<void> {}
   public async deleteProject(_projectId: bigint): Promise<void> {}
-  
+
   public async executeCode(_filePath: string): Promise<void> {}
   public async onFileSystemUpdate(
     _callback: (files: FileSystemNode[]) => void
@@ -70,7 +70,10 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return Promise.resolve(() => {});
   }
-
+  public async hoverWord(_hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
+  
 }
 
 // TODO: Update types for responses.

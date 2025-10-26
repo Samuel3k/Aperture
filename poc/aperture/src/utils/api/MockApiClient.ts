@@ -110,6 +110,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
   }
 
+  public async requestsProjects(): Promise<void> {
+    console.log("[MockApiClient] requestsProjects called.");
+    return Promise.resolve();
+  }
+
   public async onProjectsUpdate(
     callback: (projects: Project[]) => void
   ): Promise<() => void> {

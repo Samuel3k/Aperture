@@ -51,6 +51,8 @@ const ProjectSelection = () => {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
+    apiClient.requestsProjects();
+
     // Subscribe to project updates
     apiClient
       .onProjectsUpdate((newProjects) => {

@@ -46,14 +46,14 @@ pub fn run() {
                                 error!("catastrophic serde error: sessions arent serialiseable???");
                                 std::process::exit(6942);
                             };
-                            app_handle.emit_to("sessions", "available", sessions_str).okay();
+                            app_handle.emit("sessions", sessions_str).okay();
                         }
                         Event::AvailableProjects(projects) => {
                             let Ok(projects_str) = serde_json::to_string(&projects) else {
                                 error!("catastrophic serde error: projects arent serialiseable???");
                                 std::process::exit(6942);
                             };
-                            app_handle.emit_to("projects", "available", projects_str).okay();
+                            app_handle.emit("projects", projects_str).okay();
                         }
                         _ => {}
                     }
