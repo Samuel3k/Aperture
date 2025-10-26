@@ -32,11 +32,15 @@ pub struct SessionStorage {
 
 impl SessionStorage {
     pub async fn from_file(file: &PathBuf) -> Result<Self> {
-        if let Some(parent) = file.parent() {
+        if !file.is_file()
+            && let Some(parent) = file.parent()
+        {
             tokio::fs::create_dir_all(parent).await.okay();
             tokio::fs::write(file, []).await.okay();
         }
         anyhow::ensure!(file.is_file(), "database file not found");
+
+        tracing::info!("found database at {}", file.display());
 
         // read the file lossy since we have the utf8 invariant from serde
         let content = std::fs::read_to_string(file)?;

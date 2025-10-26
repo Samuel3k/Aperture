@@ -70,7 +70,7 @@ async fn main() -> Result<()> {
                 };
 
                 info!("creating session");
-                core.create_session("your_mom".into(), Some("bourdelo".into()), template)
+                core.create_session("your_mom".into(), "bourdelo".into(), template)
                     .await;
             }
             Command::ConnectToSession(sesh) => {
@@ -78,7 +78,10 @@ async fn main() -> Result<()> {
                 core.request_session(sesh).await;
             }
             Command::Sessions => {
-                core.send(ClientToServer::RequestSessions).await;
+                core.send(ClientToServer::RequestSessions {
+                    project: "your_mom".into(),
+                })
+                .await;
             }
             Command::Attach => {
                 debug!("{:?}", core.session_attach().await);

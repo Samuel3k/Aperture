@@ -187,12 +187,7 @@ impl Core {
         .await;
     }
 
-    pub async fn create_session(
-        &self,
-        name: String,
-        project: Option<String>,
-        template: String,
-    ) {
+    pub async fn create_session(&self, name: String, project: String, template: String) {
         self.send(ClientToServer::Create {
             template,
             name,

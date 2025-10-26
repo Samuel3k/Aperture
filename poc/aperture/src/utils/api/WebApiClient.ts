@@ -1,6 +1,5 @@
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -34,19 +33,30 @@ export class WebApiClient implements ApiClient {
   public async commitConfig(): Promise<void> {}
   public endConfigSession(): void {}
 
-  public async fetchSessions(_project: bigint): Promise<Session[]> {
+  public async fetchSessions(_project: string): Promise<Session[]> {
     throw new Error("Not implemented");
   }
-  public async createSession(_session: SessionConfig): Promise<void> {
+  public async createSession(_name: string, _config: string, _project: string): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  public async deleteSession(_id: bigint): Promise<void> {
+    throw new Error("Not implemented");
+  }
+  public async connectToSession(_id: bigint): Promise<void> {
     throw new Error("Not implemented");
   }
 
   public async executeCommand(_command: string): Promise<any> {
       throw new Error("unimplemented")
   }
-  public async requestsProjects(): Promise<void> {}
+  public async requestProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async onSessionssUpdate(
+    _callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     return new Promise(() => {});
   }

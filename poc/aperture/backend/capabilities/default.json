@@ -9,6 +9,7 @@
     "core:default",
     "opener:default",
     "fs:default",
+    "log:default",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:default"

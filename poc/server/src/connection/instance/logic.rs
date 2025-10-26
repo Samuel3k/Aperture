@@ -16,6 +16,7 @@ use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use tokio::time::Instant;
 use tracing::debug;
+use tracing::info;
 
 use crate::auth::validate_access_token;
 use crate::connection::instance::ConnectionInstance;
@@ -67,13 +68,15 @@ impl ConnectionInstance {
         }
     }
 
-    pub async fn on_request_sessions(&mut self) -> Result<()> {
-        debug!(?self.client_id, "request_sessions");
+    pub async fn on_request_sessions(&mut self, project: ProjectId) -> Result<()> {
+        debug!(?self.client_id, ?project, "request_sessions");
 
         let items = {
             let sh = session().read().await;
-            sh.available_for(&self.user_id)
+            sh.available_for(&self.user_id, project)
         };
+
+        info!("available sessions: {items:?}");
         self.send_json(&ServerToClient::AvailableSessions { items })
             .await
     }
@@ -210,7 +213,7 @@ impl ConnectionInstance {
         &mut self,
         template: &str,
         name: &str,
-        project: Option<ProjectId>,
+        project: ProjectId,
     ) -> Result<()> {
         debug!(?self.client_id, "create");
 
@@ -224,7 +227,7 @@ impl ConnectionInstance {
                         self.user_id, sesh
                     ),
                 })
-            } else if sh.available_for(&self.user_id).len()
+            } else if sh.available_for(&self.user_id, project.clone()).len()
                 >= self
                     .server_config
                     .borrow()
@@ -333,6 +336,8 @@ impl ConnectionInstance {
             .await
             .okay();
         }
+
+        info!("deleted session {session_id}");
     }
 
     pub async fn on_delete_project(&mut self, name: String) {
@@ -389,6 +394,8 @@ impl ConnectionInstance {
                 .okay();
             }
         }
+
+        info!("deleted project {name}");
     }
 
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
@@ -405,6 +412,7 @@ impl ConnectionInstance {
         sh.storage.projects.insert(
             name.to_string(),
             Project {
+                name: name.to_string(),
                 owner: self.user_id.clone(),
                 members: members.iter().map(|x| x.to_string()).collect(),
                 issues: BTreeSet::new(),
@@ -412,6 +420,7 @@ impl ConnectionInstance {
             },
         );
         sh.storage.state = 1;
+        info!("created project {name} [{members:?}]");
     }
 
     pub async fn on_request_projects(&mut self) {
@@ -423,6 +432,7 @@ impl ConnectionInstance {
             .filter(|v| v.owner == self.user_id || v.members.contains(&self.user_id))
             .cloned()
             .collect::<Vec<_>>();
+        info!("found projects: {projects:?}");
         self.send_json(&ServerToClient::AvailableProjects { items: projects })
             .await
             .okay();
@@ -437,12 +447,14 @@ impl ConnectionInstance {
     ) {
         let mut sh = session().write().await;
         if let Some(p) = sh.storage.projects.get_mut(in_project) {
-            p.issues.insert(Issue {
+            let issue = Issue {
                 status: IssueStatus::Open,
                 assigned: assigned.iter().map(|x| x.to_string()).collect(),
                 title: title.to_string(),
                 description: desc.to_string(),
-            });
+            };
+            info!("created issue {issue:?}");
+            p.issues.insert(issue);
             sh.storage.state = 1;
         } else {
             self.send_json(&ServerToClient::Error {

@@ -18,14 +18,31 @@ pub async fn connect(state: State<'_, AppState>) -> Result<String, ()> {
 }
 
 #[tauri::command(async)]
-pub async fn available_sessions(state: State<'_, AppState>) -> Result<(), ()> {
-    state.core.send(ClientToServer::RequestSessions).await;
+pub async fn available_sessions(
+    state: State<'_, AppState>,
+    project: ProjectId,
+) -> Result<(), ()> {
+    state
+        .core
+        .send(ClientToServer::RequestSessions { project })
+        .await;
     Ok(())
 }
 
 #[tauri::command(async)]
 pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
     state.core.auth().await;
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub async fn create_session(
+    state: State<'_, AppState>,
+    name: String,
+    template: String,
+    project: ProjectId,
+) -> Result<(), ()> {
+    state.core.create_session(name, project, template).await;
     Ok(())
 }
 

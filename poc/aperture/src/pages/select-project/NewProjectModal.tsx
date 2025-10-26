@@ -28,6 +28,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           variant: "error",
         });
       });
+    apiClient.requestProjects();
   };
 
   const handleClose = () => {

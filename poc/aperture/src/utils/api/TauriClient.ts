@@ -3,7 +3,6 @@ import { listen } from "@tauri-apps/api/event";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -55,15 +54,32 @@ export class TauriClient implements ApiClient {
     invoke("end_config_session");
   }
 
-  public async fetchSessions(_project: bigint): Promise<Session[]> {
-    throw new Error("Not implemented");
-  }
-  public async createSession(_session: SessionConfig): Promise<void> {
-    throw new Error("Not implemented");
+  public async fetchSessions(project: string): Promise<void> {
+    return invoke("available_sessions", { project });
   }
 
-  public async requestsProjects(): Promise<void> {
+  public async createSession(name: string, sessionConfig: string, project: string): Promise<void> {
+    return invoke("create_session", { name, template: sessionConfig, project });
+  }
+  public async connectToSession(id: bigint): Promise<void> {
+    return invoke("connect_to_session", { id })
+  }
+  public async deleteSession(id: bigint): Promise<void> {
+    return invoke("delete_session", { id })
+  }
+
+  public async requestProjects(): Promise<void> {
     return invoke("request_projects");
+  }
+
+  public async onSessionsUpdate(
+    callback: (sessions: Session[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("sessions", (event) => {
+      const projects = JSON.parse(event.payload as string) as Session[];
+      callback(projects);
+    });
+    return unlisten;
   }
 
   public async onProjectsUpdate(

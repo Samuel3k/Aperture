@@ -1,6 +1,5 @@
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { Session, SessionConfig } from "../../types/Session";
 
 /**
  * Defines the contract for all API clients, ensuring a consistent
@@ -74,22 +73,39 @@ export interface ApiClient {
   endConfigSession(): void;
 
   /**
-   * Fetch sessions from the server
-   * @param {bigint} project - Token representing the project
+   * Fetch sessions from the server (for the current user)
+   * @param {string} project - from which project to fetch sessions
    * @returns {Promise<Session[]>} - All the session for this project
    */
-  fetchSessions(project: bigint): Promise<Session[]>;
+  fetchSessions(project: string): Promise<void>;
 
   /**
-   * Create session on server
-   * @param {Session} session - The session that should be created
+   * Create session on server and connect to it
+   * @param {string} name - Name for the new session
+   * @param {string} sessionConfig - Config for the session that should be created
+   * @param {string} project - which project is this session in
+   * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be created
    */
-  createSession(session: SessionConfig): Promise<void>;
+  createSession(name: string, sessionConfig: string, project: string): Promise<void>;
+
+  /**
+   * Delete and existing session
+   * @param {bigint} id - The ID of the session that will be deleted
+   * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be deleted
+   */
+  deleteSession(id: bigint): Promise<void>;
+
+  /**
+   * Attach to an existing session
+   * @param {bigint} id - ID of the session to attach to
+   * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be attached
+   */
+  connectToSession(id: bigint): Promise<void>;
 
   /** Initiate a request for the available projects.
    * @returns - Always resolves in succecss.
    */
-  requestsProjects(): Promise<void>;
+  requestProjects(): Promise<void>;
 
   /**
    * Executes a command in the session
@@ -105,6 +121,15 @@ export interface ApiClient {
    */
   onProjectsUpdate(
     callback: (projects: Project[]) => void
+  ): Promise<() => void>;
+
+  /**
+   * When the client receives a message that the list of projects has been updated,
+   * call the provided callback with the new list of projects.
+   * @param callback - The function to call when projects are updated.
+   */
+  onSessionsUpdate(
+    callback: (projects: Session[]) => void
   ): Promise<() => void>;
 
   /**

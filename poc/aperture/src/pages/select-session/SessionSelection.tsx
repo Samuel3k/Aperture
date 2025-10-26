@@ -1,7 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import HomeIcon from "@mui/icons-material/Home";
-import SettingsIcon from "@mui/icons-material/Settings";
 import {
   Box,
   Button,
@@ -15,103 +14,68 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/general/AvatarMenu";
 import { SideBarButton } from "../../components/general/SideBarButton";
-import { Session, SessionStatus } from "../../types/Session";
+import { Session } from "../../types/Session";
 import NewSessionModal from "./NewSessionModal";
 import SessionStatusLight from "./SessionStatusLight";
+import apiClient from "../../utils/api/ApiClientFactory";
+import { enqueueSnackbar } from "notistack";
+import { listen } from "@tauri-apps/api/event";
 
-const mockSessions: Session[] = [
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 0n,
-    activeUsers: 0,
-    status: SessionStatus.Unborn,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 1n,
-    activeUsers: 0,
-    status: SessionStatus.Running,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 2n,
-    activeUsers: 0,
-    status: SessionStatus.Abandoned,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 3n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 4n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
-  },
-  {
-    config: {
-      name: "Session 1",
-      maxRam: 0,
-      owner: 0n,
-      image: "",
-    },
-    ownerName: "Samuel",
-    id: 5n,
-    activeUsers: 0,
-    status: SessionStatus.Comatose,
-  },
-];
 
 const SessionSelection = () => {
   const navigate = useNavigate();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sessions, setSessions] = useState<Session[]>([])
 
-  const handleSessionClick = () => {
-    navigate("/select-view");
+  const handleSessionClick = (id: bigint) => {
+    apiClient.connectToSession(id)
+      .then(() => navigate("/select-view"))
+      .catch((e: Error) => enqueueSnackbar(`Error connecting to session: ${e.message}`, { variant: "error" }));
   };
+  const handleSessionDelete = (id: bigint) => {
+    apiClient.deleteSession(id)
+      .catch((e: Error) => enqueueSnackbar(`Error deleting session: ${e.message}`, { variant: "error" }))
+  }
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
-  const sessions = mockSessions;
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    const project = localStorage.getItem("selectedProject");
+    apiClient.fetchSessions(project)
+      .catch((e: Error) => enqueueSnackbar(`Error when fetching sessions: ${e.message}`, { variant: "error" }))
+
+    // Subscribe to session updates
+    apiClient
+      .onSessionsUpdate((newSessions) => {
+        setSessions(newSessions);
+      })
+      .then((unlistenFn) => {
+        unsubscribe = unlistenFn;
+      })
+      .catch((err) => {
+        enqueueSnackbar(
+          `Error subscribing to session updates: ${err.message}`,
+          {
+            variant: "error",
+          }
+        );
+      });
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [apiClient]);
+
 
   return (
     <Box
@@ -178,8 +142,6 @@ const SessionSelection = () => {
               <TableRow>
                 <TableCell sx={{ width: "60%" }}>Name</TableCell>
                 <TableCell align="center">Status</TableCell>
-                <TableCell>Owner</TableCell>
-                <TableCell>Active users</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -187,13 +149,13 @@ const SessionSelection = () => {
               {sessions.map((session) => (
                 <TableRow key={session.id}>
                   <TableCell
-                    onClick={handleSessionClick}
+                    onClick={() => handleSessionClick(session.id)}
                     sx={{
                       cursor: "pointer",
                       "&:hover": { backgroundColor: "action.hover" },
                     }}
                   >
-                    {session.config.name}
+                    {session.name}
                   </TableCell>
                   <TableCell>
                     <Box
@@ -204,16 +166,14 @@ const SessionSelection = () => {
                         height: "100%",
                       }}
                     >
-                      <SessionStatusLight status={session.status} />
+                      <SessionStatusLight status={session.state} />
                     </Box>
                   </TableCell>
-                  <TableCell>{session.ownerName}</TableCell>
-                  <TableCell>{session.activeUsers}</TableCell>
                   <TableCell>
-                    <IconButton>
-                      <SettingsIcon />
-                    </IconButton>
-                    <IconButton>
+                    <IconButton
+                      onClick={() => handleSessionDelete(session.id)}
+                      aria-label={`delete-${session.id}`}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>

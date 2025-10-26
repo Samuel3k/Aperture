@@ -1,31 +1,31 @@
 import { useTheme } from "@mui/material";
-import { SessionStatus } from "../../types/Session";
+import { SessionState } from "../../types/Session";
 import StatusLight from "./StatusLight";
 
 type SessionStatusLight = {
-  status: SessionStatus;
+  status: SessionState;
 };
 
 const SessionStatusLight = ({ status }: SessionStatusLight) => {
   const theme = useTheme();
 
   const STATUS_CONFIG: Record<
-    SessionStatus,
+    SessionState,
     { color: string; tooltip: string }
   > = {
-    [SessionStatus.Running]: {
+    [SessionState.Running]: {
       color: theme.palette.success.main,
       tooltip: "Running",
     },
-    [SessionStatus.Unborn]: {
+    [SessionState.Unborn]: {
       color: theme.palette.warning.main,
       tooltip: "Starting",
     },
-    [SessionStatus.Abandoned]: {
+    [SessionState.Abandoned]: {
       color: theme.palette.error.main,
       tooltip: "Abandoned",
     },
-    [SessionStatus.Comatose]: {
+    [SessionState.Comatose]: {
       color: theme.palette.grey[300],
       tooltip: "Comatose",
     },

@@ -14,7 +14,11 @@ pub mod containers;
 pub mod projects;
 pub mod session_handler;
 
-pub static CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(default_config_path);
+pub static CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
+    let cfg = default_config_path();
+    tracing::info!("found default config at {}", cfg.display());
+    cfg
+});
 
 pub fn session() -> &'static RwLock<SessionHandler> {
     SESSION_HANDLER

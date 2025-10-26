@@ -20,8 +20,8 @@ impl ConnectionInstance {
                 self.on_authenticate(user_id, access).await
             }
 
-            (ConnectionState::Authorised, RequestSessions) => {
-                self.on_request_sessions().await
+            (ConnectionState::Authorised, RequestSessions { project }) => {
+                self.on_request_sessions(project.clone()).await
             }
 
             (

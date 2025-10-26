@@ -27,15 +27,16 @@ const ProjectSelection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleProjectClick = () => {
-    // TODO: Set selected project for session screen.
+  const handleProjectClick = (name: string) => {
+    // TODO: make sure this works
+    localStorage.setItem("selectedProject", name);
     navigate("/select-session");
   };
-  const handleDelete = (projectId: bigint) => {
+  const handleDelete = (projectId: string) => {
     apiClient
       .deleteProject(projectId)
       .then(() => {
-        setProjects(projects.filter((p) => p.id !== projectId));
+        setProjects(projects.filter((p) => p.name !== projectId));
         enqueueSnackbar("Project deleted successfully", { variant: "success" });
       })
       .catch((err) => {
@@ -51,7 +52,7 @@ const ProjectSelection = () => {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
-    apiClient.requestsProjects();
+    apiClient.requestProjects();
 
     // Subscribe to project updates
     apiClient
@@ -129,20 +130,20 @@ const ProjectSelection = () => {
           <List>
             {projects.map((project) => (
               <ListItem
-                key={project.id}
+                key={project.name}
                 disablePadding
                 secondaryAction={
                   <IconButton
-                    data-testid={`delete-project-${project.id}`}
+                    data-testid={`delete-project-${project.name}`}
                     edge="end"
                     aria-label="delete"
-                    onClick={() => handleDelete(project.id)}
+                    onClick={() => handleDelete(project.name)}
                   >
                     <DeleteIcon />
                   </IconButton>
                 }
               >
-                <ListItemButton onClick={handleProjectClick}>
+                <ListItemButton onClick={() => handleProjectClick(project.name)}>
                   <ListItemText primary={project.name} />
                 </ListItemButton>
               </ListItem>

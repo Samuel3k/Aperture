@@ -13,6 +13,7 @@ use aperture_lib::session::SessionState;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::token::AuthToken;
 use aperture_lib::token::ClientId;
+use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use bollard::query_parameters::StopContainerOptionsBuilder;
@@ -53,13 +54,25 @@ impl SessionHandler {
         })
     }
 
-    pub fn available_for(&self, user_id: &UserId) -> Vec<SessionSummary> {
+    pub fn available_for(
+        &self,
+        user_id: &UserId,
+        in_project: ProjectId,
+    ) -> Vec<SessionSummary> {
+        let proj = self
+            .storage
+            .projects
+            .get(&in_project)
+            .map(|p| p.sessions.clone())
+            .unwrap_or_default();
+
         self.storage
             .sessions
             .values()
+            .filter(|s| proj.contains(&s.id))
             .filter(|s| &s.owner == user_id || s.with_access.contains(user_id))
             .cloned()
-            .collect()
+            .collect::<Vec<_>>()
     }
 
     pub fn active_session(&self, user_id: &UserId) -> Option<SessionSummary> {
@@ -72,16 +85,14 @@ impl SessionHandler {
         &mut self,
         user: &UserId,
         name: String,
-        in_project: Option<String>,
+        in_project: String,
         cfg: &UserContainerConfig,
     ) -> SessionSummary {
         let info = SessionSummary::new(user.clone(), name, cfg);
         self.storage.sessions.insert(info.id, info.clone());
         self.storage.session_configs.insert(info.id, cfg.clone());
         self.storage.state = 1;
-        if let Some(proj) = &in_project
-            && let Some(p) = self.storage.projects.get_mut(proj)
-        {
+        if let Some(p) = self.storage.projects.get_mut(&in_project) {
             p.sessions.insert(info.id);
         } else {
             tracing::error!(
