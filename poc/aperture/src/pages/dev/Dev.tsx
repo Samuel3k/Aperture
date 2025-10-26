@@ -119,18 +119,36 @@ function Dev() {
 
                   {/* --- Dev Terminal --- */}
                   <Panel minSize={10} defaultSize={30}>
-                    <DevPanel>
+                    <DevPanel
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "100%",
+                      overflow: "hidden",
+                    }}
+                    >
                       <DevTerminal ref={termRef}/>
-                      <TextField
+                      <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        margin: "16px",
+                        gap: "10px",
+                      }}
+                      >
+                        <TextField
                         label="Command"
                         value={command}
                         onChange={(event) => setCommand(event.target.value)}
+                        sx={{ width: "600px" }}
                       ></TextField>
                       <Button
                         onClick={handleExecuteCommand}
                       >
                         Execute
                       </Button>
+                      </Box>
+                      
                     </DevPanel>
                   </Panel>
                 </PanelGroup>

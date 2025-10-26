@@ -1,7 +1,9 @@
+import { info } from "@tauri-apps/plugin-log";
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionConfig, SessionStatus } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
+import { emit } from "@tauri-apps/api/event";
 
 /**
  * A mock implementation of the ApiClient interface for testing and development.
@@ -241,6 +243,11 @@ export class MockApiClient implements ApiClient {
     };
 
     return Promise.resolve(unlistenFn);
+  }
+
+  public async executeCommand(command: string): Promise<any> {
+      info("[MockApiClient] executeCommand called with: " + command);
+      emit("terminalout", "This is your execution results\n");
   }
 
 }
