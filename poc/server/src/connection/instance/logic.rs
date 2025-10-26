@@ -316,6 +316,7 @@ impl ConnectionInstance {
             }
 
             let _ = sh.storage.sessions.remove(&session_id);
+            sh.storage.state = 1;
 
             sh.live_instances
                 .remove(&session_id)
@@ -354,6 +355,7 @@ impl ConnectionInstance {
                 sessions: BTreeSet::new(),
             },
         );
+        sh.storage.state = 1;
     }
 
     pub async fn on_request_projects(&mut self) {
@@ -385,6 +387,7 @@ impl ConnectionInstance {
                 title: title.to_string(),
                 description: desc.to_string(),
             });
+            sh.storage.state = 1;
         } else {
             self.send_json(&ServerToClient::Error {
                 code: "PROJECT_NOT_FOUND".into(),

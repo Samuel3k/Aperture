@@ -68,3 +68,9 @@ impl TryFrom<&String> for Token {
         Ok(Token(v))
     }
 }
+
+impl From<u64> for Token {
+    fn from(value: u64) -> Self {
+        Self(value)
+    }
+}
