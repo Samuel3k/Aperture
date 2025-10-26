@@ -1,4 +1,4 @@
-export function getFileName(path) {
+export function getFileName(path: string) {
   // Handle both forward slashes (Unix) and backslashes (Windows)
   const lastSlashIndex = path.lastIndexOf('/');
   const lastBackslashIndex = path.lastIndexOf('\\');

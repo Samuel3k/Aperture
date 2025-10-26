@@ -96,15 +96,7 @@ pub async fn folder_create(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    send_await(
-        &state.core,
-        seq,
-        ClientToSession::FolderCreate {
-            seq,
-            path,
-        },
-    )
-    .await
+    send_await(&state.core, seq, ClientToSession::CreateDir { seq, path }).await
 }
 
 #[tauri::command(async)]
@@ -133,15 +125,7 @@ pub async fn file_delete(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    send_await(
-        &state.core,
-        seq,
-        ClientToSession::FileDelete {
-            seq,
-            path,
-        },
-    )
-    .await
+    send_await(&state.core, seq, ClientToSession::FileDelete { seq, path }).await
 }
 
 #[tauri::command(async)]
@@ -171,6 +155,12 @@ pub async fn file_sync(
     send_await(&state.core, seq, ClientToSession::FileSync { path, seq }).await
 }
 
+#[tauri::command(async)]
+pub async fn fs_sync(state: State<'_, AppState>) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FsSync { seq }).await
+}
+
 /// helper
 async fn send_await(
     core: &Arc<Core>,
@@ -184,4 +174,14 @@ async fn send_await(
     chr.await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+pub async fn execute_command(
+    state: State<'_, AppState>,
+    command: String,
+) -> Result<(), ()> {
+    let seq = state.core.seq.next();
+    state.core.execute_command(seq, command).await;
+    Ok(())
 }

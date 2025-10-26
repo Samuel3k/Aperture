@@ -8,6 +8,7 @@ use aperture_lib::messages::ServerToClient;
 use aperture_lib::projects::Project;
 use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
+use aperture_lib::session::FsNode;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
 use aperture_lib::token::ProjectId;
@@ -45,12 +46,14 @@ pub enum Event {
     Error(String, String),
     AvailableSessions(Vec<SessionSummary>),
     AvailableProjects(Vec<Project>),
-    AddInFileEvent(String, i32, String),
-    RemoveInFileEvent(String, i32, i32),
+    FileAdd(String, i32, String),
+    FileRemove(String, i32, i32),
     ServerConnected,
     Authorised,
     Unauthorised,
+    TerminalOut(String),
     SessionGeneric(SessionToClient),
+    FsUpdate(FsNode),
     _Other,
 }
 
@@ -250,6 +253,13 @@ impl Core {
         });
 
         Ok(chr)
+    }
+
+    pub async fn execute_command(&self, seq: SerialId, command: String) {
+        self.session_outbound_tx
+            .send(ClientToSession::ExecuteCommandRequest { command, seq })
+            .await
+            .okay()
     }
 
     pub async fn detach_session(&self) {
