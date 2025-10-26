@@ -82,7 +82,7 @@ async fn main() -> anyhow::Result<()> {
 
     // initialise the global (singleton) handle
     // requires docker to be running
-    let session_handler = match SessionHandler::new(server_cfg.subscribe()) {
+    let session_handler = match SessionHandler::new(server_cfg.subscribe()).await {
         Ok(x) => x,
         Err(e) => {
             bail!(
@@ -140,7 +140,7 @@ async fn main() -> anyhow::Result<()> {
                     } else if line.starts_with("readb") {
                         let mut sh = session().write().await;
                         let path = sh.server_cfg.borrow().storage_path.clone();
-                        sh.storage.refresh_from_file(&path).okay();
+                        sh.storage.refresh_from_file(&path).await.okay();
                         info!("updated database from {}", path.display());
                     }
                 }

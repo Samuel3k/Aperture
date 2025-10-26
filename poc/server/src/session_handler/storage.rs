@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use anyhow::anyhow;
+use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::projects::Project;
 use aperture_lib::session::SessionSummary;
@@ -34,7 +35,11 @@ pub struct SessionStorage {
 }
 
 impl SessionStorage {
-    pub fn from_file(file: &PathBuf) -> Result<Self> {
+    pub async fn from_file(file: &PathBuf) -> Result<Self> {
+        if let Some(parent) = file.parent() {
+            tokio::fs::create_dir_all(parent).await.okay();
+            tokio::fs::write(file, []).await.okay();
+        }
         anyhow::ensure!(file.is_file(), "database file not found");
 
         // read the file lossy since we have the utf8 invariant from serde
@@ -50,8 +55,8 @@ impl SessionStorage {
             .map_err(|e| anyhow!("error saving session storage: {e}"))
     }
 
-    pub fn refresh_from_file(&mut self, from: &PathBuf) -> Result<()> {
-        let new = Self::from_file(from)?;
+    pub async fn refresh_from_file(&mut self, from: &PathBuf) -> Result<()> {
+        let new = Self::from_file(from).await?;
         self.users = new.users;
         self.projects = new.projects;
         self.sessions = new.sessions;
