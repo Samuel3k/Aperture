@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
+
 import CodeEditor from "../../components/development/CodeEditor";
 import { DevPanel } from "../../components/development/DevPanel";
 import { DevTerminal } from "../../components/development/DevTerminal";
@@ -80,7 +81,9 @@ function Dev() {
                   {/* --- Code Editor --- */}
                   <Panel minSize={10} className="Panel" defaultSize={70}>
                     <DevPanel>
+                    <Box sx={{ height: "100%", overflow: "scroll" }}>
                       <CodeEditor activeFile={activeFile} />
+                      </Box>
                     </DevPanel>
                   </Panel>
 
