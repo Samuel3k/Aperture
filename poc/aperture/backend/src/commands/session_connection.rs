@@ -127,7 +127,7 @@ pub async fn file_close(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    send_await(&state.core, seq, ClientToSession::FileOpen { path, seq }).await
+    send_await(&state.core, seq, ClientToSession::FileClose { path, seq }).await
 }
 
 #[tauri::command(async)]
