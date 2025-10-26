@@ -56,6 +56,32 @@ pub fn run() {
                             let res = catastrophic_unwrap(serde_json::to_string(&tree));
                             app_handle.emit("update_filesystem", res).okay();
                         }
+                        Event::FileAdd(path, offset, content) => {
+                            let update = serde_json::json!({
+                                "type": "add",
+                                "path": path,
+                                "offset": offset,
+                                "content": content,
+                            });
+                            let Ok(update_str) = serde_json::to_string(&update) else {
+                                error!("catastrophic serde error: file update isnt serialiseable???");
+                                std::process::exit(6942);
+                            };
+                            app_handle.emit("update_file", update_str).okay();
+                        }
+                        Event::FileRemove(path, start_offset, end_offset) => {
+                            let update = serde_json::json!({
+                                "type": "remove",
+                                "path": path,
+                                "startOffset": start_offset,
+                                "endOffset": end_offset,
+                            });
+                            let Ok(update_str) = serde_json::to_string(&update) else {
+                                error!("catastrophic serde error: file update isnt serialiseable???");
+                                std::process::exit(6942);
+                            };
+                            app_handle.emit("update_file", update_str).okay();
+                        }
                         _ => {}
                     }
                 }

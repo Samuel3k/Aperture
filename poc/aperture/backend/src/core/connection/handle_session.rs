@@ -33,5 +33,23 @@ pub async fn handle_from_session(core: &Arc<Core>, msg: SessionToClient) {
                 .send(Event::FsUpdate(file_system_node))
                 .okay();
         }
+        SessionToClient::FileAdd {
+            path,
+            offset,
+            content,
+        } => {
+            core.events_tx
+                .send(Event::FileAdd(path, offset, content))
+                .okay();
+        }
+        SessionToClient::FileRemove {
+            path,
+            start_offset,
+            end_offset,
+        } => {
+            core.events_tx
+                .send(Event::FileRemove(path, start_offset, end_offset))
+                .okay();
+        }
     }
 }

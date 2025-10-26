@@ -46,6 +46,8 @@ pub enum Event {
     Error(String, String),
     AvailableSessions(Vec<SessionSummary>),
     AvailableProjects(Vec<Project>),
+    FileAdd(String, i32, String),
+    FileRemove(String, i32, i32),
     ServerConnected,
     Authorised,
     Unauthorised,

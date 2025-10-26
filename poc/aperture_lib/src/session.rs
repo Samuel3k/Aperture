@@ -100,6 +100,22 @@ pub enum SessionToClient {
         #[serde(rename = "fileSystemNode")]
         file_system_node: FsNode,
     },
+
+    #[serde(rename = "file.event.add")]
+    FileAdd {
+        path: String,
+        offset: i32,
+        content: String,
+    },
+
+    #[serde(rename = "file.event.remove")]
+    FileRemove {
+        path: String,
+        #[serde(rename = "startOffset")]
+        start_offset: i32,
+        #[serde(rename = "endOffset")]
+        end_offset: i32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
