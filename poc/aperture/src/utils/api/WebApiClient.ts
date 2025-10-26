@@ -41,6 +41,9 @@ export class WebApiClient implements ApiClient {
     throw new Error("Not implemented");
   }
 
+  public async executeCommand(_command: string): Promise<any> {
+      throw new Error("unimplemented")
+  }
   public async requestsProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void

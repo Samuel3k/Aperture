@@ -49,6 +49,7 @@ pub enum Event {
     ServerConnected,
     Authorised,
     Unauthorised,
+    TerminalOut(String),
     SessionGeneric(SessionToClient),
     FsUpdate(FsNode),
     _Other,
@@ -250,6 +251,13 @@ impl Core {
         });
 
         Ok(chr)
+    }
+
+    pub async fn execute_command(&self, seq: SerialId, command: String) {
+        self.session_outbound_tx
+            .send(ClientToSession::ExecuteCommandRequest { command, seq })
+            .await
+            .okay()
     }
 
     pub async fn detach_session(&self) {

@@ -18,6 +18,7 @@ import session.GenericResponse
 import session.Request
 import session.Response
 import session.ServerFSUpdate
+import session.TerminalOutResponse
 import session.ServerMessage
 import session.Session
 import java.io.File
@@ -63,6 +64,7 @@ fun main() {
                                 is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
                                 is ServerMessage -> send(json.encodeToString<ServerMessage>(message))
                                 is ServerFSUpdate -> send(json.encodeToString<ServerFSUpdate>(message))
+                                is TerminalOutResponse -> send(json.encodeToString<TerminalOutResponse>(message))
                             }
                         }
                     }

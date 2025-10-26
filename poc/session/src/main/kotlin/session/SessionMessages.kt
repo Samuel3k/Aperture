@@ -158,6 +158,14 @@ internal data class ErrorResponse(
     val t = "error"
 }
 
+@SerialName("terminal.out")
+@Serializable
+internal data class TerminalOutResponse(
+    val content: String
+) : Response {
+    val t = "terminal.out"
+}
+
 @SerialName("server.message")
 @Serializable
 internal data class ServerMessage(

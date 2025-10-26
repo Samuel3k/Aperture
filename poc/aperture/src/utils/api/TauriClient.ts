@@ -151,6 +151,9 @@ export class TauriClient implements ApiClient {
     });
     return unlisten;
   }
+  public async executeCommand(command: string): Promise<any> {
+      return invoke("execute_command", { command });
+  }
 
   public async hoverWord(path: string, hoveredWord: string): Promise<string> {
     return invoke("lsp_definition", { var_name: hoveredWord, path: path });

@@ -45,6 +45,9 @@ pub fn run() {
                             let res = catastrophic_unwrap(serde_json::to_string(&sessions));
                             app_handle.emit("sessions", res).okay();
                         }
+                        Event::TerminalOut(c) => {
+                            app_handle.emit("terminalout", c).okay();
+                        }
                         Event::AvailableProjects(projects) => {
                             let res = catastrophic_unwrap(serde_json::to_string(&projects));
                             app_handle.emit("projects", res).okay();
@@ -86,6 +89,7 @@ pub fn run() {
             commands::server_connection::exit,
             commands::session_connection::attach,
             commands::session_connection::detach,
+            commands::session_connection::execute_command,
             commands::session_connection::folder_create,
             commands::session_connection::file_create,
             commands::session_connection::file_delete,

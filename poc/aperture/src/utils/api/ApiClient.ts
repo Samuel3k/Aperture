@@ -92,6 +92,13 @@ export interface ApiClient {
   requestsProjects(): Promise<void>;
 
   /**
+   * Executes a command in the session
+   * @param command - The command string to be executed.
+   * @returns - Promise that resolves in success or in error if command could not be submitted
+   */
+  executeCommand(command: string): Promise<any>;
+
+  /**
    * When the client receives a message that the list of projects has been updated,
    * call the provided callback with the new list of projects.
    * @param callback - The function to call when projects are updated.
