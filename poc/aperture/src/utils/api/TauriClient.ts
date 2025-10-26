@@ -14,11 +14,16 @@ import { ApiClient } from "./ApiClient";
  * bridge. The Rust backend is responsible for all direct network communication.
  */
 export class TauriClient implements ApiClient {
-  public async login(email: string, password: string): Promise<any> {
-    return invoke("login", { email, password });
+  public async connect(): Promise<void> {
+    invoke("connect"); // 'connect' returns the server URL, we do not use it for now.
+    return;
   }
 
-  public async logout(): Promise<any> {
+  public async login(): Promise<void> {
+    return invoke("auth");
+  }
+
+  public async logout(): Promise<void> {
     return invoke("exit");
   }
 

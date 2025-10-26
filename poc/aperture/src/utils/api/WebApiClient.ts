@@ -18,21 +18,9 @@ export class WebApiClient implements ApiClient {
     this.baseUrl = baseUrl;
   }
 
-  public async login(_email: string, _password: string): Promise<any> {
-    // const response = await fetch(`${this.baseUrl}/auth/login`, {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ email, password }),
-    // });
-    // return response.json();
-  }
-
-  public async logout(): Promise<any> {}
-
-  public async register(_email: string, _password: string): Promise<any> {
-    // This would use the `fetch` API to make a POST request to the
-    // server's registration endpoint.
-  }
+  public async connect(): Promise<void> {}
+  public async login(): Promise<void> {}
+  public async logout(): Promise<void> {}
 
   public async validateConfig(): Promise<any> {}
   public async commitConfig(): Promise<any> {}

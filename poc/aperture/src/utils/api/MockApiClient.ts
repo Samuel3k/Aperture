@@ -18,12 +18,17 @@ export class MockApiClient implements ApiClient {
     );
   }
 
-  public async login(email: string, password: string): Promise<any> {
-    console.log("[MockApiClient] login called with:", { email, password });
-    return Promise.resolve({ success: true, message: "Mock login successful" });
+  public async connect(): Promise<void> {
+    console.log("[MockApiClient] connect called.",);
+    return Promise.resolve();
   }
 
-  public async logout(): Promise<any> {
+  public async login(): Promise<void> {
+    console.log("[MockApiClient] login called.",);
+    return Promise.resolve();
+  }
+
+  public async logout(): Promise<void> {
     console.log("[MockApiClient] logout called");
     return Promise.resolve();
   }

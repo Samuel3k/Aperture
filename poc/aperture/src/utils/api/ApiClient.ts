@@ -12,26 +12,22 @@ import { Session, SessionConfig } from "../../types/Session";
  */
 export interface ApiClient {
   /**
-   * Authenticates a user with the server using their credentials.
-   * @param {string} email - The user's email address.
-   * @param {string} password - The user's password.
-   * @returns {Promise<any>} A promise that resolves with user data and a session token on success.
+   * Connects the current client to the server.
+   * @returns {Promise<void>} A promise that resolves when the client is successfully connected.
    */
-  login(email: string, password: string): Promise<any>;
+  connect(): Promise<void>;
+
+  /**
+   * Authenticates a user with the server using their credentials.
+   * @returns {Promise<void>}A promise that resolves when the user is successfully authenticated.
+   */
+  login(): Promise<void>;
 
   /**
    * Logs out the currently authenticated user.
-   * @returns {Promise<any>} A promise that resolves when the user is successfully logged out.
+   * @returns {Promise<void>} A promise that resolves when the user is successfully logged out.
    */
-  logout(): Promise<any>;
-
-  /**
-   * Creates a new user account on the server.
-   * @param {string} email - The email for the new account.
-   * @param {string} password - The password for the new account.
-   * @returns {Promise<any>} A promise that resolves with the new user's data on successful registration.
-   */
-  register(email: string, password: string): Promise<any>;
+  logout(): Promise<void>;
 
   /**
    * Saves the client config that is currently being edited
