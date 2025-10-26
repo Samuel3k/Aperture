@@ -103,7 +103,7 @@ export class TauriClient implements ApiClient {
     path: string,
     type: "file" | "directory"
   ): Promise<void> {
-    await invoke("create_fs_node", { path, nodeType: type });
+    await invoke("create_fs_node", { path:path, nodeType: type, init_content: "" });
   }
 
   public async deleteFileSystemNode(path: string): Promise<void> {
@@ -111,12 +111,11 @@ export class TauriClient implements ApiClient {
   }
 
   public async openFile(path: string): Promise<string> {
-    const content = await invoke<string>("file_open", { path });
-    return content;
+    return await invoke<string>("file_open", { path: path });
   }
 
   public async closeFile(path: string): Promise<void> {
-    await invoke("file_close", { path });
+    await invoke("file_close", { path: path });
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {
@@ -129,8 +128,8 @@ export class TauriClient implements ApiClient {
     } else {
       await invoke("file_remove", {
         path: update.path,
-        startOffset: update.startOffset,
-        endOffset: update.endOffset,
+        start_offset: update.startOffset,
+        end_offset: update.endOffset,
       });
     }
   }
