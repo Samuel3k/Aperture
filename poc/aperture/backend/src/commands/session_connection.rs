@@ -156,9 +156,7 @@ pub async fn file_sync(
 }
 
 #[tauri::command(async)]
-pub async fn fs_sync(
-    state: State<'_, AppState>,
-) -> Result<SessionToClient, String> {
+pub async fn fs_sync(state: State<'_, AppState>) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(&state.core, seq, ClientToSession::FsSync { seq }).await
 }

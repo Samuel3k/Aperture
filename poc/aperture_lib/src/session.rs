@@ -97,6 +97,7 @@ pub enum SessionToClient {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename = "FileSystemNode")]
 pub struct FsNode {
     pub path: String,
     #[serde(rename = "type")]
