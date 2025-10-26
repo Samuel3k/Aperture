@@ -8,6 +8,7 @@ use aperture_lib::messages::ServerToClient;
 use aperture_lib::projects::Project;
 use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
+use aperture_lib::session::FsNode;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
 use aperture_lib::token::ProjectId;
@@ -50,6 +51,7 @@ pub enum Event {
     Unauthorised,
     TerminalOut(String),
     SessionGeneric(SessionToClient),
+    FsUpdate(FsNode),
     _Other,
 }
 
@@ -183,10 +185,6 @@ impl Core {
         .await;
     }
 
-    pub async fn available_sessions(&self) {
-        self.send(ClientToServer::RequestSessions).await;
-    }
-
     pub async fn create_session(
         &self,
         name: String,
@@ -257,7 +255,7 @@ impl Core {
 
     pub async fn execute_command(&self, seq: SerialId, command: String) {
         self.session_outbound_tx
-            .send(ClientToSession::ExecuteCommandRequest { command: command, seq: seq })
+            .send(ClientToSession::ExecuteCommandRequest { command, seq })
             .await
             .okay()
     }
@@ -265,15 +263,6 @@ impl Core {
     pub async fn detach_session(&self) {
         self.state.write().await.session = SessionStatus::Nonexistent;
         self.run_session.send(false).okay();
-    }
-
-    pub async fn request_projects(&self) {
-        self.send(ClientToServer::RequestProjects).await;
-    }
-
-    pub async fn create_project(&self, name: String, members: Vec<String>) {
-        self.send(ClientToServer::CreateProject { name, members })
-            .await;
     }
 
     pub async fn create_issue(
@@ -292,16 +281,11 @@ impl Core {
         .await;
     }
 
-    pub async fn delete_session(&self, session_id: SessionId) {
-        self.send(ClientToServer::DeleteSession { session_id })
-            .await;
-    }
-
     pub fn shutdown(&self) {
         self.shutdown.send(true).okay();
     }
 
-    async fn send(&self, msg: ClientToServer) {
+    pub async fn send(&self, msg: ClientToServer) {
         self.server_outbound_tx.send(msg).await.okay();
     }
 }

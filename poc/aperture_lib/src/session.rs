@@ -49,12 +49,14 @@ pub enum ClientToSession {
     FileCreate {
         seq: SerialId,
         path: String,
-        name: String,
         #[serde(rename = "initContent")]
         init_content: String,
         #[serde(rename = "virtual")]
         is_virtual: bool,
     },
+
+    #[serde(rename = "file.create.dir")]
+    CreateDir { path: String, seq: SerialId },
 
     #[serde(rename = "file.open")]
     FileOpen { path: String, seq: SerialId },
@@ -62,11 +64,17 @@ pub enum ClientToSession {
     #[serde(rename = "file.close")]
     FileClose { path: String, seq: SerialId },
 
+    #[serde(rename = "file.delete")]
+    FileDelete { path: String, seq: SerialId },
+
     #[serde(rename = "file.sync")]
     FileSync { path: String, seq: SerialId },
 
     #[serde(rename = "execute.command")]
     ExecuteCommandRequest { command: String, seq: SerialId },
+
+    #[serde(rename = "file.system.sync")]
+    FsSync { seq: SerialId },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -74,14 +82,33 @@ pub enum ClientToSession {
 pub enum SessionToClient {
     #[serde(rename = "error")]
     Error { code: String, message: String },
-    #[serde(rename = "attach")]
-    Attach { client_id: ClientId, sat: AuthToken },
 
+    // in a future where the session can attach to the client (reverse tunnel),
+    // #[serde(rename = "attach")]
+    // Attach { client_id: ClientId, sat: AuthToken },
     #[serde(rename = "generic")]
     GenericResponse { seq: SerialId, content: String },
 
-    #[serde(rename = "terminalout")]
+    #[serde(rename = "terminal.out")]
     TerminalOutResponse { content: String },
+
+    #[serde(rename = "server.message")]
+    ServerMessage { message: String },
+
+    #[serde(rename = "server.file_structure_update")]
+    ServerFsUpdate {
+        #[serde(rename = "fileSystemNode")]
+        file_system_node: FsNode,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename = "FileSystemNode")]
+pub struct FsNode {
+    pub path: String,
+    #[serde(rename = "type")]
+    pub node_type: String,
+    pub children: Vec<FsNode>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

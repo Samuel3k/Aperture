@@ -5,6 +5,7 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use anyhow::Result;
+use aperture_lib::messages::ClientToServer;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::Token;
 use client_lib::core::Core;
@@ -77,7 +78,7 @@ async fn main() -> Result<()> {
                 core.request_session(sesh).await;
             }
             Command::Sessions => {
-                core.available_sessions().await;
+                core.send(ClientToServer::RequestSessions).await;
             }
             Command::Attach => {
                 debug!("{:?}", core.session_attach().await);

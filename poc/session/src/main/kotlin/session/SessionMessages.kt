@@ -1,5 +1,6 @@
 package session
 
+import fs.FileManager
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -59,13 +60,12 @@ internal data class ExecuteCommandRequest(
 @Serializable
 internal sealed interface FileRequest : Request {
     val seq: Int
-    val path : String
 }
 
 @SerialName("file.add")
 @Serializable
 internal data class AddInFileRequest(
-    override val path: String,
+    val path: String,
     override val seq: Int,
     val offset: Int,
     val content: String
@@ -74,7 +74,7 @@ internal data class AddInFileRequest(
 @SerialName("file.remove")
 @Serializable
 internal data class RemoveFromFile(
-    override val path: String,
+    val path: String,
     override val seq: Int,
     val startOffset: Int,
     val endOffset: Int
@@ -84,30 +84,49 @@ internal data class RemoveFromFile(
 @Serializable
 internal data class CreateFileRequest(
     override val seq: Int,
-    override val path: String = "./",
-    val name: String,
+    val path: String,
     val initContent: String,
     val virtual: Boolean = false
+) : FileRequest
+
+@SerialName("file.create.dir")
+@Serializable
+internal data class CreateDirRequest(
+    override val seq: Int,
+    val path: String,
+) : FileRequest
+
+@SerialName("file.delete")
+@Serializable
+internal data class DeleteFileRequest(
+    override val seq: Int,
+    val path: String,
+) : FileRequest
+
+@SerialName("file.system.sync")
+@Serializable
+internal data class FSSync(
+    override val seq: Int,
 ) : FileRequest
 
 @SerialName("file.open")
 @Serializable
 internal data class OpenFileRequest(
-    override val path: String,
+    val path: String,
     override val seq: Int,
 ) : FileRequest
 
 @SerialName("file.close")
 @Serializable
 internal data class CloseFileRequest(
-    override val path: String,
+    val path: String,
     override val seq: Int,
 ) : FileRequest
 
 @SerialName("file.sync")
 @Serializable
 internal data class FileSyncRequest(
-    override val path: String,
+    val path: String,
     override val seq: Int,
 ): FileRequest
 
@@ -118,14 +137,12 @@ internal data class FileSyncRequest(
  */
 
 @Serializable
-internal sealed interface Response {
-    val seq: Int
-}
+internal sealed interface Response {}
 
 @SerialName("generic")
 @Serializable
 internal data class GenericResponse(
-    override val seq: Int,
+    val seq: Int,
     val content: String
 ) : Response {
     val t = "generic"
@@ -134,17 +151,33 @@ internal data class GenericResponse(
 @SerialName("error")
 @Serializable
 internal data class ErrorResponse(
-    override val seq: Int,
+    val seq: Int,
     val code: String,
     val message: String
 ) : Response {
     val t = "error"
 }
 
-@SerialName("terminalout")
+@SerialName("terminal.out")
 @Serializable
 internal data class TerminalOutResponse(
     val content: String
 ) : Response {
-    val t = "terminalout"
+    val t = "terminal.out"
+}
+
+@SerialName("server.message")
+@Serializable
+internal data class ServerMessage(
+    val message: String
+) : Response {
+    val t = "server.message"
+}
+
+@SerialName("server.file_structure_update")
+@Serializable
+internal data class ServerFSUpdate(
+    val fileSystemNode: FileManager.FileSystemNode
+) : Response {
+    val t = "server.file_structure_update"
 }

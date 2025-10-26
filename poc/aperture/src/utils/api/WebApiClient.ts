@@ -18,30 +18,22 @@ export class WebApiClient implements ApiClient {
     this.baseUrl = baseUrl;
   }
 
-  public async login(_email: string, _password: string): Promise<any> {
-    // const response = await fetch(`${this.baseUrl}/auth/login`, {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify({ email, password }),
-    // });
-    // return response.json();
+  public async connect(): Promise<void> {}
+  public async login(): Promise<void> {}
+  public async logout(): Promise<void> {}
+  public async detectConfig(): Promise<string> {
+    throw new Error("Not implemented");
   }
 
-  public async logout(): Promise<any> {}
-
-  public async register(_email: string, _password: string): Promise<any> {
-    // This would use the `fetch` API to make a POST request to the
-    // server's registration endpoint.
-  }
-
-  public async validateConfig(): Promise<any> {}
-  public async commitConfig(): Promise<any> {}
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
-  public endConfigSession(): void {}
-  public async updateConfigString(_content: string): Promise<any> {}
   public async createDefaultConfig(_filePath: string): Promise<void> {}
+  public async updateConfigString(_content: string): Promise<void> {}
+  public async validateConfig(): Promise<void> {}
+  public async commitConfig(): Promise<void> {}
+  public endConfigSession(): void {}
+
   public async fetchSessions(_project: bigint): Promise<Session[]> {
     throw new Error("Not implemented");
   }
@@ -55,13 +47,15 @@ export class WebApiClient implements ApiClient {
   public async executeCommand(_command: string): Promise<any> {
       throw new Error("unimplemented")
   }
+  public async requestsProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async createProject(_projectName: string): Promise<any> {}
-  public async deleteProject(_projectId: bigint): Promise<any> {}
+  public async createProject(_projectName: string): Promise<void> {}
+  public async deleteProject(_projectId: bigint): Promise<void> {}
+
   public async executeCode(_filePath: string): Promise<void> {}
   public async onFileSystemUpdate(
     _callback: (files: FileSystemNode[]) => void
@@ -73,17 +67,21 @@ export class WebApiClient implements ApiClient {
     _type: "file" | "directory"
   ): Promise<void> {}
   public async deleteFileSystemNode(_path: string): Promise<void> {}
-  public async openFile(path: string): Promise<string> {
-    return Promise.resolve(path);
-  }
+  public async openFile(_path: string): Promise<void> {}
   public async closeFile(_path: string): Promise<void> {}
+  public async syncFile(_path: string): Promise<string> {
+    return Promise.resolve("");
+  }
+
   public async updateFileContent(_update: FileUpdatePayload): Promise<void> {}
   public async onFileUpdate(
     _callback: (update: FileUpdatePayload) => void
   ): Promise<() => void> {
     return Promise.resolve(() => {});
   }
-
+  public async hoverWord(_path: string, _hoveredWord: string): Promise<string> {
+    return new Promise(() => {});
+  }
 }
 
 // TODO: Update types for responses.

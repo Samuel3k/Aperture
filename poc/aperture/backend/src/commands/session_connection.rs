@@ -91,10 +91,18 @@ pub async fn file_remove(
 }
 
 #[tauri::command(async)]
+pub async fn folder_create(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::CreateDir { seq, path }).await
+}
+
+#[tauri::command(async)]
 pub async fn file_create(
     state: State<'_, AppState>,
     path: String,
-    name: String,
     init_content: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
@@ -104,12 +112,20 @@ pub async fn file_create(
         ClientToSession::FileCreate {
             path,
             seq,
-            name,
             init_content,
             is_virtual: false,
         },
     )
     .await
+}
+
+#[tauri::command(async)]
+pub async fn file_delete(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FileDelete { seq, path }).await
 }
 
 #[tauri::command(async)]
@@ -127,7 +143,7 @@ pub async fn file_close(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    send_await(&state.core, seq, ClientToSession::FileOpen { path, seq }).await
+    send_await(&state.core, seq, ClientToSession::FileClose { path, seq }).await
 }
 
 #[tauri::command(async)]
@@ -137,6 +153,12 @@ pub async fn file_sync(
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(&state.core, seq, ClientToSession::FileSync { path, seq }).await
+}
+
+#[tauri::command(async)]
+pub async fn fs_sync(state: State<'_, AppState>) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FsSync { seq }).await
 }
 
 /// helper
@@ -160,10 +182,6 @@ pub async fn execute_command(
     command: String,
 ) -> Result<(), ()> {
     let seq = state.core.seq.next();
-    state
-        .core
-        .execute_command(seq, command)
-        .await;
+    state.core.execute_command(seq, command).await;
     Ok(())
-
 }

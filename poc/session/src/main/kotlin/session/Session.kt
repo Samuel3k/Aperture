@@ -49,7 +49,7 @@ internal class Session(
                     GenericResponse(request.seq, "Language not supported")
             }
             is AttachRequest -> {
-                val envSat: Long = 69L
+                val envSat: Long = System.getenv("SESSION_SAT").toLongOrNull() ?: 69L
                 if (request.sat != envSat) {
                     return ErrorResponse(0, "UNAUTHORISED", "sat token mismatch")
                 } else {

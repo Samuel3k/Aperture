@@ -73,7 +73,7 @@ function ClientConfigEdit() {
     const file = await open({
       multiple: false,
       directory: false,
-      extensions: ["conf"],
+      extensions: ["toml"],
     });
     if (file) {
       setConfigPath(file);
@@ -83,11 +83,11 @@ function ClientConfigEdit() {
 
   async function handleCreateDefault() {
     const path = await save({
-      defaultPath: "default.conf",
+      defaultPath: "client.toml",
       filters: [
         {
-          name: "Config file",
-          extensions: ["conf", "toml", ""],
+          name: "Config",
+          extensions: ["toml", ""],
         },
       ],
     });
