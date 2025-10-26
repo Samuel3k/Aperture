@@ -4,6 +4,7 @@
 // #[tauri::command(async)]
 // pub async fn cmd(state: State<'_, AppState>) -> Result<(), ()> {}
 
+use aperture_lib::messages::ClientToServer;
 use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
@@ -17,8 +18,14 @@ pub async fn connect(state: State<'_, AppState>) -> Result<String, ()> {
 }
 
 #[tauri::command(async)]
-pub async fn available_sessions(state: State<'_, AppState>) -> Result<(), ()> {
-    state.core.available_sessions().await;
+pub async fn available_sessions(
+    state: State<'_, AppState>,
+    project: ProjectId,
+) -> Result<(), ()> {
+    state
+        .core
+        .send(ClientToServer::RequestSessions { project })
+        .await;
     Ok(())
 }
 
@@ -33,15 +40,21 @@ pub async fn create_session(
     state: State<'_, AppState>,
     name: String,
     template: String,
-    project: Option<String>
+    project: ProjectId,
 ) -> Result<(), ()> {
     state.core.create_session(name, project, template).await;
     Ok(())
 }
 
 #[tauri::command(async)]
-pub async fn delete_session(state: State<'_, AppState>, id: SessionId) -> Result<(), ()> {
-    state.core.delete_session(id).await;
+pub async fn delete_session(
+    state: State<'_, AppState>,
+    session_id: SessionId,
+) -> Result<(), ()> {
+    state
+        .core
+        .send(ClientToServer::DeleteSession { session_id })
+        .await;
     Ok(())
 }
 
@@ -56,7 +69,7 @@ pub async fn connect_to_session(
 
 #[tauri::command(async)]
 pub async fn request_projects(state: State<'_, AppState>) -> Result<(), ()> {
-    state.core.request_projects().await;
+    state.core.send(ClientToServer::RequestProjects).await;
     Ok(())
 }
 
@@ -66,7 +79,10 @@ pub async fn create_project(
     name: String,
     members: Vec<UserId>,
 ) -> Result<(), ()> {
-    state.core.create_project(name, members).await;
+    state
+        .core
+        .send(ClientToServer::CreateProject { name, members })
+        .await;
     Ok(())
 }
 
@@ -81,6 +97,15 @@ pub async fn create_issue(
     state
         .core
         .create_issue(in_project, title, desc, assigned)
+        .await;
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub async fn delete_project(state: State<'_, AppState>, name: ProjectId) -> Result<(), ()> {
+    state
+        .core
+        .send(ClientToServer::DeleteProject { name })
         .await;
     Ok(())
 }

@@ -17,10 +17,16 @@ internal object ApertureJson {
                 subclass(RemoveFromFile::class)
                 subclass(CreateFileRequest::class)
                 subclass(OpenFileRequest::class)
+                subclass(AttachRequest::class)
+                subclass(LspDefinitionRequest::class)
+                subclass(ExecuteCommandRequest::class)
             }
 
             polymorphic(Response::class) {
                 subclass(GenericResponse::class)
+                subclass(ErrorResponse::class)
+                subclass(ServerMessage::class)
+                subclass(ServerFSUpdate::class)
             }
 
             polymorphicDefaultSerializer(Request::class) {

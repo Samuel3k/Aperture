@@ -16,6 +16,7 @@ use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use tokio::time::Instant;
 use tracing::debug;
+use tracing::info;
 
 use crate::auth::validate_access_token;
 use crate::connection::instance::ConnectionInstance;
@@ -67,12 +68,12 @@ impl ConnectionInstance {
         }
     }
 
-    pub async fn on_request_sessions(&mut self) -> Result<()> {
+    pub async fn on_request_sessions(&mut self, project: ProjectId) -> Result<()> {
         debug!(?self.client_id, "request_sessions");
 
         let items = {
             let sh = session().read().await;
-            sh.available_for(&self.user_id)
+            sh.available_for(&self.user_id, project)
         };
         self.send_json(&ServerToClient::AvailableSessions { items })
             .await
@@ -210,7 +211,7 @@ impl ConnectionInstance {
         &mut self,
         template: &str,
         name: &str,
-        project: Option<ProjectId>,
+        project: ProjectId,
     ) -> Result<()> {
         debug!(?self.client_id, "create");
 
@@ -224,7 +225,7 @@ impl ConnectionInstance {
                         self.user_id, sesh
                     ),
                 })
-            } else if sh.available_for(&self.user_id).len()
+            } else if sh.available_for(&self.user_id, project.clone()).len()
                 >= self
                     .server_config
                     .borrow()
@@ -316,6 +317,7 @@ impl ConnectionInstance {
             }
 
             let _ = sh.storage.sessions.remove(&session_id);
+            sh.storage.state = 1;
 
             sh.live_instances
                 .remove(&session_id)
@@ -332,6 +334,66 @@ impl ConnectionInstance {
             .await
             .okay();
         }
+
+        info!("deleted session {session_id}");
+    }
+
+    pub async fn on_delete_project(&mut self, name: String) {
+        // checks:
+        // - project exists
+        // - user is owner
+
+        let (containers, orchestrator) = {
+            let mut sh = session().write().await;
+            let Some(info) = sh.storage.projects.get(&name) else {
+                self.send_json(&ServerToClient::Error {
+                    code: "PROJECT_NOT_FOUND".into(),
+                    message: format!("cannot delete project {name}, it doesnt exist"),
+                })
+                .await
+                .okay();
+                return;
+            };
+
+            if info.owner != self.user_id {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_PROJECT_ERR".into(),
+                    message: "permission denied".into(),
+                })
+                .await
+                .okay();
+                return;
+            }
+
+            let p = sh.storage.projects.remove(&name);
+            sh.storage.state = 1;
+
+            let sessions = p.map(|pp| pp.sessions).unwrap_or_default();
+
+            let containers = sessions
+                .iter()
+                .filter_map(|s| {
+                    sh.storage.sessions.remove(s);
+                    sh.live_instances.remove(s)
+                })
+                .collect::<Vec<_>>();
+
+            (containers, sh.orchestrator.clone())
+        };
+
+        for inst in containers {
+            if let Err(message) = orchestrator.delete_container(&inst.container.name).await
+            {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_SESSION_ERR".into(),
+                    message,
+                })
+                .await
+                .okay();
+            }
+        }
+
+        info!("deleted project {name}");
     }
 
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
@@ -348,12 +410,15 @@ impl ConnectionInstance {
         sh.storage.projects.insert(
             name.to_string(),
             Project {
+                name: name.to_string(),
                 owner: self.user_id.clone(),
                 members: members.iter().map(|x| x.to_string()).collect(),
                 issues: BTreeSet::new(),
                 sessions: BTreeSet::new(),
             },
         );
+        sh.storage.state = 1;
+        info!("created project {name} [{members:?}]");
     }
 
     pub async fn on_request_projects(&mut self) {
@@ -379,12 +444,15 @@ impl ConnectionInstance {
     ) {
         let mut sh = session().write().await;
         if let Some(p) = sh.storage.projects.get_mut(in_project) {
-            p.issues.insert(Issue {
+            let issue = Issue {
                 status: IssueStatus::Open,
                 assigned: assigned.iter().map(|x| x.to_string()).collect(),
                 title: title.to_string(),
                 description: desc.to_string(),
-            });
+            };
+            info!("created issue {issue:?}");
+            p.issues.insert(issue);
+            sh.storage.state = 1;
         } else {
             self.send_json(&ServerToClient::Error {
                 code: "PROJECT_NOT_FOUND".into(),

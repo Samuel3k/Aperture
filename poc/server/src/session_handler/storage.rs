@@ -5,20 +5,17 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use anyhow::anyhow;
+use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::projects::Project;
 use aperture_lib::session::SessionSummary;
-use aperture_lib::token::AuthToken;
 use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
-use aperture_lib::token::UserId;
 use serde::Deserialize;
 use serde::Serialize;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SessionStorage {
-    #[serde(default)]
-    pub users: BTreeMap<UserId, AuthToken>,
     #[serde(default)]
     pub projects: BTreeMap<ProjectId, Project>,
     #[serde(default)]
@@ -34,8 +31,14 @@ pub struct SessionStorage {
 }
 
 impl SessionStorage {
-    pub fn from_file(file: &PathBuf) -> Result<Self> {
+    pub async fn from_file(file: &PathBuf) -> Result<Self> {
+        if let Some(parent) = file.parent() {
+            tokio::fs::create_dir_all(parent).await.okay();
+            tokio::fs::write(file, []).await.okay();
+        }
         anyhow::ensure!(file.is_file(), "database file not found");
+
+        tracing::info!("found database at {}", file.display());
 
         // read the file lossy since we have the utf8 invariant from serde
         let content = std::fs::read_to_string(file)?;
@@ -50,9 +53,8 @@ impl SessionStorage {
             .map_err(|e| anyhow!("error saving session storage: {e}"))
     }
 
-    pub fn refresh_from_file(&mut self, from: &PathBuf) -> Result<()> {
-        let new = Self::from_file(from)?;
-        self.users = new.users;
+    pub async fn refresh_from_file(&mut self, from: &PathBuf) -> Result<()> {
+        let new = Self::from_file(from).await?;
         self.projects = new.projects;
         self.sessions = new.sessions;
         self.state = 0;

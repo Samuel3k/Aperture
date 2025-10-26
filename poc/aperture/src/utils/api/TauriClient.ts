@@ -13,46 +13,58 @@ import { ApiClient } from "./ApiClient";
  * bridge. The Rust backend is responsible for all direct network communication.
  */
 export class TauriClient implements ApiClient {
-  public async login(email: string, password: string): Promise<any> {
-    return invoke("login", { email, password });
+  public async connect(): Promise<void> {
+    invoke("connect"); // 'connect' returns the server URL, we do not use it for now.
+    return;
   }
 
-  public async logout(): Promise<any> {
-    return invoke("logout");
+  public async login(): Promise<void> {
+    return invoke("auth");
   }
 
-  public async register(email: string, password: string): Promise<any> {
-    return invoke("register", { email, password });
+  public async logout(): Promise<void> {
+    return invoke("disconnect");
   }
 
-  public async commitConfig(): Promise<any> {
-    return invoke("commit_config");
+  public async detectConfig(): Promise<string> {
+    return invoke("detected_config");
   }
 
   public async readConfig(fileName: string): Promise<string> {
     return invoke("open_config", { configPath: fileName });
   }
 
-  public async updateConfigString(content: string): Promise<any> {
+  public async createDefaultConfig(filePath: string): Promise<void> {
+    return invoke("create_default_config", { configPath: filePath });
+  }
+
+  public async updateConfigString(content: string): Promise<void> {
     return invoke("update_config_string", { newString: content });
   }
 
-  public async validateConfig(): Promise<any> {
+  public async validateConfig(): Promise<void> {
     return invoke("validate_config");
+  }
+
+  public async commitConfig(): Promise<void> {
+    return invoke("commit_config");
   }
 
   public endConfigSession(): void {
     invoke("end_config_session");
   }
 
-  public async createDefaultConfig(filePath: string): Promise<void> {
-    return invoke("create_default_config", { configPath: filePath });
+  public async fetchSessions(project: string): Promise<Session[]> {
+    invoke("available_sessions", { project });
+    const unlisten = await listen("sessions", (event) => {
+      const update = JSON.parse(event.payload as string) as Session[];
+      callback(update);
+    });
+    return unlisten;
   }
-  public async fetchSessions(): Promise<void> {
-    throw new Error("Not implemented");
-  }
-  public async createSession(name: string, sessionConfig: string): Promise<void> {
-    return invoke("create_session", { name, template: sessionConfig });
+
+  public async createSession(name: string, sessionConfig: string, project: string): Promise<void> {
+    return invoke("create_session", { name, template: sessionConfig, project });
   }
   public async connectToSession(id: bigint): Promise<void> {
     return invoke("connect_to_session", { id })
@@ -61,25 +73,25 @@ export class TauriClient implements ApiClient {
     return invoke("delete_session", { id })
   }
 
-  public async hoverWord(hoveredWord: string): Promise<string> {
-    return invoke("handle_hover", { hoveredWord });
+  public async requestProjects(): Promise<void> {
+    return invoke("request_projects");
   }
 
   public async onProjectsUpdate(
     callback: (projects: Project[]) => void
   ): Promise<() => void> {
-    const unlisten = await listen("update_projects", (event) => {
-      const projects = event.payload as Project[];
+    const unlisten = await listen("projects", (event) => {
+      const projects = JSON.parse(event.payload as string) as Project[];
       callback(projects);
     });
     return unlisten;
   }
 
-  public async createProject(projectName: string): Promise<any> {
-    return invoke("create_project", { projectName });
+  public async createProject(projectName: string): Promise<void> {
+    return invoke("create_project", { name: projectName, members: [] });
   }
 
-  public async deleteProject(projectId: bigint): Promise<any> {
+  public async deleteProject(projectId: bigint): Promise<void> {
     return invoke("delete_project", { projectId });
   }
 
@@ -91,7 +103,7 @@ export class TauriClient implements ApiClient {
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_filesystem", (event) => {
-      const files = event.payload as FileSystemNode[];
+      const files = JSON.parse(event.payload as string) as FileSystemNode[];
       callback(files);
     });
     return unlisten;
@@ -101,20 +113,27 @@ export class TauriClient implements ApiClient {
     path: string,
     type: "file" | "directory"
   ): Promise<void> {
-    await invoke("create_fs_node", { path, nodeType: type });
+    if (type === "file") {
+      await invoke("file_create", { path: path, init_content: "" });
+    } else {
+      await invoke("folder_create", { path: path });
+    }
   }
 
   public async deleteFileSystemNode(path: string): Promise<void> {
-    await invoke("delete_fs_node", { path });
+    await invoke("file_delete", { path: path });
   }
 
-  public async openFile(path: string): Promise<string> {
-    const content = await invoke<string>("file_open", { path });
-    return content;
+  public async openFile(path: string): Promise<void> {
+    await invoke<string>("file_open", { path: path });
   }
 
   public async closeFile(path: string): Promise<void> {
-    await invoke("file_close", { path });
+    await invoke("file_close", { path: path });
+  }
+
+  public async syncFile(path: string): Promise<string> {
+    return await invoke("file_sync", { path: path });
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {
@@ -127,8 +146,8 @@ export class TauriClient implements ApiClient {
     } else {
       await invoke("file_remove", {
         path: update.path,
-        startOffset: update.startOffset,
-        endOffset: update.endOffset,
+        start_offset: update.startOffset,
+        end_offset: update.endOffset,
       });
     }
   }
@@ -137,10 +156,17 @@ export class TauriClient implements ApiClient {
     callback: (update: FileUpdatePayload) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_file", (event) => {
-      const update = event.payload as FileUpdatePayload;
+      const update = JSON.parse(event.payload as string) as FileUpdatePayload;
       callback(update);
     });
     return unlisten;
+  }
+  public async executeCommand(command: string): Promise<any> {
+      return invoke("execute_command", { command });
+  }
+
+  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
+    return invoke("lsp_definition", { var_name: hoveredWord, path: path });
   }
 }
 

@@ -11,32 +11,28 @@ import { Project } from "../../types/Project";
  */
 export interface ApiClient {
   /**
-   * Authenticates a user with the server using their credentials.
-   * @param {string} email - The user's email address.
-   * @param {string} password - The user's password.
-   * @returns {Promise<any>} A promise that resolves with user data and a session token on success.
+   * Connects the current client to the server.
+   * @returns {Promise<void>} A promise that resolves when the client is successfully connected.
    */
-  login(email: string, password: string): Promise<any>;
+  connect(): Promise<void>;
+
+  /**
+   * Authenticates a user with the server using their credentials.
+   * @returns {Promise<void>} A promise that resolves when the user is successfully authenticated.
+   */
+  login(): Promise<void>;
 
   /**
    * Logs out the currently authenticated user.
-   * @returns {Promise<any>} A promise that resolves when the user is successfully logged out.
+   * @returns {Promise<void>} A promise that resolves when the user is successfully logged out.
    */
-  logout(): Promise<any>;
+  logout(): Promise<void>;
 
   /**
-   * Creates a new user account on the server.
-   * @param {string} email - The email for the new account.
-   * @param {string} password - The password for the new account.
-   * @returns {Promise<any>} A promise that resolves with the new user's data on successful registration.
+   * Sends a request to check if a config file was automatically detected.
+   * @returns {Promise<string>} - The path for the detected config file.
    */
-  register(email: string, password: string): Promise<any>;
-
-  /**
-   * Saves the client config that is currently being edited
-   * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
-   */
-  commitConfig(): Promise<any>;
+  detectConfig(): Promise<string>;
 
   /**
    * Retrieve client config and start a config editing session
@@ -46,24 +42,6 @@ export interface ApiClient {
   readConfig(fileName: string): Promise<string>;
 
   /**
-   * Update the content of the config that is currently being edited
-   * @param {string} content - This will be the new content of the config
-   * @returns {Promise<any>} - Promise that resolves in success after writing or in error if not editing anything
-   */
-  updateConfigString(content: string): Promise<any>;
-
-  /**
-   * Validate that the config currently being edited is valid
-   * @returns {Promise<any>} - Promise that resolves in success or in error if the config is invalid
-   */
-  validateConfig(): Promise<any>;
-
-  /**
-   * Ends the current client config editing session
-   */
-  endConfigSession(): void;
-
-  /**
    * Create a default config
    * @param {string} filePath - The path where the default config should be created
    * @returns {Promise<any>} - Promise that resolves in success or in error if config cannot be written
@@ -71,8 +49,33 @@ export interface ApiClient {
   createDefaultConfig(filePath: string): Promise<void>;
 
   /**
+   * Update the content of the config that is currently being edited
+   * @param {string} content - This will be the new content of the config
+   * @returns {Promise<any>} - Promise that resolves in success after writing or in error if not editing anything
+   */
+  updateConfigString(content: string): Promise<void>;
+
+  /**
+   * Validate that the config currently being edited is valid
+   * @returns {Promise<any>} - Promise that resolves in success or in error if the config is invalid
+   */
+  validateConfig(): Promise<void>;
+
+  /**
+   * Saves the client config that is currently being edited
+   * @returns {Promise<any>} - A promise that resolves with either a success or error after attempting to write file
+   */
+  commitConfig(): Promise<void>;
+
+  /**
+   * Ends the current client config editing session
+   */
+  endConfigSession(): void;
+
+  /**
    * Fetch sessions from the server (for the current user)
-   * @returns {Promise<void>} - All the session for this project
+   * @param {bigint} project - Token representing the project
+   * @returns {Promise<Session[]>} - All the session for this project
    */
   fetchSessions(): Promise<void>;
 
@@ -80,9 +83,10 @@ export interface ApiClient {
    * Create session on server and connect to it
    * @param {string} name - Name for the new session
    * @param {string} sessionConfig - Config for the session that should be created
+   * @param {string} project - which project is this session in
    * @returns {Promise<void>} - Promise that resolves in success or in error if session can't be created
    */
-  createSession(name: string, sessionConfig: string): Promise<void>;
+  createSession(name: string, sessionConfig: string, project: string): Promise<void>;
 
   /**
    * Delete and existing session
@@ -98,11 +102,17 @@ export interface ApiClient {
    */
   connectToSession(id: bigint): Promise<void>;
 
-  /** Send a request for a hoevered word.
-   * @param hoveredWord - The word that was hovered.
-   * @returns - Promise that resolves in success or in error if LSP handled the request
+  /** Initiate a request for the available projects.
+   * @returns - Always resolves in succecss.
    */
-  hoverWord(hoveredWord: string): Promise<string>;
+  requestProjects(): Promise<void>;
+
+  /**
+   * Executes a command in the session
+   * @param command - The command string to be executed.
+   * @returns - Promise that resolves in success or in error if command could not be submitted
+   */
+  executeCommand(command: string): Promise<any>;
 
   /**
    * When the client receives a message that the list of projects has been updated,
@@ -117,13 +127,13 @@ export interface ApiClient {
    * Send a request to create a new project.
    * @param projectName - The name of the new project.
    */
-  createProject(projectName: string): Promise<any>;
+  createProject(projectName: string): Promise<void>;
 
   /**
    * Send a request to delete a project.
    * @param projectId - The id of the project.
    */
-  deleteProject(projectId: bigint): Promise<any>;
+  deleteProject(projectId: bigint): Promise<void>;
 
   /**
    * Executes the code in the specified file.
@@ -149,22 +159,28 @@ export interface ApiClient {
 
   /**
    * Deletes a file or directory at the specified path.
-   * @param path - The full path of the node to delete.
+   * @param name - The name of the file or directory.
    */
   deleteFileSystemNode(path: string): Promise<void>;
 
   /**
-   * Notifies the backend to load a file into memory and returns its content.
+   * Notifies the backend to load a file into memory.
    * @param path - The full path of the file to open.
-   * @returns The full content of the file.
    */
-  openFile(path: string): Promise<string>;
+  openFile(path: string): Promise<void>;
 
   /**
    * Notifies the backend that a file is no longer active.
    * @param path - The full path of the file to close.
    */
   closeFile(path: string): Promise<void>;
+
+  /**
+   * Fetches the content of a file.
+   * @param path - The full path of the file.
+   * @returns The full content of the file.
+   */
+  syncFile(path: string): Promise<string>;
 
   /**
    * Sends an incremental update for a file's content to the backend.
@@ -180,6 +196,13 @@ export interface ApiClient {
   onFileUpdate(
     callback: (update: FileUpdatePayload) => void
   ): Promise<() => void>;
+
+  /** Send a request for a hoevered word.
+   * @param path - the active file.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(path: string, hoveredWord: string): Promise<string>;
 }
 
 //TODO: Update types for responses

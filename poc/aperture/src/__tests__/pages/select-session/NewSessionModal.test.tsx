@@ -46,6 +46,7 @@ describe("NewSessionModal", () => {
         return { user };
     }
     test("should create session successfully and close modal", async () => {
+        // TODO: project selection screen
         // Arrange
         (apiClient.createSession as Mock).mockResolvedValue(undefined);
         const mockNavigate = vi.fn();

@@ -69,7 +69,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
             }}
           >
             <Box sx={{ display: "flex", flexDirection: "row", gap: "20px" }}>
-              <Typography variant="h6">Nix configuration</Typography>
+              <Typography variant="h6">Session configuration</Typography>
               <Button onClick={handlePickFile} variant="contained">
                 Load config from file
               </Button>
@@ -123,7 +123,9 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   );
 
   async function handleSave() {
-    apiClient.createSession(sessionName, configContent) // TODO: pass project here (or does only rust know this?)
+    // TODO: make sure this works
+    const project = localStorage.getItem("selectedProject");
+    apiClient.createSession(sessionName, configContent, project)
       .then(() => {
         closeModal();
         navigate("/select-view");
