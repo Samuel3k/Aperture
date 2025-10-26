@@ -5,12 +5,15 @@ use std::time::Duration;
 use anyhow::anyhow;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
+use aperture_lib::projects::Project;
 use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
+use aperture_lib::token::ProjectId;
 use aperture_lib::token::SerialId;
 use aperture_lib::token::SessionId;
+use aperture_lib::token::UserId;
 use aperture_lib::DiscardResult;
 use serde::Deserialize;
 use serde::Serialize;
@@ -41,9 +44,11 @@ pub enum Event {
     Debug(String),
     Error(String, String),
     AvailableSessions(Vec<SessionSummary>),
+    AvailableProjects(Vec<Project>),
     ServerConnected,
     Authorised,
     Unauthorised,
+    SessionGeneric(SessionToClient),
     _Other,
 }
 
@@ -161,53 +166,44 @@ impl Core {
             return "cannot connect to server: address is empty".into();
         }
         self.run_server.send(true).okay();
-        self.server_outbound_tx
-            .send(ClientToServer::ClientHello {
-                client_id: self.state.read().await.client_id,
-            })
-            .await
-            .okay();
+        self.send(ClientToServer::ClientHello {
+            client_id: self.state.read().await.client_id,
+        })
+        .await;
         url
     }
 
     pub async fn auth(&self) {
         let token = self.state.read().await.config.auth_token;
-        self.server_outbound_tx
-            .send(ClientToServer::Authenticate {
-                user_id: self.state.read().await.config.user_id.clone(),
-                access: token,
-            })
-            .await
-            .okay();
+        self.send(ClientToServer::Authenticate {
+            user_id: self.state.read().await.config.user_id.clone(),
+            access: token,
+        })
+        .await;
     }
 
     pub async fn available_sessions(&self) {
-        self.server_outbound_tx
-            .send(ClientToServer::RequestSessions)
-            .await
-            .okay();
+        self.send(ClientToServer::RequestSessions).await;
     }
 
-    pub async fn create_session(&self, name: String, template: String) {
-        self.server_outbound_tx
-            .send(ClientToServer::Create {
-                template,
-                name,
-                req_id: 42,
-            })
-            .await
-            .okay();
+    pub async fn create_session(
+        &self,
+        name: String,
+        project: Option<String>,
+        template: String,
+    ) {
+        self.send(ClientToServer::Create {
+            template,
+            name,
+            project,
+        })
+        .await;
     }
 
     /// request an existing session from the orchestrating server
     pub async fn request_session(&self, sesh: SessionId) {
-        self.server_outbound_tx
-            .send(ClientToServer::ConnectToSession {
-                session_id: sesh,
-                req_id: 43,
-            })
-            .await
-            .okay();
+        self.send(ClientToServer::ConnectToSession { session_id: sesh })
+            .await;
     }
 
     /// attach => client connects to the session inside the container
@@ -263,7 +259,41 @@ impl Core {
         self.run_session.send(false).okay();
     }
 
+    pub async fn request_projects(&self) {
+        self.send(ClientToServer::RequestProjects).await;
+    }
+
+    pub async fn create_project(&self, name: String, members: Vec<String>) {
+        self.send(ClientToServer::CreateProject { name, members })
+            .await;
+    }
+
+    pub async fn create_issue(
+        &self,
+        in_project: ProjectId,
+        title: String,
+        desc: String,
+        assigned: Vec<UserId>,
+    ) {
+        self.send(ClientToServer::CreateIssue {
+            in_project,
+            title,
+            desc,
+            assigned,
+        })
+        .await;
+    }
+
+    pub async fn delete_session(&self, session_id: SessionId) {
+        self.send(ClientToServer::DeleteSession { session_id })
+            .await;
+    }
+
     pub fn shutdown(&self) {
         self.shutdown.send(true).okay();
+    }
+
+    async fn send(&self, msg: ClientToServer) {
+        self.server_outbound_tx.send(msg).await.okay();
     }
 }

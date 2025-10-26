@@ -48,6 +48,13 @@ pub fn run() {
                             };
                             app_handle.emit_to("sessions", "available", sessions_str).okay();
                         }
+                        Event::AvailableProjects(projects) => {
+                            let Ok(projects_str) = serde_json::to_string(&projects) else {
+                                error!("catastrophic serde error: projects arent serialiseable???");
+                                std::process::exit(6942);
+                            };
+                            app_handle.emit_to("sessions", "available", projects_str).okay();
+                        }
                         _ => {}
                     }
                 }
@@ -72,10 +79,20 @@ pub fn run() {
             commands::server_connection::available_sessions,
             commands::server_connection::auth,
             commands::server_connection::connect_to_session,
+            commands::server_connection::delete_session,
+            commands::server_connection::create_project,
+            commands::server_connection::create_issue,
+            commands::server_connection::request_projects,
             commands::server_connection::exit,
             commands::session_connection::attach,
             commands::session_connection::detach,
             commands::session_connection::lsp_definition,
+            commands::session_connection::file_add,
+            commands::session_connection::file_remove,
+            commands::session_connection::file_create,
+            commands::session_connection::file_open,
+            commands::session_connection::file_close,
+            commands::session_connection::file_sync,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -1,6 +1,6 @@
 //! PM view // projects, issues etc
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 use serde::Deserialize;
 use serde::Serialize;
@@ -8,23 +8,23 @@ use serde::Serialize;
 use crate::token::SessionId;
 use crate::token::UserId;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Project {
     pub owner: UserId,
-    pub members: Vec<UserId>,
-    pub issues: BTreeMap<u32, Issue>,
-    pub sessions: Vec<SessionId>,
+    pub members: BTreeSet<UserId>,
+    pub issues: BTreeSet<Issue>,
+    pub sessions: BTreeSet<SessionId>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Issue {
     pub status: IssueStatus,
-    pub assigned: Vec<UserId>,
+    pub assigned: BTreeSet<UserId>,
     pub title: String,
     pub description: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub enum IssueStatus {
     Open,
     Completed,
