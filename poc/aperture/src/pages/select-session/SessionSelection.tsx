@@ -48,25 +48,31 @@ const SessionSelection = () => {
 
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
+    let unsubscribe: (() => void) | undefined;
 
-    async function setupListener() {
-      unlisten = await listen<string>("available", (event) => {
-        const newSessions = JSON.parse(event.payload).map((s: any) => ({
-          ...s,
-          id: BigInt(s.id)
-        }));
-        setSessions(newSessions);
-      });
-    }
-
-    setupListener();
-
-    apiClient.fetchSessions()
+    const project = localStorage.getItem("selectedProject");
+    apiClient.fetchSessions(project)
       .catch((e: Error) => enqueueSnackbar(`Error when fetching sessions: ${e.message}`, { variant: "error" }))
 
+    // Subscribe to session updates
+    apiClient
+      .onSessionsUpdate((newSessions) => {
+        setSessions(newSessions);
+      })
+      .then((unlistenFn) => {
+        unsubscribe = unlistenFn;
+      })
+      .catch((err) => {
+        enqueueSnackbar(
+          `Error subscribing to session updates: ${err.message}`,
+          {
+            variant: "error",
+          }
+        );
+      });
+
     return () => {
-      if (unlisten) unlisten();
+      if (unsubscribe) unsubscribe();
     };
   }, [apiClient]);
 

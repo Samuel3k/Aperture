@@ -3,6 +3,7 @@ use std::sync::Arc;
 use aperture_lib::DiscardResult;
 use tauri::Emitter;
 use tauri::Manager;
+use tauri_plugin_log::log::LevelFilter;
 use tracing::error;
 
 #[allow(unused_imports)]
@@ -27,7 +28,11 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_log::Builder::new().build())
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(LevelFilter::Debug)
+                .build(),
+        )
         .setup(move |app| {
             let core = Core::new(SpawnerObj::Tau(TauriSpawner));
             let mut rx = core.subscribe();

@@ -132,6 +132,8 @@ async fn main() -> anyhow::Result<()> {
                     } else if line.starts_with("cfg") {
                         info!("updating server config from {}", config_path.display());
                         server_cfg.update_from(&config_path).await.okay();
+                    } else if line.starts_with("catcfg") {
+                        info!("current config: {:?}", server_cfg.subscribe().borrow());
                     } else if line.starts_with("readb") {
                         let mut sh = session().write().await;
                         let path = sh.server_cfg.borrow().storage_path.clone();

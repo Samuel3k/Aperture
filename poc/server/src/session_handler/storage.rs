@@ -32,7 +32,9 @@ pub struct SessionStorage {
 
 impl SessionStorage {
     pub async fn from_file(file: &PathBuf) -> Result<Self> {
-        if let Some(parent) = file.parent() {
+        if !file.is_file()
+            && let Some(parent) = file.parent()
+        {
             tokio::fs::create_dir_all(parent).await.okay();
             tokio::fs::write(file, []).await.okay();
         }

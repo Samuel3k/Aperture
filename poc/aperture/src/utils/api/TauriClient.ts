@@ -54,13 +54,8 @@ export class TauriClient implements ApiClient {
     invoke("end_config_session");
   }
 
-  public async fetchSessions(project: string): Promise<Session[]> {
-    invoke("available_sessions", { project });
-    const unlisten = await listen("sessions", (event) => {
-      const update = JSON.parse(event.payload as string) as Session[];
-      callback(update);
-    });
-    return unlisten;
+  public async fetchSessions(project: string): Promise<void> {
+    return invoke("available_sessions", { project });
   }
 
   public async createSession(name: string, sessionConfig: string, project: string): Promise<void> {
@@ -75,6 +70,16 @@ export class TauriClient implements ApiClient {
 
   public async requestProjects(): Promise<void> {
     return invoke("request_projects");
+  }
+
+  public async onSessionsUpdate(
+    callback: (sessions: Session[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("sessions", (event) => {
+      const projects = JSON.parse(event.payload as string) as Session[];
+      callback(projects);
+    });
+    return unlisten;
   }
 
   public async onProjectsUpdate(

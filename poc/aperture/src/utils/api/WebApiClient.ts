@@ -33,7 +33,7 @@ export class WebApiClient implements ApiClient {
   public async commitConfig(): Promise<void> {}
   public endConfigSession(): void {}
 
-  public async fetchSessions(_project: bigint): Promise<Session[]> {
+  public async fetchSessions(_project: string): Promise<Session[]> {
     throw new Error("Not implemented");
   }
   public async createSession(_name: string, _config: string, _project: string): Promise<void> {
@@ -52,6 +52,11 @@ export class WebApiClient implements ApiClient {
   public async requestProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
+  ): Promise<() => void> {
+    return new Promise(() => {});
+  }
+  public async onSessionssUpdate(
+    _callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     return new Promise(() => {});
   }

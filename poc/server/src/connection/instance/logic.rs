@@ -69,12 +69,14 @@ impl ConnectionInstance {
     }
 
     pub async fn on_request_sessions(&mut self, project: ProjectId) -> Result<()> {
-        debug!(?self.client_id, "request_sessions");
+        debug!(?self.client_id, ?project, "request_sessions");
 
         let items = {
             let sh = session().read().await;
             sh.available_for(&self.user_id, project)
         };
+
+        info!("available sessions: {items:?}");
         self.send_json(&ServerToClient::AvailableSessions { items })
             .await
     }
@@ -430,6 +432,7 @@ impl ConnectionInstance {
             .filter(|v| v.owner == self.user_id || v.members.contains(&self.user_id))
             .cloned()
             .collect::<Vec<_>>();
+        info!("found projects: {projects:?}");
         self.send_json(&ServerToClient::AvailableProjects { items: projects })
             .await
             .okay();

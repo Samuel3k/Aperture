@@ -81,7 +81,7 @@ export class MockApiClient implements ApiClient {
     info("[MockApiClient] endConfigSession called");
   }
 
-  public async fetchSessions(project: bigint): Promise<Session[]> {
+  public async fetchSessions(project: string): Promise<Session[]> {
     console.log("[MockApiClient] fetchSessions called with:", project);
 
     const config = {
@@ -168,6 +168,13 @@ export class MockApiClient implements ApiClient {
 
     // Return an unsubscribe function
     return Promise.resolve(unlistenFn);
+  }
+
+  public async onSessionsUpdate(
+    callback: (sessions: Session[]) => void
+  ): Promise<() => void> {
+    console.log("[MockApiClient] onSessionsUpdate called.");
+    return Promise.resolve();
   }
 
   public async createProject(projectName: string): Promise<void> {

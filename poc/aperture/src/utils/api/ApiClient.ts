@@ -74,10 +74,10 @@ export interface ApiClient {
 
   /**
    * Fetch sessions from the server (for the current user)
-   * @param {bigint} project - Token representing the project
+   * @param {string} project - from which project to fetch sessions
    * @returns {Promise<Session[]>} - All the session for this project
    */
-  fetchSessions(): Promise<void>;
+  fetchSessions(project: string): Promise<void>;
 
   /**
    * Create session on server and connect to it
@@ -121,6 +121,15 @@ export interface ApiClient {
    */
   onProjectsUpdate(
     callback: (projects: Project[]) => void
+  ): Promise<() => void>;
+
+  /**
+   * When the client receives a message that the list of projects has been updated,
+   * call the provided callback with the new list of projects.
+   * @param callback - The function to call when projects are updated.
+   */
+  onSessionsUpdate(
+    callback: (projects: Session[]) => void
   ): Promise<() => void>;
 
   /**

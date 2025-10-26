@@ -72,6 +72,7 @@ export const LoginForm = () => {
       enqueueSnackbar("Connection successful!", { variant: "success" });
 
       await apiClient.login();
+      await apiClient.requestProjects();
       navigate("/select-project");
     } catch (err: any) {
       enqueueSnackbar(err.message || "Failed to login.", { variant: "error" });
