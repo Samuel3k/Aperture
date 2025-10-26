@@ -25,7 +25,7 @@ pub static CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
         let path = PathBuf::from_str(&std::env::var("HOME").expect("no home variable?"))
             .unwrap()
             .join(PathBuf::from_str(".config/aperture/").unwrap());
-        let file = path.join(PathBuf::from_str("config.toml").unwrap());
+        let file = path.join(PathBuf::from_str("server.toml").unwrap());
         std::fs::create_dir_all(path).expect("could not create .config directory");
         create_default_config_file::<ServerConfig>(&file)
             .expect("could not create default config!");

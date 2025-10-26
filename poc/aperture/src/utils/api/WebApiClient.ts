@@ -46,8 +46,9 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async createProject(_projectName: string): Promise<any> {}
-  public async deleteProject(_projectId: bigint): Promise<any> {}
+  public async createProject(_projectName: string): Promise<void> {}
+  public async deleteProject(_projectId: bigint): Promise<void> {}
+  
   public async executeCode(_filePath: string): Promise<void> {}
   public async onFileSystemUpdate(
     _callback: (files: FileSystemNode[]) => void

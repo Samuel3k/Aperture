@@ -49,7 +49,7 @@ export const LoginForm = () => {
         filters: [
           {
             name: "Config",
-            extensions: ["conf"],
+            extensions: ["toml"],
           },
         ],
       });

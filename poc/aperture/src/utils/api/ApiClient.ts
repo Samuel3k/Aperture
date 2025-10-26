@@ -99,13 +99,13 @@ export interface ApiClient {
    * Send a request to create a new project.
    * @param projectName - The name of the new project.
    */
-  createProject(projectName: string): Promise<any>;
+  createProject(projectName: string): Promise<void>;
 
   /**
    * Send a request to delete a project.
    * @param projectId - The id of the project.
    */
-  deleteProject(projectId: bigint): Promise<any>;
+  deleteProject(projectId: bigint): Promise<void>;
 
   /**
    * Executes the code in the specified file.
