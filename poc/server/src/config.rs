@@ -1,12 +1,15 @@
 //! declarative configuration, specifically for the server
 
 use core::default::Default;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::str::FromStr;
 
 use aperture_lib::config::AbstractConfig;
 use aperture_lib::config::Config;
 use aperture_lib::container_cfg::ServerContainerConfig;
+use aperture_lib::token::AuthToken;
+use aperture_lib::token::UserId;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -28,6 +31,8 @@ pub struct ServerConfig {
     pub storage_path: PathBuf,
     /// all the details about containers
     pub container_cfg: ServerContainerConfig,
+    #[serde(default)]
+    pub users: BTreeMap<UserId, AuthToken>,
 }
 
 impl AbstractConfig for ServerConfig {}
@@ -56,6 +61,7 @@ impl Default for ServerConfig {
                 allowed_env_keys: Default::default(),
                 startup_cmd: Default::default(),
             },
+            users: BTreeMap::from([("john_lennon".into(), AuthToken::from(9091971))]),
         }
     }
 }

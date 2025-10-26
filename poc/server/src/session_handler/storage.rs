@@ -9,17 +9,13 @@ use aperture_lib::DiscardResult;
 use aperture_lib::container_cfg::UserContainerConfig;
 use aperture_lib::projects::Project;
 use aperture_lib::session::SessionSummary;
-use aperture_lib::token::AuthToken;
 use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
-use aperture_lib::token::UserId;
 use serde::Deserialize;
 use serde::Serialize;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SessionStorage {
-    #[serde(default)]
-    pub users: BTreeMap<UserId, AuthToken>,
     #[serde(default)]
     pub projects: BTreeMap<ProjectId, Project>,
     #[serde(default)]
@@ -57,7 +53,6 @@ impl SessionStorage {
 
     pub async fn refresh_from_file(&mut self, from: &PathBuf) -> Result<()> {
         let new = Self::from_file(from).await?;
-        self.users = new.users;
         self.projects = new.projects;
         self.sessions = new.sessions;
         self.state = 0;
