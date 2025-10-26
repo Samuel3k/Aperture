@@ -17,6 +17,8 @@ import session.ErrorResponse
 import session.GenericResponse
 import session.Request
 import session.Response
+import session.ServerFSUpdate
+import session.ServerMessage
 import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
@@ -59,6 +61,8 @@ fun main() {
                             when (message) {
                                 is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
                                 is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
+                                is ServerMessage -> send(json.encodeToString<ServerMessage>(message))
+                                is ServerFSUpdate -> send(json.encodeToString<ServerFSUpdate>(message))
                             }
                         }
                     }
