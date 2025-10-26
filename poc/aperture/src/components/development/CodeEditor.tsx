@@ -1,6 +1,6 @@
 import { javascript } from "@codemirror/lang-javascript";
 import { Annotation, EditorState } from "@codemirror/state";
-import { EditorView, hoverTooltip, ViewUpdate } from "@codemirror/view";
+import { drawSelection, EditorView, hoverTooltip, ViewUpdate } from "@codemirror/view";
 import { useTheme } from "@mui/material";
 import CodeMirror from "@uiw/react-codemirror";
 import { enqueueSnackbar } from "notistack";
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
+import { dracula } from "@uiw/codemirror-theme-dracula";
 
 // Used to distinguish between user edits and remote updates
 const remoteAnnotation = Annotation.define<boolean>();
@@ -149,13 +150,10 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     () =>
       EditorView.theme({
         "&": {
-          fontSize: "16px",
+          fontSize: "12px",
           fontFamily: '"JetBrains Mono", monospace',
           height: "100%",
-          backgroundColor: theme.palette.background.paper,
-        },
-        ".cm-content": {
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.palette.background.paper + " !important",
           color: theme.palette.text.primary,
         },
         ".cm-gutters": {
@@ -166,6 +164,8 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
         },
         ".cm-gutterElement": {
           paddingLeft: "5px",
+          textAlign: "right",
+          fontWeight: "100",
         },
         ".cm-gutterElement:hover": {
           color: "#DDDDDD",
@@ -176,6 +176,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
         ".cm-activeLineGutter": {
           backgroundColor: "#2c2c2c",
           color: "white",
+          fontWeight: "bold",
         },
       }),
     [theme]
@@ -223,6 +224,8 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     javascript({ jsx: true }),
     EditorView.lineWrapping,
     hoverExtension,
+    dracula,
+    drawSelection(),
     editorTheme,
   ];
 
