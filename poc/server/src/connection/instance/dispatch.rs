@@ -42,6 +42,11 @@ impl ConnectionInstance {
                 Ok(())
             }
 
+            (ConnectionState::Authorised, DeleteProject { name }) => {
+                self.on_delete_project(name.clone()).await;
+                Ok(())
+            }
+
             (ConnectionState::Authorised, RequestProjects) => {
                 self.on_request_projects().await;
                 Ok(())

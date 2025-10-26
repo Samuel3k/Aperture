@@ -84,6 +84,7 @@ pub fn run() {
             commands::server_connection::create_project,
             commands::server_connection::create_issue,
             commands::server_connection::request_projects,
+            commands::server_connection::delete_project,
             commands::server_connection::exit,
             commands::session_connection::attach,
             commands::session_connection::detach,

@@ -335,6 +335,62 @@ impl ConnectionInstance {
         }
     }
 
+    pub async fn on_delete_project(&mut self, name: String) {
+        // checks:
+        // - project exists
+        // - user is owner
+
+        let (containers, orchestrator) = {
+            let mut sh = session().write().await;
+            let Some(info) = sh.storage.projects.get(&name) else {
+                self.send_json(&ServerToClient::Error {
+                    code: "PROJECT_NOT_FOUND".into(),
+                    message: format!("cannot delete project {name}, it doesnt exist"),
+                })
+                .await
+                .okay();
+                return;
+            };
+
+            if info.owner != self.user_id {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_PROJECT_ERR".into(),
+                    message: "permission denied".into(),
+                })
+                .await
+                .okay();
+                return;
+            }
+
+            let p = sh.storage.projects.remove(&name);
+            sh.storage.state = 1;
+
+            let sessions = p.map(|pp| pp.sessions).unwrap_or_default();
+
+            let containers = sessions
+                .iter()
+                .filter_map(|s| {
+                    sh.storage.sessions.remove(s);
+                    sh.live_instances.remove(s)
+                })
+                .collect::<Vec<_>>();
+
+            (containers, sh.orchestrator.clone())
+        };
+
+        for inst in containers {
+            if let Err(message) = orchestrator.delete_container(&inst.container.name).await
+            {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_SESSION_ERR".into(),
+                    message,
+                })
+                .await
+                .okay();
+            }
+        }
+    }
+
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
         let mut sh = session().write().await;
         if sh.storage.projects.contains_key(name) {
