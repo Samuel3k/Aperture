@@ -182,10 +182,6 @@ impl Core {
         .await;
     }
 
-    pub async fn available_sessions(&self) {
-        self.send(ClientToServer::RequestSessions).await;
-    }
-
     pub async fn create_session(
         &self,
         name: String,
@@ -259,15 +255,6 @@ impl Core {
         self.run_session.send(false).okay();
     }
 
-    pub async fn request_projects(&self) {
-        self.send(ClientToServer::RequestProjects).await;
-    }
-
-    pub async fn create_project(&self, name: String, members: Vec<String>) {
-        self.send(ClientToServer::CreateProject { name, members })
-            .await;
-    }
-
     pub async fn create_issue(
         &self,
         in_project: ProjectId,
@@ -284,16 +271,11 @@ impl Core {
         .await;
     }
 
-    pub async fn delete_session(&self, session_id: SessionId) {
-        self.send(ClientToServer::DeleteSession { session_id })
-            .await;
-    }
-
     pub fn shutdown(&self) {
         self.shutdown.send(true).okay();
     }
 
-    async fn send(&self, msg: ClientToServer) {
+    pub async fn send(&self, msg: ClientToServer) {
         self.server_outbound_tx.send(msg).await.okay();
     }
 }

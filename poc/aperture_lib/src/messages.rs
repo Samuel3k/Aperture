@@ -50,6 +50,9 @@ pub enum ClientToServer {
         members: Vec<UserId>,
     },
 
+    #[serde(rename = "delete_project")]
+    DeleteProject { name: ProjectId },
+
     #[serde(rename = "create_issue")]
     CreateIssue {
         in_project: ProjectId,
