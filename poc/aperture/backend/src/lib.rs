@@ -42,18 +42,16 @@ pub fn run() {
                             app_handle.emit("error", format!("{c}:{m}")).okay();
                         }
                         Event::AvailableSessions(sessions) => {
-                            let Ok(sessions_str) = serde_json::to_string(&sessions) else {
-                                error!("catastrophic serde error: sessions arent serialiseable???");
-                                std::process::exit(6942);
-                            };
-                            app_handle.emit("sessions", sessions_str).okay();
+                            let res = catastrophic_unwrap(serde_json::to_string(&sessions));
+                            app_handle.emit("sessions", res).okay();
                         }
                         Event::AvailableProjects(projects) => {
-                            let Ok(projects_str) = serde_json::to_string(&projects) else {
-                                error!("catastrophic serde error: projects arent serialiseable???");
-                                std::process::exit(6942);
-                            };
-                            app_handle.emit("projects", projects_str).okay();
+                            let res = catastrophic_unwrap(serde_json::to_string(&projects));
+                            app_handle.emit("projects", res).okay();
+                        }
+                        Event::FsUpdate(tree) => {
+                            let res = catastrophic_unwrap(serde_json::to_string(&tree));
+                            app_handle.emit("update_filesystem", res).okay();
                         }
                         _ => {}
                     }
@@ -64,7 +62,7 @@ pub fn run() {
         })
         .on_window_event(|w, e| {
             if let tauri::WindowEvent::CloseRequested { .. } = e {
-               w.state::<AppState>().core.shutdown();
+                w.state::<AppState>().core.shutdown();
             }
         })
         .plugin(tauri_plugin_opener::init())
@@ -98,4 +96,19 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// some errors are worse than others
+///
+/// this will probably never fail,
+/// but if it does,
+/// we *have* to know so we can debug it!
+fn catastrophic_unwrap<T, E: std::fmt::Debug>(res: Result<T, E>) -> T {
+    match res {
+        Ok(t) => t,
+        Err(e) => {
+            error!("catastrophic serde error: {e:?}");
+            std::process::exit(6942);
+        }
+    }
 }

@@ -16,7 +16,6 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     @Serializable
     internal data class FileSystemNode(
         val path: String,
-        val name: String,
         val type: String,
         val children: List<FileSystemNode>?
     )
@@ -27,20 +26,18 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
 
         return if (root.isDirectory) {
             val childNodes = root.listFiles()
-                ?.sortedBy { it.name }
+                ?.sortedBy { it.path }
                 ?.map { buildTree(it) }
                 ?.toList()
 
             FileSystemNode(
                 path = absPath,
-                name = root.name,
                 type = nodeType,
                 children = childNodes
             )
         } else {
             FileSystemNode(
                 path = absPath,
-                name = root.name,
                 type = nodeType,
                 children = null
             )
@@ -73,14 +70,14 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 is CreateFileRequest -> with(request) {
                     println("creating file")
                     if (virtual) {
-                        createVirtualFile("$path/$name", initContent)
+                        createVirtualFile(path, initContent)
                         println("Virtual file created")
                         println("Existing files")
                         openedFiles.forEach { println("${it.key}: ${it.value.path}") }
                         return GenericResponse(seq, "Virtual file created")
                     }
 
-                    val response = if (createFsFile(path, name, initContent)) "File created" else "File already exists"
+                    val response = if (createFsFile(path, initContent)) "File created" else "File already exists"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
@@ -97,7 +94,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is CreateDirRequest -> with(request) {
                     println("creating directory")
-                    val resp = if (createDir(path, name)) "successful creation" else "dir exists"
+                    val resp = if (createDir(path)) "successful creation" else "dir exists"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
@@ -112,7 +109,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is DeleteFileRequest -> with(request) {
                     println("deleting file")
-                    val resp = if (deleteFile(path, name)) "successful deletion" else "didn't work"
+                    val resp = if (deleteFile(path)) "successful deletion" else "didn't work"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
@@ -152,11 +149,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         }
     }
 
-    private fun deleteFile(path: String, name: String): Boolean {
+    private fun deleteFile(path: String): Boolean {
         // guess what will happen if path and name are blank and you dont do this check
-        if (path.isBlank() && name.isBlank()) return false
-        val pathname = if (path.isBlank()) name else "$path/$name"
-        val file = File(pathname)
+        if (path.isBlank()) return false
+        val file = File(path)
 
         if (!file.exists()) return false
 
@@ -200,26 +196,21 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     /**
      * Created files will be immediately loaded in active files.
      */
-    suspend fun createFsFile(path: String, name: String, initContent: String? = null): Boolean {
-        val pathname = if (path.isBlank()) name else "$path/$name"
-
-        val file = File("$BASE_FOLDER/$pathname")
+    suspend fun createFsFile(path: String, initContent: String? = null): Boolean {
+        val file = File("$BASE_FOLDER/$path")
         val success = file.createNewFile()
 
         if (success) {
             if (initContent != null) file.writeText(initContent)
-            openFsFile(pathname)
+            openFsFile(path)
         }
 
         return success
     }
 
-    fun createDir(path: String, name: String): Boolean {
-        val file = if (path.isBlank()) {
-            File("./$name")
-        } else {
-            File("$path/$name")
-        }
+    fun createDir(path: String): Boolean {
+        if (path.isBlank()) return false
+        val file = File(path)
 
         if (file.exists()) return false
 

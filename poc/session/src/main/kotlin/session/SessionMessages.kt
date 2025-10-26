@@ -84,8 +84,7 @@ internal data class RemoveFromFile(
 @Serializable
 internal data class CreateFileRequest(
     override val seq: Int,
-    val path: String = "",
-    val name: String,
+    val path: String,
     val initContent: String,
     val virtual: Boolean = false
 ) : FileRequest
@@ -94,16 +93,14 @@ internal data class CreateFileRequest(
 @Serializable
 internal data class CreateDirRequest(
     override val seq: Int,
-    val path: String = "",
-    val name: String,
+    val path: String,
 ) : FileRequest
 
 @SerialName("file.delete")
 @Serializable
 internal data class DeleteFileRequest(
     override val seq: Int,
-    val path: String = "",
-    val name: String,
+    val path: String,
 ) : FileRequest
 
 @SerialName("file.system.sync")

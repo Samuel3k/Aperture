@@ -8,6 +8,7 @@ use aperture_lib::messages::ServerToClient;
 use aperture_lib::projects::Project;
 use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
+use aperture_lib::session::FsNode;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
 use aperture_lib::token::ProjectId;
@@ -49,6 +50,7 @@ pub enum Event {
     Authorised,
     Unauthorised,
     SessionGeneric(SessionToClient),
+    FsUpdate(FsNode),
     _Other,
 }
 
