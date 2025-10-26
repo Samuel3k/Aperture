@@ -21,6 +21,9 @@ export class WebApiClient implements ApiClient {
   public async connect(): Promise<void> {}
   public async login(): Promise<void> {}
   public async logout(): Promise<void> {}
+  public async detectConfig(): Promise<string> {
+    throw new Error("Not implemented");
+  }
 
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
@@ -28,7 +31,7 @@ export class WebApiClient implements ApiClient {
   public async createDefaultConfig(_filePath: string): Promise<void> {}
   public async updateConfigString(_content: string): Promise<void> {}
   public async validateConfig(): Promise<void> {}
-    public async commitConfig(): Promise<void> {}
+  public async commitConfig(): Promise<void> {}
   public endConfigSession(): void {}
 
   public async fetchSessions(_project: bigint): Promise<Session[]> {
@@ -38,9 +41,7 @@ export class WebApiClient implements ApiClient {
     throw new Error("Not implemented");
   }
 
-  public async requestsProjects(): Promise<void> {
-      return invoke("request_projects");
-    }
+  public async requestsProjects(): Promise<void> {}
   public async onProjectsUpdate(
     _callback: (projects: Project[]) => void
   ): Promise<() => void> {
@@ -60,20 +61,21 @@ export class WebApiClient implements ApiClient {
     _type: "file" | "directory"
   ): Promise<void> {}
   public async deleteFileSystemNode(_path: string): Promise<void> {}
-  public async openFile(path: string): Promise<string> {
-    return Promise.resolve(path);
-  }
+  public async openFile(_path: string): Promise<void> {}
   public async closeFile(_path: string): Promise<void> {}
+  public async syncFile(_path: string): Promise<string> {
+    return Promise.resolve("");
+  }
+
   public async updateFileContent(_update: FileUpdatePayload): Promise<void> {}
   public async onFileUpdate(
     _callback: (update: FileUpdatePayload) => void
   ): Promise<() => void> {
     return Promise.resolve(() => {});
   }
-  public async hoverWord(_hoveredWord: string): Promise<string> {
+  public async hoverWord(_path: string, _hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
-  
 }
 
 // TODO: Update types for responses.

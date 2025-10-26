@@ -2,7 +2,7 @@ import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 import { open } from "@tauri-apps/plugin-dialog";
 import { motion } from "framer-motion";
 import { useSnackbar } from "notistack";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AuthLayout } from "../components/layouts/AuthLayout";
@@ -41,6 +41,8 @@ export const LoginForm = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
 
+  console.log(selectedFile);
+
   const handleSelectFile = async () => {
     try {
       const filePath = await open({
@@ -77,6 +79,17 @@ export const LoginForm = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const detectConfig = async () => {
+      const detectedFilePath = await apiClient.detectConfig();
+      if (detectedFilePath) {
+        setSelectedFile(detectedFilePath);
+      }
+    };
+
+    detectConfig();
+  }, []);
 
   return (
     <Box
@@ -137,7 +150,12 @@ export const LoginForm = () => {
         >
           Select Config File
         </Button>
-        {selectedFile && <Chip label={getFileName(selectedFile)} onDelete={() => setSelectedFile(null)} />}
+        {selectedFile && (
+          <Chip
+            label={getFileName(selectedFile)}
+            onDelete={() => setSelectedFile(null)}
+          />
+        )}
       </Stack>
 
       <motion.div variants={itemVariants} style={{ width: "100%" }}>

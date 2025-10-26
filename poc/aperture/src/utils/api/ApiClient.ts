@@ -19,7 +19,7 @@ export interface ApiClient {
 
   /**
    * Authenticates a user with the server using their credentials.
-   * @returns {Promise<void>}A promise that resolves when the user is successfully authenticated.
+   * @returns {Promise<void>} A promise that resolves when the user is successfully authenticated.
    */
   login(): Promise<void>;
 
@@ -28,6 +28,12 @@ export interface ApiClient {
    * @returns {Promise<void>} A promise that resolves when the user is successfully logged out.
    */
   logout(): Promise<void>;
+
+  /**
+   * Sends a request to check if a config file was automatically detected.
+   * @returns {Promise<string>} - The path for the detected config file.
+   */
+  detectConfig(): Promise<string>;
 
   /**
    * Retrieve client config and start a config editing session
@@ -80,13 +86,6 @@ export interface ApiClient {
    */
   createSession(session: SessionConfig): Promise<void>;
 
-  /** Send a request for a hoevered word.
-   * @param hoveredWord - The word that was hovered.
-   * @returns - Promise that resolves in success or in error if LSP handled the request
-   */
-  hoverWord(hoveredWord: string): Promise<string>;
-
-  
   /** Initiate a request for the available projects.
    * @returns - Always resolves in succecss.
    */
@@ -137,22 +136,28 @@ export interface ApiClient {
 
   /**
    * Deletes a file or directory at the specified path.
-   * @param path - The full path of the node to delete.
+   * @param name - The name of the file or directory.
    */
   deleteFileSystemNode(path: string): Promise<void>;
 
   /**
-   * Notifies the backend to load a file into memory and returns its content.
+   * Notifies the backend to load a file into memory.
    * @param path - The full path of the file to open.
-   * @returns The full content of the file.
    */
-  openFile(path: string): Promise<string>;
+  openFile(path: string): Promise<void>;
 
   /**
    * Notifies the backend that a file is no longer active.
    * @param path - The full path of the file to close.
    */
   closeFile(path: string): Promise<void>;
+
+  /**
+   * Fetches the content of a file.
+   * @param path - The full path of the file.
+   * @returns The full content of the file.
+   */
+  syncFile(path: string): Promise<string>;
 
   /**
    * Sends an incremental update for a file's content to the backend.
@@ -168,6 +173,13 @@ export interface ApiClient {
   onFileUpdate(
     callback: (update: FileUpdatePayload) => void
   ): Promise<() => void>;
+
+  /** Send a request for a hoevered word.
+   * @param path - the active file.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(path: string, hoveredWord: string): Promise<string>;
 }
 
 //TODO: Update types for responses

@@ -49,7 +49,6 @@ pub enum ClientToSession {
     FileCreate {
         seq: SerialId,
         path: String,
-        name: String,
         #[serde(rename = "initContent")]
         init_content: String,
         #[serde(rename = "virtual")]

@@ -19,18 +19,23 @@ export class MockApiClient implements ApiClient {
   }
 
   public async connect(): Promise<void> {
-    console.log("[MockApiClient] connect called.",);
+    console.log("[MockApiClient] connect called.");
     return Promise.resolve();
   }
 
   public async login(): Promise<void> {
-    console.log("[MockApiClient] login called.",);
+    console.log("[MockApiClient] login called.");
     return Promise.resolve();
   }
 
   public async logout(): Promise<void> {
     console.log("[MockApiClient] logout called");
     return Promise.resolve();
+  }
+
+  public async detectConfig(): Promise<string> {
+    console.log("[MockApiClient] detectConfig");
+    return Promise.resolve("this/is/my/config.toml");
   }
 
   public async readConfig(fileName: string): Promise<string> {
@@ -103,11 +108,6 @@ export class MockApiClient implements ApiClient {
   public async createSession(session: SessionConfig): Promise<void> {
     console.log("[MockApiClient] createSession called with:", session);
     return Promise.resolve();
-  }
-
-  public async hoverWord(hoveredWord: string): Promise<string> {
-    console.log("[MockApiClient] hoverWord called with:", hoveredWord);
-    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
   }
 
   public async requestsProjects(): Promise<void> {
@@ -206,14 +206,19 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async openFile(path: string): Promise<string> {
+  public async openFile(path: string): Promise<void> {
     console.log(`[MockApiClient] Simulating opening file: ${path}`);
-    return Promise.resolve("function hello() {\n  console.log('world');\n}");
+    return Promise.resolve();
   }
 
   public async closeFile(path: string): Promise<void> {
     console.log(`[MockApiClient] Simulating closing file: ${path}`);
     return Promise.resolve();
+  }
+
+  public async syncFile(path: string): Promise<string> {
+    console.log(`[MockApiClient] Simulating syncing file: ${path}`);
+    return Promise.resolve("function hello() {\n  console.log('world');\n}");
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {
@@ -228,10 +233,10 @@ export class MockApiClient implements ApiClient {
 
     const timeoutId = setTimeout(() => {
       const mockUpdate: FileUpdatePayload = {
-        type: 'add',
+        type: "add",
         path: "README.md",
         offset: 21,
-        content: "\n  // This is a remote update!\n"
+        content: "\n  // This is a remote update!\n",
       };
       console.log("[MockApiClient] Simulating remote file update:", mockUpdate);
       callback(mockUpdate);
@@ -245,4 +250,8 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(unlistenFn);
   }
 
+  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
+    console.log("[MockApiClient] hoverWord called with:", path, hoveredWord);
+    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  }
 }

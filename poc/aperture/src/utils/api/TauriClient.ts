@@ -27,6 +27,10 @@ export class TauriClient implements ApiClient {
     return invoke("disconnect");
   }
 
+  public async detectConfig(): Promise<string> {
+    return invoke("detected_config");
+  }
+
   public async readConfig(fileName: string): Promise<string> {
     return invoke("open_config", { configPath: fileName });
   }
@@ -56,10 +60,6 @@ export class TauriClient implements ApiClient {
   }
   public async createSession(_session: SessionConfig): Promise<void> {
     throw new Error("Not implemented");
-  }
-
-  public async hoverWord(hoveredWord: string): Promise<string> {
-    return invoke("handle_hover", { hoveredWord });
   }
 
   public async requestsProjects(): Promise<void> {
@@ -103,20 +103,27 @@ export class TauriClient implements ApiClient {
     path: string,
     type: "file" | "directory"
   ): Promise<void> {
-    await invoke("create_fs_node", { path, nodeType: type });
+    if (type === "file") {
+      await invoke("file_create", { path: path, init_content: "" });
+    } else {
+      await invoke("folder_create", { path: path });
+    }
   }
 
   public async deleteFileSystemNode(path: string): Promise<void> {
-    await invoke("delete_fs_node", { path });
+    await invoke("file_delete", { path: path });
   }
 
-  public async openFile(path: string): Promise<string> {
-    const content = await invoke<string>("file_open", { path });
-    return content;
+  public async openFile(path: string): Promise<void> {
+    await invoke<string>("file_open", { path: path });
   }
 
   public async closeFile(path: string): Promise<void> {
-    await invoke("file_close", { path });
+    await invoke("file_close", { path: path });
+  }
+
+  public async syncFile(path: string): Promise<string> {
+    return await invoke("file_sync", { path: path });
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {
@@ -129,8 +136,8 @@ export class TauriClient implements ApiClient {
     } else {
       await invoke("file_remove", {
         path: update.path,
-        startOffset: update.startOffset,
-        endOffset: update.endOffset,
+        start_offset: update.startOffset,
+        end_offset: update.endOffset,
       });
     }
   }
@@ -143,6 +150,10 @@ export class TauriClient implements ApiClient {
       callback(update);
     });
     return unlisten;
+  }
+
+  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
+    return invoke("lsp_definition", { var_name: hoveredWord, path: path });
   }
 }
 

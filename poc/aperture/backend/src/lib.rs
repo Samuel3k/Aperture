@@ -86,13 +86,15 @@ pub fn run() {
             commands::server_connection::exit,
             commands::session_connection::attach,
             commands::session_connection::detach,
-            commands::session_connection::lsp_definition,
-            commands::session_connection::file_add,
-            commands::session_connection::file_remove,
+            commands::session_connection::folder_create,
             commands::session_connection::file_create,
+            commands::session_connection::file_delete,
             commands::session_connection::file_open,
             commands::session_connection::file_close,
             commands::session_connection::file_sync,
+            commands::session_connection::lsp_definition,
+            commands::session_connection::file_add,
+            commands::session_connection::file_remove,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
