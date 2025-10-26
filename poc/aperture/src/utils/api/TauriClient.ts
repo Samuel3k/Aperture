@@ -27,10 +27,6 @@ export class TauriClient implements ApiClient {
     return invoke("exit");
   }
 
-  public async register(email: string, password: string): Promise<any> {
-    return invoke("register", { email, password });
-  }
-
   public async commitConfig(): Promise<any> {
     return invoke("commit_config");
   }
@@ -39,11 +35,11 @@ export class TauriClient implements ApiClient {
     return invoke("open_config", { configPath: fileName });
   }
 
-  public async updateConfigString(content: string): Promise<any> {
+  public async updateConfigString(content: string): Promise<void> {
     return invoke("update_config_string", { newString: content });
   }
 
-  public async validateConfig(): Promise<any> {
+  public async validateConfig(): Promise<void> {
     return invoke("validate_config");
   }
 

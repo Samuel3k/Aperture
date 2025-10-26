@@ -33,14 +33,6 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async register(email: string, password: string): Promise<any> {
-    console.log("[MockApiClient] register called with:", { email, password });
-    return Promise.resolve({
-      success: true,
-      message: "Mock registration successful",
-    });
-  }
-
   public async commitConfig(): Promise<any> {
     console.log("[MockApiClient] commitConfig called");
     return Promise.resolve();
