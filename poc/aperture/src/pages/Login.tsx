@@ -1,7 +1,7 @@
-import { Alert, Box, Button, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { AuthLayout } from "../components/layouts/AuthLayout";
 import TriangleAIcon from "../components/miscellaneous/TriangleLogo";
@@ -33,10 +33,6 @@ const itemVariants = {
 export const LoginForm = () => {
   const navigate = useNavigate();
 
-  // --- State Management ---
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
   // --- UI States ---
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,8 +44,7 @@ export const LoginForm = () => {
     setError(null);
 
     try {
-      await apiClient.login(email, password);
-      localStorage.setItem("user_email", email);
+      // await apiClient.login(email, password);
       navigate("/select-project");
     } catch (err: any) {
       setError(
@@ -57,12 +52,6 @@ export const LoginForm = () => {
       );
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleKeyPress = (event: React.KeyboardEvent) => {
-    if (event.key === "Enter") {
-      handleLogin();
     }
   };
 
@@ -124,38 +113,6 @@ export const LoginForm = () => {
       )}
 
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
-        <TextField
-          label="Email"
-          variant="outlined"
-          fullWidth
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={loading}
-          slotProps={{
-            htmlInput: {
-              "data-testid": "email-input",
-            },
-          }}
-        />
-      </motion.div>
-      <motion.div variants={itemVariants} style={{ width: "100%" }}>
-        <TextField
-          label="Password"
-          type="password"
-          variant="outlined"
-          fullWidth
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={handleKeyPress}
-          disabled={loading}
-          slotProps={{
-            htmlInput: {
-              "data-testid": "password-input",
-            },
-          }}
-        />
-      </motion.div>
-      <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <Button
           data-testid="login-button"
           variant="contained"
@@ -166,18 +123,6 @@ export const LoginForm = () => {
         >
           {loading ? "Logging in..." : "Login"}
         </Button>
-      </motion.div>
-      <motion.div variants={itemVariants}>
-        <Typography variant="body2" sx={{ color: "white" }}>
-          Don't have an account?{" "}
-          <Link
-            data-testid="register-link"
-            to="/register"
-            style={{ color: "#90caf9", textDecoration: "underline" }}
-          >
-            Register
-          </Link>
-        </Typography>
       </motion.div>
       <motion.div variants={itemVariants}>
         <Button
