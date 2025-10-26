@@ -10,6 +10,19 @@ use crate::core::config_edit::ConfigEditSession;
 use crate::AppState;
 
 #[tauri::command(async)]
+pub async fn detected_config(state: State<'_, AppState>) -> Result<String, ()> {
+    state
+        .core
+        .state
+        .read()
+        .await
+        .config_path
+        .as_ref()
+        .map(|p| p.display().to_string())
+        .ok_or(())
+}
+
+#[tauri::command(async)]
 pub async fn create_default_config(config_path: PathBuf) -> Result<(), String> {
     let default_config = ClientConfig::default();
     let config_str = Config::format_string(&default_config).unwrap();
@@ -76,12 +89,18 @@ pub async fn validate_config(state: State<'_, AppState>) -> Result<(), String> {
 #[tauri::command(async)]
 pub async fn commit_config(state: State<'_, AppState>) -> Result<(), String> {
     let mut edit_state = state.core.state.write().await;
-    match &mut edit_state.config_edit_session {
-        Some(session) => {
-            session.commit().map_err(|e| e.to_string())?;
-            Ok(())
-        }
-        None => Err("you're not editing anything".to_string()),
+    if edit_state.config_edit_session.is_some() {
+        let (new_conf, at_path) = edit_state
+            .config_edit_session
+            .as_mut()
+            .unwrap()
+            .commit()
+            .map_err(|e| e.to_string())?;
+        edit_state.config = new_conf;
+        edit_state.config_path = Some(at_path);
+        Ok(())
+    } else {
+        Err("you're not editing anything".to_string())
     }
 }
 

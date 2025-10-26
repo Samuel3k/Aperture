@@ -69,6 +69,7 @@ pub fn run() {
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            commands::config::detected_config,
             commands::config::create_default_config,
             commands::config::open_config,
             commands::config::update_config_string,
