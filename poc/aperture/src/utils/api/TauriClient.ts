@@ -70,7 +70,6 @@ export class TauriClient implements ApiClient {
     callback: (projects: Project[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("projects", (event) => {
-      console.log(event.payload);
       const projects = JSON.parse(event.payload as string) as Project[];
       callback(projects);
     });
@@ -93,7 +92,7 @@ export class TauriClient implements ApiClient {
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_filesystem", (event) => {
-      const files = event.payload as FileSystemNode[];
+      const files = JSON.parse(event.payload as string) as FileSystemNode[];
       callback(files);
     });
     return unlisten;
@@ -146,7 +145,7 @@ export class TauriClient implements ApiClient {
     callback: (update: FileUpdatePayload) => void
   ): Promise<() => void> {
     const unlisten = await listen("update_file", (event) => {
-      const update = event.payload as FileUpdatePayload;
+      const update = JSON.parse(event.payload as string) as FileUpdatePayload;
       callback(update);
     });
     return unlisten;
