@@ -28,7 +28,7 @@ pub async fn run(server_config: Receiver<ServerConfig>) -> Result<()> {
         .map_err(|e| anyhow!("failed to bind {}: {}", addr, e))?;
 
     info!(
-        "connectd listening on ws://{}/{}",
+        "connectd listening on ws://{}{}",
         addr,
         server_config.borrow().path
     );

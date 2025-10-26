@@ -13,6 +13,8 @@ function ClientConfigEdit() {
 
   const [content, setContent] = useState<string>("");
   const [configPath, setConfigPath] = useState<string>("");
+  const [saved, setSaved] = useState<boolean>(true);
+  const [isValid, setIsValid] = useState<boolean>(true);
 
   return (
     <Box
@@ -51,11 +53,21 @@ function ClientConfigEdit() {
             setContent(newContent);
             apiClient.updateConfigString(newContent).catch((e) => error(e));
           }}
-          save={apiClient.commitConfig}
+          saved={saved}
+          setSaved={setSaved}
+          isValid={isValid}
+          setIsValid={setIsValid}
           validate={apiClient.validateConfig}
         />
       </Box>
-      <Box sx={{ height: "20%", flexGrow: 1, marginTop: "16px" }}>
+      <Box sx={{ flexGrow: 1, marginTop: "16px", display: "flex", flexDirection: "row", gap: "16px", alignItems: "center", }}>
+      <Button
+        onClick={handleSave}
+        disabled={saved || !isValid}
+        variant="contained"
+      >
+        Save
+      </Button>
         <Button
           onClick={() => {
             apiClient.endConfigSession();
@@ -73,7 +85,7 @@ function ClientConfigEdit() {
     const file = await open({
       multiple: false,
       directory: false,
-      extensions: ["conf"],
+      extensions: ["toml"],
     });
     if (file) {
       setConfigPath(file);
@@ -83,11 +95,11 @@ function ClientConfigEdit() {
 
   async function handleCreateDefault() {
     const path = await save({
-      defaultPath: "default.conf",
+      defaultPath: "client.toml",
       filters: [
         {
-          name: "Config file",
-          extensions: ["conf", "toml", ""],
+          name: "Config",
+          extensions: ["toml", ""],
         },
       ],
     });
@@ -124,6 +136,16 @@ function ClientConfigEdit() {
         enqueueSnackbar("Error creating default config: " + e, {
           variant: "error",
         });
+      });
+  }
+  function handleSave(): void {
+    apiClient.commitConfig()
+      .then(() => {
+        enqueueSnackbar("Saved successfully", { variant: "success" });
+        setSaved(true);
+      })
+      .catch((e) => {
+        enqueueSnackbar(`Error saving config: ${e.toString()}`, { variant: "error"});
       });
   }
 }

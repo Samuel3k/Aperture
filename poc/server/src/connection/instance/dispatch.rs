@@ -20,8 +20,8 @@ impl ConnectionInstance {
                 self.on_authenticate(user_id, access).await
             }
 
-            (ConnectionState::Authorised, RequestSessions) => {
-                self.on_request_sessions().await
+            (ConnectionState::Authorised, RequestSessions { project }) => {
+                self.on_request_sessions(project.clone()).await
             }
 
             (
@@ -39,6 +39,11 @@ impl ConnectionInstance {
 
             (ConnectionState::Authorised, DeleteSession { session_id }) => {
                 self.on_delete_sesh(*session_id).await;
+                Ok(())
+            }
+
+            (ConnectionState::Authorised, DeleteProject { name }) => {
+                self.on_delete_project(name.clone()).await;
                 Ok(())
             }
 

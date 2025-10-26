@@ -12,7 +12,6 @@ import ProjectLayout from "./pages/pm/ProjectLayout";
 import ProjectManagement from "./pages/pm/ProjectManagement";
 import ProjectMembers from "./pages/pm/ProjectMembers";
 import ProjectSettings from "./pages/pm/ProjectSettings";
-import Register from "./pages/Register";
 import ProjectSelection from "./pages/select-project/ProjectSelection";
 import SessionSelection from "./pages/select-session/SessionSelection";
 import ViewSelection from "./pages/select-view/ViewSelection";
@@ -27,7 +26,7 @@ function App() {
   return (
     <BrowserRouter>
       <SnackbarProvider
-        action={(snackbarKey) => (
+        action={(snackbarKey: any) => (
           <SnackbarCloseButton snackbarKey={snackbarKey} />
         )}
       />
@@ -35,7 +34,6 @@ function App() {
         <CssBaseline />
         <Routes>
           <Route path="/" element={<Login />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/select-project" element={<ProjectSelection />} />
           <Route path="/select-view" element={<ViewSelection />} />
           <Route path="/select-session" element={<SessionSelection />} />

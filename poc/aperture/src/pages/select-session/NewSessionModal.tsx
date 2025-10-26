@@ -5,7 +5,8 @@ import { useState } from "react";
 
 import { ConfigEditor } from "../../components/development/config/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { SessionConfig } from "../../types/Session";
+import { useNavigate } from "react-router";
+import { enqueueSnackbar } from "notistack";
 
 type NewSessionModalProps = {
   modalOpen: boolean;
@@ -15,14 +16,11 @@ type NewSessionModalProps = {
 const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   const [sessionName, setSessionName] = useState("");
   const [configContent, setConfigContent] = useState("");
-  const [maxMemory, setMaxMemory] = useState("");
-  const [imageName, setImageName] = useState("");
+  const navigate = useNavigate();
 
   function clearContents() {
     setSessionName("");
     setConfigContent("");
-    setMaxMemory("");
-    setImageName("");
   }
 
   function closeModal(): void {
@@ -71,7 +69,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
             }}
           >
             <Box sx={{ display: "flex", flexDirection: "row", gap: "20px" }}>
-              <Typography variant="h6">Nix configuration</Typography>
+              <Typography variant="h6">Session configuration</Typography>
               <Button onClick={handlePickFile} variant="contained">
                 Load config from file
               </Button>
@@ -80,17 +78,22 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
             <ConfigEditor
               content={configContent}
               setContent={(x: string) => new Promise(() => setConfigContent(x))}
-              save={save}
-              validate={validateNix}
               trackChanges={false}
             ></ConfigEditor>
+            <Button
+              onClick={handleSave}
+              variant="contained"
+              sx={{ mt: 1, alignSelf: "flex-start" }}
+            >
+              Save
+            </Button>
             <Button
               onClick={closeModal}
               variant="contained"
               sx={{ alignSelf: "flex-start" }}
               color="error"
             >
-              Close without saving
+              Cancel
             </Button>
           </Box>
           <Box
@@ -104,21 +107,14 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
           >
             <TextField
               label="Session name"
-              content={sessionName}
+              value={sessionName}
               onChange={(event) => setSessionName(event.target.value)}
-            ></TextField>
-            <TextField
-              label="Max memory usage (MiB)"
-              type="number"
-              placeholder="9999"
-              content={maxMemory}
-              onChange={(event) => setMaxMemory(event.target.value)}
-            ></TextField>
-            <TextField
-              label="Base image"
-              placeholder="ubuntu:latest"
-              content={imageName}
-              onChange={(event) => setImageName(event.target.value)}
+              aria-label="config-name-input"
+              slotProps={{
+                htmlInput: {
+                  "data-testid": "config-name-input",
+                },
+              }}
             ></TextField>
           </Box>
         </Box>
@@ -126,35 +122,21 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
     </Modal>
   );
 
-  function validateNix(): Promise<void> {
-    return new Promise(() => {}); //TODO
-  }
-
-  function save(): Promise<void> {
-    closeModal(); //todo: only close if successful
-    const s: SessionConfig = {
-      name: sessionName,
-      maxRam: parseInt(maxMemory, 10), //unsafe
-      owner: 0n, //todo
-      image: imageName,
-    };
-    return apiClient.createSession(s);
+  async function handleSave() {
+    // TODO: make sure this works
+    const project = localStorage.getItem("selectedProject");
+    apiClient.createSession(sessionName, configContent, project)
+      .then(() => {
+        closeModal();
+        navigate("/select-view");
+      })
+      .catch((e: Error) => enqueueSnackbar(`Error creating session: ${e.message}`, {variant: "error"}))
   }
 
   async function handlePickFile() {
     const file = await open({
       multiple: false,
       directory: false,
-      filters: [
-        {
-          name: "Nix Config files",
-          extensions: ["nix"],
-        },
-        {
-          name: "All files",
-          extensions: ["*"],
-        },
-      ],
     });
     if (typeof file == "string") {
       const text = await readTextFile(file);
