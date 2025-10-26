@@ -55,17 +55,17 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(FileAppendUpdate(seq, content, offset))))
                     }
-                    return GenericResponse(request.seq, activeFile.content)
+                    return FileAppendUpdate(seq, content, offset)
                 }
                 is RemoveFromFile -> with(request) {
                     val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(GenericResponse(-1, activeFile.content))))
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(FileDeleteUpdate(seq, startOffset, endOffset))))
                     }
-                    return GenericResponse(request.seq, "Text range [$startOffset, $endOffset] removed")
+                    return FileDeleteUpdate(seq, startOffset, endOffset)
                 }
                 is CreateFileRequest -> with(request) {
                     println("creating file")

@@ -181,3 +181,23 @@ internal data class ServerFSUpdate(
 ) : Response {
     val t = "server.file_structure_update"
 }
+
+@SerialName("file.update.append")
+@Serializable
+internal data class FileAppendUpdate(
+    val seq: Int,
+    val content: String,
+    val position: Int
+) : Response {
+    val t = "file.update.append"
+}
+
+@SerialName("file.update.delete")
+@Serializable
+internal data class FileDeleteUpdate(
+    val seq: Int,
+    val start: Int,
+    val end: Int
+) : Response {
+    val t = "file.update.delete"
+}
