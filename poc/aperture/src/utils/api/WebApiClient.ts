@@ -31,7 +31,7 @@ export class WebApiClient implements ApiClient {
   public async createDefaultConfig(_filePath: string): Promise<void> {}
   public async updateConfigString(_content: string): Promise<void> {}
   public async validateConfig(): Promise<void> {}
-    public async commitConfig(): Promise<void> {}
+  public async commitConfig(): Promise<void> {}
   public endConfigSession(): void {}
 
   public async fetchSessions(_project: bigint): Promise<Session[]> {
@@ -71,10 +71,9 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return Promise.resolve(() => {});
   }
-  public async hoverWord(_hoveredWord: string): Promise<string> {
+  public async hoverWord(_path: string, _hoveredWord: string): Promise<string> {
     return new Promise(() => {});
   }
-  
 }
 
 // TODO: Update types for responses.

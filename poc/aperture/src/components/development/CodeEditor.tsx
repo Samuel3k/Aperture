@@ -9,39 +9,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
 
-const hoverExtension = hoverTooltip(async (view, pos, side) => {
-  // Get the word at the hovered position
-  const { from, to, text } = view.state.doc.lineAt(pos);
-  let start = pos,
-    end = pos;
-  while (start > from && /\w/.test(text[start - from - 1])) start--;
-  while (end < to && /\w/.test(text[end - from])) end++;
-  if ((start === pos && side < 0) || (end === pos && side > 0)) return null;
-
-  const hoveredWord = text.slice(start - from, end - from);
-  if (!hoveredWord) return null;
-
-  try {
-    const response = await apiClient.hoverWord(hoveredWord);
-    if (!response) return null;
-
-    return {
-      pos: start,
-      end: end,
-      above: true,
-      create() {
-        const dom = document.createElement("div");
-        dom.className = "cm-tooltip-cursor";
-        dom.textContent = response as string;
-        return { dom };
-      },
-    };
-  } catch (error) {
-    console.error("Error invoking Tauri command:", error);
-    return null;
-  }
-});
-
 // Used to distinguish between user edits and remote updates
 const remoteAnnotation = Annotation.define<boolean>();
 
@@ -207,6 +174,44 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
         },
       }),
     [theme]
+  );
+
+  const hoverExtension = useMemo(
+    () => {
+     return hoverTooltip(async (view, pos, side) => {
+      // Get the word at the hovered position
+      const { from, to, text } = view.state.doc.lineAt(pos);
+      let start = pos,
+        end = pos;
+      while (start > from && /\w/.test(text[start - from - 1])) start--;
+      while (end < to && /\w/.test(text[end - from])) end++;
+      if ((start === pos && side < 0) || (end === pos && side > 0)) return null;
+
+      const hoveredWord = text.slice(start - from, end - from);
+      if (!hoveredWord || !activeFile) return null;
+
+      try {
+        const response = await apiClient.hoverWord(activeFile.path, hoveredWord);
+        if (!response) return null;
+
+        return {
+          pos: start,
+          end: end,
+          above: true,
+          create() {
+            const dom = document.createElement("div");
+            dom.className = "cm-tooltip-cursor";
+            dom.textContent = response as string;
+            return { dom };
+          },
+        };
+      } catch (error) {
+        console.error("Error invoking Tauri command:", error);
+        return null;
+      }
+    })
+    },
+    [activeFile]
   );
 
   const extensions = [

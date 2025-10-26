@@ -85,13 +85,6 @@ export interface ApiClient {
    * @param {Session} session - The session that should be created
    */
   createSession(session: SessionConfig): Promise<void>;
-
-  /** Send a request for a hoevered word.
-   * @param hoveredWord - The word that was hovered.
-   * @returns - Promise that resolves in success or in error if LSP handled the request
-   */
-  hoverWord(hoveredWord: string): Promise<string>;
-
   
   /** Initiate a request for the available projects.
    * @returns - Always resolves in succecss.
@@ -174,6 +167,13 @@ export interface ApiClient {
   onFileUpdate(
     callback: (update: FileUpdatePayload) => void
   ): Promise<() => void>;
+
+  /** Send a request for a hoevered word.
+   * @param path - the active file.
+   * @param hoveredWord - The word that was hovered.
+   * @returns - Promise that resolves in success or in error if LSP handled the request
+   */
+  hoverWord(path: string, hoveredWord: string): Promise<string>;
 }
 
 //TODO: Update types for responses

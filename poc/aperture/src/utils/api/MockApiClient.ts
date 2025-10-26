@@ -19,12 +19,12 @@ export class MockApiClient implements ApiClient {
   }
 
   public async connect(): Promise<void> {
-    console.log("[MockApiClient] connect called.",);
+    console.log("[MockApiClient] connect called.");
     return Promise.resolve();
   }
 
   public async login(): Promise<void> {
-    console.log("[MockApiClient] login called.",);
+    console.log("[MockApiClient] login called.");
     return Promise.resolve();
   }
 
@@ -108,11 +108,6 @@ export class MockApiClient implements ApiClient {
   public async createSession(session: SessionConfig): Promise<void> {
     console.log("[MockApiClient] createSession called with:", session);
     return Promise.resolve();
-  }
-
-  public async hoverWord(hoveredWord: string): Promise<string> {
-    console.log("[MockApiClient] hoverWord called with:", hoveredWord);
-    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
   }
 
   public async requestsProjects(): Promise<void> {
@@ -233,10 +228,10 @@ export class MockApiClient implements ApiClient {
 
     const timeoutId = setTimeout(() => {
       const mockUpdate: FileUpdatePayload = {
-        type: 'add',
+        type: "add",
         path: "README.md",
         offset: 21,
-        content: "\n  // This is a remote update!\n"
+        content: "\n  // This is a remote update!\n",
       };
       console.log("[MockApiClient] Simulating remote file update:", mockUpdate);
       callback(mockUpdate);
@@ -250,4 +245,8 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(unlistenFn);
   }
 
+  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
+    console.log("[MockApiClient] hoverWord called with:", path, hoveredWord);
+    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  }
 }
