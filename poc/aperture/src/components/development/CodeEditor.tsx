@@ -28,23 +28,28 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
       return;
     }
 
-    let isMounted = true;
-    apiClient
-      .openFile(activeFile.path)
-      .then((content) => {
-        if (isMounted) {
+    const controller = new AbortController();
+
+    const requestFile = async () => {
+      try {
+        await apiClient.openFile(activeFile.path);
+        const content = await apiClient.syncFile(activeFile.path);
+
+        if (!controller.signal.aborted) {
           setCode(content);
         }
-      })
-      .catch((err) =>
+      } catch (err: any) {
         enqueueSnackbar(`Error opening file: ${err.message}`, {
           variant: "error",
-        })
-      );
+        });
+      }
+    };
+
+    requestFile();
 
     // Cleanup: close the file when the component unmounts or the active file changes
     return () => {
-      isMounted = false;
+      controller.abort();
       apiClient.closeFile(activeFile.path).catch(console.error);
     };
   }, [activeFile]);
@@ -176,9 +181,8 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     [theme]
   );
 
-  const hoverExtension = useMemo(
-    () => {
-     return hoverTooltip(async (view, pos, side) => {
+  const hoverExtension = useMemo(() => {
+    return hoverTooltip(async (view, pos, side) => {
       // Get the word at the hovered position
       const { from, to, text } = view.state.doc.lineAt(pos);
       let start = pos,
@@ -191,7 +195,10 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
       if (!hoveredWord || !activeFile) return null;
 
       try {
-        const response = await apiClient.hoverWord(activeFile.path, hoveredWord);
+        const response = await apiClient.hoverWord(
+          activeFile.path,
+          hoveredWord
+        );
         if (!response) return null;
 
         return {
@@ -209,10 +216,8 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
         console.error("Error invoking Tauri command:", error);
         return null;
       }
-    })
-    },
-    [activeFile]
-  );
+    });
+  }, [activeFile]);
 
   const extensions = [
     javascript({ jsx: true }),

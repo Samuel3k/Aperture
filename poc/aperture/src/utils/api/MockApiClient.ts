@@ -206,14 +206,19 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async openFile(path: string): Promise<string> {
+  public async openFile(path: string): Promise<void> {
     console.log(`[MockApiClient] Simulating opening file: ${path}`);
-    return Promise.resolve("function hello() {\n  console.log('world');\n}");
+    return Promise.resolve();
   }
 
   public async closeFile(path: string): Promise<void> {
     console.log(`[MockApiClient] Simulating closing file: ${path}`);
     return Promise.resolve();
+  }
+
+  public async syncFile(path: string): Promise<string> {
+    console.log(`[MockApiClient] Simulating syncing file: ${path}`);
+    return Promise.resolve("function hello() {\n  console.log('world');\n}");
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {

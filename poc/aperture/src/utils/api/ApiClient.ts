@@ -141,17 +141,23 @@ export interface ApiClient {
   deleteFileSystemNode(path: string): Promise<void>;
 
   /**
-   * Notifies the backend to load a file into memory and returns its content.
+   * Notifies the backend to load a file into memory.
    * @param path - The full path of the file to open.
-   * @returns The full content of the file.
    */
-  openFile(path: string): Promise<string>;
+  openFile(path: string): Promise<void>;
 
   /**
    * Notifies the backend that a file is no longer active.
    * @param path - The full path of the file to close.
    */
   closeFile(path: string): Promise<void>;
+
+  /**
+   * Fetches the content of a file.
+   * @param path - The full path of the file.
+   * @returns The full content of the file.
+   */
+  syncFile(path: string): Promise<string>;
 
   /**
    * Sends an incremental update for a file's content to the backend.

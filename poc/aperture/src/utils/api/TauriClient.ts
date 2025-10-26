@@ -110,12 +110,16 @@ export class TauriClient implements ApiClient {
     await invoke("delete_fs_node", { path });
   }
 
-  public async openFile(path: string): Promise<string> {
-    return await invoke<string>("file_open", { path: path });
+  public async openFile(path: string): Promise<void> {
+    await invoke<string>("file_open", { path: path });
   }
 
   public async closeFile(path: string): Promise<void> {
     await invoke("file_close", { path: path });
+  }
+
+  public async syncFile(path: string): Promise<string> {
+    return await invoke("file_sync", { path: path});
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {

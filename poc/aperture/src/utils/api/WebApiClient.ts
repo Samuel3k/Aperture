@@ -61,10 +61,12 @@ export class WebApiClient implements ApiClient {
     _type: "file" | "directory"
   ): Promise<void> {}
   public async deleteFileSystemNode(_path: string): Promise<void> {}
-  public async openFile(path: string): Promise<string> {
-    return Promise.resolve(path);
-  }
+  public async openFile(_path: string): Promise<void> {}
   public async closeFile(_path: string): Promise<void> {}
+  public async syncFile(_path: string): Promise<string> {
+    return Promise.resolve("");
+  }
+
   public async updateFileContent(_update: FileUpdatePayload): Promise<void> {}
   public async onFileUpdate(
     _callback: (update: FileUpdatePayload) => void
