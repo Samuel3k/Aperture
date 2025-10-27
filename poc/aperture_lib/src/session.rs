@@ -157,7 +157,11 @@ impl SessionSummary {
     ) -> Self {
         Self {
             owner: user,
-            name,
+            name: if name.is_empty() {
+                "untitled".into()
+            } else {
+                name
+            },
             with_access: cfg.allowlist.clone(),
             id: token(),
             state: SessionState::Unborn,
