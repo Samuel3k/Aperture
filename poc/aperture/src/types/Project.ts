@@ -1,7 +1,7 @@
 import { Session } from "./Session";
 
 export interface Project {
-  id: bigint;
+  id: string;
   name: string;
   owner: string;
   members: string[];
