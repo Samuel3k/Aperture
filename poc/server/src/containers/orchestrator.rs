@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -62,6 +63,18 @@ impl Orchestrator {
         // name the container so we can find it later
         let name = format!("user-{}-{}", session.owner, session.id);
         tracing::debug!("requesting new container {name}");
+
+        tracing::debug!("creating host mount");
+        let source_path = create
+            .host_config
+            .as_ref()
+            .and_then(|config| config.mounts.as_ref())
+            .and_then(|mounts| mounts.first())
+            .and_then(|mount| mount.source.as_ref())
+            .map(Path::new);
+        if let Some(p) = source_path {
+            tokio::fs::create_dir_all(p).await.okay();
+        }
 
         // create container!
         let created = self

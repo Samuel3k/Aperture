@@ -13,7 +13,7 @@ use crate::token::SessionId;
 use crate::token::UserId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type")]
+#[serde(tag = "t")]
 pub enum ClientToSession {
     #[serde(rename = "attach")]
     Attach { client_id: ClientId, sat: AuthToken },

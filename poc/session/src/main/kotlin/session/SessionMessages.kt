@@ -144,9 +144,7 @@ internal sealed interface Response {}
 internal data class GenericResponse(
     val seq: Int,
     val content: String
-) : Response {
-    val t = "generic"
-}
+) : Response
 
 @SerialName("error")
 @Serializable
@@ -154,33 +152,25 @@ internal data class ErrorResponse(
     val seq: Int,
     val code: String,
     val message: String
-) : Response {
-    val t = "error"
-}
+) : Response
 
 @SerialName("terminal.out")
 @Serializable
 internal data class TerminalOutResponse(
     val content: String
-) : Response {
-    val t = "terminal.out"
-}
+) : Response
 
 @SerialName("server.message")
 @Serializable
 internal data class ServerMessage(
     val message: String
-) : Response {
-    val t = "server.message"
-}
+) : Response
 
 @SerialName("server.file_structure_update")
 @Serializable
 internal data class ServerFSUpdate(
     val fileSystemNode: FileManager.FileSystemNode
-) : Response {
-    val t = "server.file_structure_update"
-}
+) : Response
 
 @SerialName("file.update.append")
 @Serializable
@@ -188,9 +178,7 @@ internal data class FileAppendUpdate(
     val seq: Int,
     val content: String,
     val position: Int
-) : Response {
-    val t = "file.update.append"
-}
+) : Response
 
 @SerialName("file.update.delete")
 @Serializable
@@ -198,6 +186,4 @@ internal data class FileDeleteUpdate(
     val seq: Int,
     val start: Int,
     val end: Int
-) : Response {
-    val t = "file.update.delete"
-}
+) : Response

@@ -26,7 +26,7 @@ import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
-internal const val BASE_FOLDER = "aperture-project"
+internal const val BASE_FOLDER = "/home/runner/workspace/"
 
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
@@ -61,15 +61,7 @@ fun main() {
                 supervisorScope {
                     val job = launch {
                         sharedFlow.collect { message ->
-                            when (message) {
-                                is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
-                                is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
-                                is ServerMessage -> send(json.encodeToString<ServerMessage>(message))
-                                is ServerFSUpdate -> send(json.encodeToString<ServerFSUpdate>(message))
-                                is TerminalOutResponse -> send(json.encodeToString<TerminalOutResponse>(message))
-                                is FileAppendUpdate -> send(json.encodeToString<FileAppendUpdate>(message))
-                                is FileDeleteUpdate -> send(json.encodeToString<FileDeleteUpdate>(message))
-                            }
+                            send(json.encodeToString(Response.serializer(), message))
                         }
                     }
 

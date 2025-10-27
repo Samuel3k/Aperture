@@ -17,31 +17,27 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     internal data class FileSystemNode(
         val path: String,
         val type: String,
-        val children: List<FileSystemNode>?
+        val children: List<FileSystemNode> = emptyList()
     )
 
     private fun buildTree(root: File): FileSystemNode {
         val absPath = root.canonicalPath
         val nodeType = if (root.isDirectory) "directory" else "file"
 
-        return if (root.isDirectory) {
-            val childNodes = root.listFiles()
+        val childNodes = if (root.isDirectory) {
+            root.listFiles()
                 ?.sortedBy { it.path }
                 ?.map { buildTree(it) }
-                ?.toList()
-
-            FileSystemNode(
-                path = absPath,
-                type = nodeType,
-                children = childNodes
-            )
+                ?: emptyList()
         } else {
-            FileSystemNode(
-                path = absPath,
-                type = nodeType,
-                children = null
-            )
+            emptyList()
         }
+
+        return FileSystemNode(
+            path = absPath,
+            type = nodeType,
+            children = childNodes
+        )
     }
 
 
@@ -55,7 +51,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(FileAppendUpdate(seq, content, offset))))
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, content, offset))))
                     }
                     return FileAppendUpdate(seq, content, offset)
                 }
@@ -63,7 +59,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(FileDeleteUpdate(seq, startOffset, endOffset))))
+                        it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, startOffset, endOffset))))
                     }
                     return FileDeleteUpdate(seq, startOffset, endOffset)
                 }
@@ -80,8 +76,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val response = if (createFsFile(path, initContent)) "File created" else "File already exists"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
-                            buildTree(File("aperture-project"))
+                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                            buildTree(File(BASE_FOLDER))
                         )))
                     }
 
@@ -97,8 +93,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (createDir(path)) "successful creation" else "dir exists"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
-                            buildTree(File("aperture-project"))
+                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                            buildTree(File(BASE_FOLDER))
                         )))
                     }
 
@@ -112,8 +108,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (deleteFile(path)) "successful deletion" else "didn't work"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString<ServerFSUpdate>(ServerFSUpdate(
-                            buildTree(File("aperture-project"))
+                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                            buildTree(File(BASE_FOLDER))
                         )))
                     }
 
@@ -140,7 +136,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 is FSSync -> with(request) {
                     println("fs sync")
                     return ServerFSUpdate(
-                        buildTree(File("aperture-project"))
+                        buildTree(File(BASE_FOLDER))
                     )
                 }
             }
