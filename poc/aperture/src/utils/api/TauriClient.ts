@@ -110,12 +110,32 @@ export class TauriClient implements ApiClient {
   public async onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
+
+    const getLabelFromPath = (path: string): string => {
+      const parts = path.split("/").filter(Boolean);
+      return parts[parts.length - 1];
+    };
+    
+    const addLabels = (nodes: Omit<FileSystemNode, "label">[]): FileSystemNode[] => {
+      return nodes.map((node) => {
+        const labeledNode: FileSystemNode = {
+          ...node,
+          label: getLabelFromPath(node.path),
+          children: node.children ? addLabels(node.children) : undefined,
+        };
+        return labeledNode;
+      });
+    };
+    
     const unlisten = await listen("update_filesystem", (event) => {
-      const files = JSON.parse(event.payload as string) as FileSystemNode[];
+      //console.log(event.payload);
+      const files: FileSystemNode[] = addLabels([JSON.parse(event.payload as string)])
+      //console.log(files);
       callback(files);
     });
     return unlisten;
   }
+
 
   public async createFileSystemNode(
     path: string,

@@ -194,19 +194,19 @@ export class MockApiClient implements ApiClient {
       const mockFiles: FileSystemNode[] = [
         {
           path: "src-tauri",
-          name: "src-tauri",
+          label: "src-tauri",
           type: "directory",
           children: [
             {
               path: "src-tauri/Cargo.toml",
-              name: "Cargo.toml",
+              label: "Cargo.toml",
               type: "file",
             },
           ],
         },
         {
           path: "README.md",
-          name: "README.md",
+          label: "README.md",
           type: "file",
         },
       ];

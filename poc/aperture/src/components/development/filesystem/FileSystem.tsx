@@ -155,7 +155,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
       <RichTreeView
         items={items}
         getItemId={(item) => item.path}
-        getItemLabel={(item) => item.name}
+        getItemLabel={(item) => item.label}
         getItemChildren={(item) => item.children ?? []}
         onSelectedItemsChange={handleNodeSelect}
       />

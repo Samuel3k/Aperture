@@ -24,14 +24,14 @@ vi.mock("notistack", () => ({
 // --- Test Data ---
 const mockFileSystem: FileSystemNode[] = [
   {
-    name: "src",
+    label: "src",
     path: "src",
     type: "directory",
     children: [
-      { name: "index.js", path: "src/index.js", type: "file", children: [] },
+      { label: "index.js", path: "src/index.js", type: "file", children: [] },
     ],
   },
-  { name: "package.json", path: "package.json", type: "file", children: [] },
+  { label: "package.json", path: "package.json", type: "file", children: [] },
 ];
 
 // --- Tests ---

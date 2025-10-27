@@ -1,6 +1,6 @@
 export interface FileSystemNode {
   path: string;
-  name: string;
+  label: string;
   type: "file" | "directory";
   children?: FileSystemNode[];
 }

@@ -26,7 +26,7 @@ vi.mock("notistack", () => ({
 
 // --- Test Data ---
 const mockFile: FileSystemNode = {
-  name: "test.js",
+  label: "test.js",
   path: "src/test.js",
   type: "file",
   children: [],
