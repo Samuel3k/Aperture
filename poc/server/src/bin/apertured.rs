@@ -59,6 +59,7 @@ async fn main() -> anyhow::Result<()> {
     // Initialize tracing subscriber for logging
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::DEBUG)
+        .with_line_number(true)
         .without_time()
         .init();
 

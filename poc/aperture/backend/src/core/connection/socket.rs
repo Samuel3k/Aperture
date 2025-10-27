@@ -15,6 +15,7 @@ use tokio_tungstenite::connect_async;
 use tokio_tungstenite::tungstenite::Message;
 use tracing::debug;
 use tracing::error;
+use tracing::info;
 use tracing::warn;
 
 use crate::core::connection;
@@ -36,6 +37,7 @@ pub async fn socket_task<Outbound, Inbound>(
             sleep(Duration::from_millis(500)).await;
         }
         if *shutdown_rx.borrow() {
+            info!("socket shutdown");
             break;
         }
         let current_url = settings.borrow().url.clone();

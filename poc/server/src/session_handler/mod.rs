@@ -1,7 +1,6 @@
 //! session handler logic
 
 pub mod storage;
-
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::OnceLock;
@@ -19,6 +18,7 @@ use aperture_lib::token::UserId;
 use bollard::query_parameters::StopContainerOptionsBuilder;
 use tokio::sync::RwLock;
 use tokio::sync::watch::Receiver;
+use tracing::debug;
 
 use crate::config::ServerConfig;
 use crate::containers::ContainerHandle;
@@ -155,6 +155,7 @@ impl SessionHandler {
             creator: client_id,
             container,
         };
+        debug!("created instance {instance:?}");
         self.live_instances.insert(session_id, instance);
         self.storage
             .sessions

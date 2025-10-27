@@ -76,8 +76,10 @@ export class TauriClient implements ApiClient {
     callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     const unlisten = await listen("sessions", (event) => {
-      const projects = JSON.parse(event.payload as string) as Session[];
-      callback(projects);
+      const sessions = JSON.parse(event.payload as string) as Session[];
+      console.log("sessions:");
+      console.log(sessions);
+      callback(sessions);
     });
     return unlisten;
   }
@@ -119,7 +121,7 @@ export class TauriClient implements ApiClient {
     type: "file" | "directory"
   ): Promise<void> {
     if (type === "file") {
-      await invoke("file_create", { path: path, init_content: "" });
+      await invoke("file_create", { path: path, initContent: "\n" });
     } else {
       await invoke("folder_create", { path: path });
     }

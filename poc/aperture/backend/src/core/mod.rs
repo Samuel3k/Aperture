@@ -25,6 +25,7 @@ use tokio::sync::oneshot::Receiver;
 use tokio::sync::watch;
 use tokio::sync::RwLock;
 use tokio::time::sleep;
+use tracing::debug;
 
 use crate::core::connection::socket::socket_task;
 use crate::core::connection::Settings;
@@ -188,6 +189,7 @@ impl Core {
     }
 
     pub async fn create_session(&self, name: String, project: String, template: String) {
+        debug!("creating session {name} in {project}");
         self.send(ClientToServer::Create {
             template,
             name,
@@ -198,13 +200,17 @@ impl Core {
 
     /// request an existing session from the orchestrating server
     pub async fn request_session(&self, sesh: SessionId) {
+        debug!("requesting session {sesh:?}");
         self.send(ClientToServer::ConnectToSession { session_id: sesh })
             .await;
     }
 
     /// attach => client connects to the session inside the container
     pub async fn session_attach(&self) -> Result<String, String> {
-        match &self.state.read().await.session {
+        debug!("session attach called");
+        let sesh = &self.state.read().await.session;
+        debug!("session status at attach: {sesh:?}");
+        match sesh {
             SessionStatus::Nonexistent => {
                 Err("cannot connect to session: no session exists".into())
             }

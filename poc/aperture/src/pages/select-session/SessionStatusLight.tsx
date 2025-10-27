@@ -31,7 +31,12 @@ const SessionStatusLight = ({ status }: SessionStatusLight) => {
     },
   };
 
-  return StatusLight(STATUS_CONFIG[status]);
+  const cfg = STATUS_CONFIG[status] ?? {
+    color: theme.palette.grey[900],
+    tooltip: String(status ?? "Unknown"),
+  };
+
+  return <StatusLight {...cfg} />;
 };
 
 export default SessionStatusLight;

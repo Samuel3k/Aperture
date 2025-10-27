@@ -41,8 +41,12 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             heartbeat,
         } => {
             debug!("session ready! connect at {url}, id({session_id}) sat({sat})");
-            let mut sh = core.state.write().await;
-            match sh.session.clone() {
+            let session = {
+                let sh = core.state.read().await;
+                sh.session.clone()
+            };
+            debug!("session status: {session:?}");
+            match session {
                 SessionStatus::Nonexistent => {
                     // connect
                 }
@@ -72,7 +76,11 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
                     heartbeat,
                 })
                 .okay();
-            sh.session = SessionStatus::Nonconnected { sat, url };
+            {
+                core.state.write().await.session = SessionStatus::Nonconnected { sat, url };
+            } // drop lock
+
+            debug!("{:?}", core.session_attach().await);
         }
         ServerToClient::AvailableSessions { items } => {
             core.events_tx.send(Event::AvailableSessions(items)).okay();

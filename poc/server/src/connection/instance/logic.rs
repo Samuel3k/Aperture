@@ -82,7 +82,10 @@ impl ConnectionInstance {
     }
 
     pub async fn on_connect_sesh(&mut self, session_id: SessionId) -> Result<()> {
-        debug!(?self.client_id, "attach");
+        debug!(
+            "{}#{} requested session #{}",
+            self.user_id, self.client_id, session_id
+        );
 
         // first check whether this user is already connected,
         // if yes return early with an error
@@ -111,6 +114,7 @@ impl ConnectionInstance {
             let sh = session().read().await;
             match sh.live_instances.get(&session_id) {
                 Some(instance) => {
+                    debug!("found live instance {instance:?}");
                     let allowed = instance.info.owner == self.user_id
                         || instance.info.with_access.contains(&self.user_id);
 
