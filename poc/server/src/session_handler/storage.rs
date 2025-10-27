@@ -36,7 +36,9 @@ impl SessionStorage {
             && let Some(parent) = file.parent()
         {
             tokio::fs::create_dir_all(parent).await.okay();
-            tokio::fs::write(file, []).await.okay();
+            tokio::fs::write(file, b"# aperture database :)\n")
+                .await
+                .okay();
         }
         anyhow::ensure!(file.is_file(), "database file not found");
 
