@@ -153,6 +153,7 @@ pub fn combine(
     };
 
     let mut map = HashMap::new();
+    expose_port(&mut map, 8080, "tcp");
     expose_port(&mut map, 7000, "tcp");
     for (po, pr) in server_cfg.port_binding {
         if po != 7000 {
