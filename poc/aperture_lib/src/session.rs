@@ -7,6 +7,7 @@ use crate::container_cfg::UserContainerConfig;
 use crate::token;
 use crate::token::AuthToken;
 use crate::token::ClientId;
+use crate::token::ProjectId;
 use crate::token::SerialId;
 use crate::token::SessionId;
 use crate::token::UserId;
@@ -144,16 +145,23 @@ pub struct SessionSummary {
     pub with_access: Vec<UserId>,
     pub id: SessionId,
     pub state: SessionState,
+    pub project: ProjectId,
 }
 
 impl SessionSummary {
-    pub fn new(user: UserId, name: String, cfg: &UserContainerConfig) -> Self {
+    pub fn new(
+        user: UserId,
+        name: String,
+        project: ProjectId,
+        cfg: &UserContainerConfig,
+    ) -> Self {
         Self {
             owner: user,
             name,
             with_access: cfg.allowlist.clone(),
             id: token(),
             state: SessionState::Unborn,
+            project,
         }
     }
 }

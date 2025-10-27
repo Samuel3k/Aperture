@@ -85,10 +85,10 @@ impl SessionHandler {
         &mut self,
         user: &UserId,
         name: String,
-        in_project: String,
+        in_project: ProjectId,
         cfg: &UserContainerConfig,
     ) -> SessionSummary {
-        let info = SessionSummary::new(user.clone(), name, cfg);
+        let info = SessionSummary::new(user.clone(), name, in_project.clone(), cfg);
         self.storage.sessions.insert(info.id, info.clone());
         self.storage.session_configs.insert(info.id, cfg.clone());
         self.storage.state = 1;

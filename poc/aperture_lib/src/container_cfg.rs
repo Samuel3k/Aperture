@@ -216,8 +216,10 @@ pub fn combine(
     let mounts = Some(vec![bollard::models::Mount {
         target: Some("/home/runner/workspace".into()),
         source: Some(format!(
-            "{}/containers",
+            "{}/containers/{}/{}",
             std::env::var("HOME").unwrap_or("/tmp/aperture".into()),
+            session.project,
+            session.name
         )),
         typ: Some(bollard::models::MountTypeEnum::BIND),
         read_only: Some(false),
