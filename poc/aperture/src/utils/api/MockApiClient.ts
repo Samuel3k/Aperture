@@ -1,11 +1,11 @@
-import { info } from "@tauri-apps/plugin-log";
 import { emit } from "@tauri-apps/api/event";
+import { emit } from "@tauri-apps/api/event";
+import { info } from "@tauri-apps/plugin-log";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { Session, SessionState } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
-import { emit } from "@tauri-apps/api/event";
 
 /**
  * A mock implementation of the ApiClient interface for testing and development.
@@ -22,22 +22,14 @@ export class MockApiClient implements ApiClient {
     );
   }
 
-  public async login(email: string, password: string): Promise<any> {
-    info("[MockApiClient] login called with:" + { email, password });
-    return Promise.resolve({ success: true, message: "Mock login successful" });
+  public async login(): Promise<void> {
+    info("[MockApiClient] login called.");
+    return Promise.resolve();
   }
 
   public async logout(): Promise<any> {
     info("[MockApiClient] logout called");
     return Promise.resolve();
-  }
-
-  public async register(email: string, password: string): Promise<any> {
-    info("[MockApiClient] register called with:" + { email, password });
-    return Promise.resolve({
-      success: true,
-      message: "Mock registration successful",
-    });
   }
 
   public async commitConfig(): Promise<any> {
@@ -182,7 +174,7 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async deleteProject(projectId: bigint): Promise<void> {
+  public async deleteProject(projectId: string): Promise<void> {
     console.log("[MockApiClient] deleteProject called with:", projectId);
     return Promise.resolve();
   }

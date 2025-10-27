@@ -46,6 +46,8 @@ const ProjectSelection = () => {
       });
   };
 
+  console.log(projects);
+
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 

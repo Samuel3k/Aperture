@@ -19,6 +19,8 @@ import session.Request
 import session.Response
 import session.ServerFSUpdate
 import session.TerminalOutResponse
+import session.FileAppendUpdate
+import session.FileDeleteUpdate
 import session.ServerMessage
 import session.Session
 import java.io.File
@@ -65,6 +67,8 @@ fun main() {
                                 is ServerMessage -> send(json.encodeToString<ServerMessage>(message))
                                 is ServerFSUpdate -> send(json.encodeToString<ServerFSUpdate>(message))
                                 is TerminalOutResponse -> send(json.encodeToString<TerminalOutResponse>(message))
+                                is FileAppendUpdate -> send(json.encodeToString<FileAppendUpdate>(message))
+                                is FileDeleteUpdate -> send(json.encodeToString<FileDeleteUpdate>(message))
                             }
                         }
                     }

@@ -142,7 +142,7 @@ export interface ApiClient {
    * Send a request to delete a project.
    * @param projectId - The id of the project.
    */
-  deleteProject(projectId: bigint): Promise<void>;
+  deleteProject(projectId: string): Promise<void>;
 
   /**
    * Executes the code in the specified file.
