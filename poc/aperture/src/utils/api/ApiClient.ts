@@ -1,5 +1,6 @@
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
+import { Session } from "../../types/Session";
 
 /**
  * Defines the contract for all API clients, ensuring a consistent
@@ -124,12 +125,12 @@ export interface ApiClient {
   ): Promise<() => void>;
 
   /**
-   * When the client receives a message that the list of projects has been updated,
+   * When the client receives a message that the list of sessions has been updated,
    * call the provided callback with the new list of projects.
    * @param callback - The function to call when projects are updated.
    */
   onSessionsUpdate(
-    callback: (projects: Session[]) => void
+    callback: (sessions: Session[]) => void
   ): Promise<() => void>;
 
   /**

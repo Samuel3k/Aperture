@@ -1,5 +1,4 @@
 import { emit } from "@tauri-apps/api/event";
-import { emit } from "@tauri-apps/api/event";
 import { info } from "@tauri-apps/plugin-log";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
@@ -73,17 +72,17 @@ export class MockApiClient implements ApiClient {
     info("[MockApiClient] endConfigSession called");
   }
 
-  public async fetchSessions(project: string): Promise<Session[]> {
+  public async fetchSessions(project: string): Promise<any> {
     console.log("[MockApiClient] fetchSessions called with:", project);
 
-    const config = {
-      name: "Config",
-      owner: 2n,
-      maxRam: 5000,
-      image: "ubuntu:latest",
-    };
+    // const config = {
+    //   name: "Config",
+    //   owner: 2n,
+    //   maxRam: 5000,
+    //   image: "ubuntu:latest",
+    // };
 
-    const sessions = [
+    const mockSessions = [
       {
         id: 1n,
         name: "Session 2",
@@ -135,14 +134,14 @@ export class MockApiClient implements ApiClient {
     const timeoutId = setTimeout(() => {
       const mockProjects: Project[] = [
         {
-          id: 1n, name: "Mock Project 1",
+          id: "1", name: "Mock Project 1",
           owner: "",
           members: [],
           issues: [],
           sessions: []
         },
         {
-          id: 2n, name: "Mock Project 2",
+          id: "2", name: "Mock Project 2",
           owner: "",
           members: [],
           issues: [],
@@ -163,10 +162,10 @@ export class MockApiClient implements ApiClient {
   }
 
   public async onSessionsUpdate(
-    callback: (sessions: Session[]) => void
+    _callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     console.log("[MockApiClient] onSessionsUpdate called.");
-    return Promise.resolve();
+    return Promise.resolve(() => {});
   }
 
   public async createProject(projectName: string): Promise<void> {

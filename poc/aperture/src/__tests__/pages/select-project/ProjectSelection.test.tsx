@@ -24,14 +24,14 @@ vi.mock("notistack", () => ({
 // --- Test Data ---
 const mockProjects: Project[] = [
   {
-    id: 1n, name: "Project Alpha",
+    id: "1", name: "Project Alpha",
     owner: "",
     members: [],
     issues: [],
     sessions: []
   },
   {
-    id: 2n, name: "Project Beta",
+    id: "2", name: "Project Beta",
     owner: "",
     members: [],
     issues: [],

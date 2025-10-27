@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
 import { ApiClient } from "./ApiClient";
+import { Session } from "../../types/Session";
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.

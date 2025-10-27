@@ -1,5 +1,6 @@
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
+import { Session } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
 /**
@@ -33,7 +34,7 @@ export class WebApiClient implements ApiClient {
   public async commitConfig(): Promise<void> {}
   public endConfigSession(): void {}
 
-  public async fetchSessions(_project: string): Promise<Session[]> {
+  public async fetchSessions(_project: string): Promise<void> {
     throw new Error("Not implemented");
   }
   public async createSession(_name: string, _config: string, _project: string): Promise<void> {
@@ -55,7 +56,7 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async onSessionssUpdate(
+  public async onSessionsUpdate(
     _callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     return new Promise(() => {});

@@ -24,8 +24,6 @@ import NewSessionModal from "./NewSessionModal";
 import SessionStatusLight from "./SessionStatusLight";
 import apiClient from "../../utils/api/ApiClientFactory";
 import { enqueueSnackbar } from "notistack";
-import { listen } from "@tauri-apps/api/event";
-
 
 const SessionSelection = () => {
   const navigate = useNavigate();
@@ -51,7 +49,7 @@ const SessionSelection = () => {
     let unsubscribe: (() => void) | undefined;
 
     const project = localStorage.getItem("selectedProject");
-    apiClient.fetchSessions(project)
+    apiClient.fetchSessions(project as string)
       .catch((e: Error) => enqueueSnackbar(`Error when fetching sessions: ${e.message}`, { variant: "error" }))
 
     // Subscribe to session updates

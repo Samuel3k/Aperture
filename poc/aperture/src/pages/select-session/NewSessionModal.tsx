@@ -125,7 +125,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   async function handleSave() {
     // TODO: make sure this works
     const project = localStorage.getItem("selectedProject");
-    apiClient.createSession(sessionName, configContent, project)
+    apiClient.createSession(sessionName, configContent, project as string)
       .then(() => {
         closeModal();
         navigate("/select-view");
