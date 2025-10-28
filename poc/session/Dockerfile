@@ -11,6 +11,7 @@ RUN apt-get update \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+EXPOSE 8080
 
 # install nix package manager
 
