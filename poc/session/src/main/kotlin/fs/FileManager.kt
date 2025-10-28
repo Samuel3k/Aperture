@@ -55,7 +55,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                         if (it.clientId == request.client_id) return@forEach
                         it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, relPath, content, offset))))
                     }
-                    return FileAppendUpdate(seq, relPath, content, offset)
+                    return GenericResponse(seq, "done")
                 }
                 is RemoveFromFile -> with(request) {
                     val relPath = toRelPath(path)
@@ -65,7 +65,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                         if (it.clientId == request.client_id) return@forEach
                         it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, relPath, startOffset, endOffset))))
                     }
-                    return FileDeleteUpdate(seq, relPath, startOffset, endOffset)
+                    return GenericResponse(seq, "done")
                 }
                 is CreateFileRequest -> with(request) {
                     println("creating file")
