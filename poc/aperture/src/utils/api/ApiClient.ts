@@ -30,6 +30,13 @@ export interface ApiClient {
   logout(): Promise<void>;
 
   /**
+   * Set the config which will be used to connect the client to the server.
+   * @param {string} fileName - The name of the config file to used.
+   * @returns {Promise<void>} A promise that resolves when the config is successfully set.
+   */
+  setClientConfig(fileName: string): Promise<void>;
+
+  /**
    * Sends a request to check if a config file was automatically detected.
    * @returns {Promise<string>} - The path for the detected config file.
    */

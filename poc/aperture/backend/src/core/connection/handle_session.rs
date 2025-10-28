@@ -44,11 +44,11 @@ pub async fn handle_from_session(core: &Arc<Core>, msg: SessionToClient) {
         }
         SessionToClient::FileRemove {
             path,
-            start_offset,
-            end_offset,
+            start,
+            end,
         } => {
             core.events_tx
-                .send(Event::FileRemove(path, start_offset, end_offset))
+                .send(Event::FileRemove(path, start, end))
                 .okay();
         }
     }

@@ -41,6 +41,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async setClientConfig(fileName: string): Promise<void> {
+    console.log("[MockApiClient] setClientConfig called with " + fileName);
+    return Promise.resolve();
+  }
+
   public async detectConfig(): Promise<string> {
     console.log("[MockApiClient] detectConfig");
     return Promise.resolve("this/is/my/config.toml");

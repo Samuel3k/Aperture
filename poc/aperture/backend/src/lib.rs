@@ -71,12 +71,12 @@ pub fn run() {
                                 catastrophic_unwrap(serde_json::to_string(&update));
                             app_handle.emit("update_file", update_str).okay();
                         }
-                        Event::FileRemove(path, start_offset, end_offset) => {
+                        Event::FileRemove(path, start, end) => {
                             let update = serde_json::json!({
                                 "type": "remove",
                                 "path": path,
-                                "startOffset": start_offset,
-                                "endOffset": end_offset,
+                                "start": start,
+                                "end": end,
                             });
                             let update_str =
                                 catastrophic_unwrap(serde_json::to_string(&update));

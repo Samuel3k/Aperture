@@ -27,6 +27,10 @@ export class TauriClient implements ApiClient {
     return invoke("disconnect");
   }
 
+  public async setClientConfig(fileName: string): Promise<void> {
+    return invoke("set_config_path", { path: fileName });
+  }
+
   public async detectConfig(): Promise<string> {
     return invoke("detected_config");
   }
@@ -128,9 +132,7 @@ export class TauriClient implements ApiClient {
     };
     
     const unlisten = await listen("update_filesystem", (event) => {
-      //console.log(event.payload);
       const files: FileSystemNode[] = addLabels([JSON.parse(event.payload as string)])
-      //console.log(files);
       callback(files);
     });
     return unlisten;
@@ -175,8 +177,8 @@ export class TauriClient implements ApiClient {
     } else {
       await invoke("file_remove", {
         path: update.path,
-        start_offset: update.startOffset,
-        end_offset: update.endOffset,
+        start: update.start,
+        end: update.end,
       });
     }
   }
@@ -195,7 +197,8 @@ export class TauriClient implements ApiClient {
   }
 
   public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    return invoke("lsp_definition", { var_name: hoveredWord, path: path });
+    const response: unknown = await invoke("lsp_definition", { varName: hoveredWord, path: path });
+    return response.content;
   }
 }
 
