@@ -64,7 +64,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           variant="outlined"
           placeholder="Project Name"
           autoCorrect="off"
-          autoCapitalize="off"
+          autoCapitalize="none"
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           autoFocus

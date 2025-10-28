@@ -88,7 +88,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
             <TextField
               fullWidth
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               variant="outlined"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -101,7 +101,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
               fullWidth
               variant="outlined"
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               multiline
               rows={12}
               value={description}
@@ -135,7 +135,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
                   {...params}
                   variant="outlined"
                   autoCorrect="off"
-                  autoCapitalize="off"
+                  autoCapitalize="none"
                   placeholder="Select assignees"
                 />
               )}
@@ -149,7 +149,7 @@ const NewIssueModal: FC<NewIssueModalProps> = ({ open, onClose }) => {
               variant="outlined"
               value={weight}
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               onChange={(e) => setWeight(e.target.value)}
               placeholder="Enter a number"
               sx={{

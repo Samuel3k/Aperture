@@ -51,7 +51,7 @@ function CreateNodeDialog({
           type="text"
           fullWidth
           autoCorrect="off"
-          autoCapitalize="off"
+          autoCapitalize="none"
           variant="standard"
           value={name}
           onChange={(e) => setName(e.target.value)}

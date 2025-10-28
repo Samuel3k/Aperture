@@ -43,7 +43,7 @@ const ProjectSettings = () => {
           variant="outlined"
           value={projectName}
           autoCorrect="off"
-          autoCapitalize="off"
+          autoCapitalize="none"
           onChange={(e) => setProjectName(e.target.value)}
           sx={{ mb: 2 }}
         />

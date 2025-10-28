@@ -81,7 +81,7 @@ const ProjectMembers = () => {
             renderInput={(params) => (
               <TextField {...params}
                          autoCorrect="off"
-                         autoCapitalize="off"
+                         autoCapitalize="none"
                          placeholder="Search for a user" />
             )}
           />

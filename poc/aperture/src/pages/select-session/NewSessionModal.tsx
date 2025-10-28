@@ -111,7 +111,8 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               onChange={(event) => setSessionName(event.target.value)}
               aria-label="config-name-input"
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
+              autoComplete="none"
               slotProps={{
                 htmlInput: {
                   "data-testid": "config-name-input",

@@ -238,7 +238,7 @@ const ProjectManagement = () => {
             variant="outlined"
             placeholder="Search or filter results..."
             autoCorrect="off"
-            autoCapitalize="off"
+            autoCapitalize="none"
             slotProps={{
               input: {
                 startAdornment: (

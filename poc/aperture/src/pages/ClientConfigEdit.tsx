@@ -37,7 +37,7 @@ function ClientConfigEdit() {
           variant="outlined"
           label="Config path"
           autoCorrect="off"
-          autoCapitalize="off"
+          autoCapitalize="none"
           disabled
           value={configPath}
           onChange={(event) => setConfigPath(event.target.value)}

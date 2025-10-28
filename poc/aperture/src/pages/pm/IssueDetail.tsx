@@ -254,7 +254,7 @@ const IssueDetail = () => {
               variant="outlined"
               label="Title"
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               value={editedIssue ? editedIssue.title : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -284,7 +284,7 @@ const IssueDetail = () => {
               rows={12}
               variant="outlined"
               autoCorrect="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               value={editedIssue ? editedIssue.description : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -375,7 +375,7 @@ const IssueDetail = () => {
                 }}
                 type="number"
                 autoCorrect="off"
-                autoCapitalize="off"
+                autoCapitalize="none"
                 value={editedIssue ? editedIssue.weight : ""}
                 onChange={(e) =>
                   editedIssue &&
