@@ -26,7 +26,7 @@ pub async fn socket_task<Outbound, Inbound>(
     mut outbound_rx: mpsc::Receiver<Outbound>,
     inbound_tx: mpsc::Sender<Inbound>,
     shutdown_rx: watch::Receiver<bool>,
-    mut should_run: watch::Receiver<bool>,
+    should_run: watch::Receiver<bool>,
 ) where
     Outbound: Serialize,
     Inbound: DeserializeOwned + ConnectErrorMessage,
@@ -153,12 +153,27 @@ pub async fn socket_task<Outbound, Inbound>(
             }
         };
 
+        // disconnect
+        let should_run_rx = should_run.clone();
+        let disconnect = async {
+            loop {
+                if let Ok(new_val) = should_run_rx.has_changed() {
+                    debug!("shouldrun set to {new_val}");
+                    if !new_val {
+                        break;
+                    }
+                }
+            }
+        };
+
         // if any of these finish, its because of `break 'inner`,
         // indicating an error occured and the connection is dead anyway,
         tokio::select! {
             _ = read => {},
             _ = write => {},
-            _ = should_run.changed() => {},
+            _ = disconnect => {
+                debug!("ignore next errors, disconnect was called for {current_url}");
+            },
             // _ = shutdown_rx.changed() => {},
         }
 
