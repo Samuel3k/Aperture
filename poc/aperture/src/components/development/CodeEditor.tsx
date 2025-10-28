@@ -120,6 +120,9 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
 
       // Iterate over the changes and send them to the backend.
       viewUpdate.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
+        console.log(fromA, toA, _fromB, _toB, inserted);
+        
+
         const update: FileUpdatePayload = inserted.length
           ? {
               type: "add",

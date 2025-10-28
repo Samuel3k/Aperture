@@ -16,9 +16,9 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
 
     val job: Job = cs.launch {
         try {
-            println("Content before operations: $content")
             while (isActive) {
                 if (hasPendingOperations()) {
+                    println("Content before operations: $content")
                     val res = executeNextOperation()
                     // operation was executed
                     println("Content after operation: $content")
@@ -30,7 +30,6 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
                 }
                 delay(10 + executeDelay)
             }
-            println("Final content: $content")
         } catch (e: Exception) {
             throw e
         }
@@ -123,9 +122,14 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
             private set
 
         override fun execute(file: ApertureFile): ExecutionResult {
+            var before = file.content
+            println("Content before applying execute: $before")
 
             file.content =
                 file.content.substring(0, offset) + file.content.substring(endOffset, file.content.length)
+
+            var after = file.content
+            println("Content after applying execute: $after")
 
             return ExecutionResult(
                 offset,

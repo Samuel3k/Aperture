@@ -122,6 +122,8 @@ export class TauriClient implements ApiClient {
     };
     
     const addLabels = (nodes: Omit<FileSystemNode, "label">[]): FileSystemNode[] => {
+      console.log(nodes);
+      
       return nodes.map((node) => {
         const labeledNode: FileSystemNode = {
           ...node,
