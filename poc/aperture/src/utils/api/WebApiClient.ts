@@ -21,10 +21,11 @@ export class WebApiClient implements ApiClient {
   public async connect(): Promise<void> {}
   public async login(): Promise<void> {}
   public async logout(): Promise<void> {}
+
+  public async setClientConfig(_fileName: string): Promise<void> {}
   public async detectConfig(): Promise<string> {
     throw new Error("Not implemented");
   }
-
   public async readConfig(_fileName: string): Promise<string> {
     return new Promise(() => {});
   }
