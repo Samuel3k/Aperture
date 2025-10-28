@@ -85,8 +85,6 @@ export class TauriClient implements ApiClient {
   ): Promise<() => void> {
     const unlisten = await listen("sessions", (event) => {
       const sessions = JSON.parse(event.payload as string) as Session[];
-      console.log("sessions:");
-      console.log(sessions);
       callback(sessions);
     });
     return unlisten;

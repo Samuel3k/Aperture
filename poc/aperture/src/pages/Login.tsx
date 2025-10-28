@@ -41,8 +41,6 @@ export const LoginForm = () => {
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
 
-  console.log(selectedFile);
-
   const handleSelectFile = async () => {
     try {
       const filePath = await open({
