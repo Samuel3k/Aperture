@@ -47,13 +47,10 @@ pub async fn create_session(
 }
 
 #[tauri::command(async)]
-pub async fn delete_session(
-    state: State<'_, AppState>,
-    session_id: SessionId,
-) -> Result<(), ()> {
+pub async fn delete_session(state: State<'_, AppState>, id: SessionId) -> Result<(), ()> {
     state
         .core
-        .send(ClientToServer::DeleteSession { session_id })
+        .send(ClientToServer::DeleteSession { session_id: id })
         .await;
     Ok(())
 }
