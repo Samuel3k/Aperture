@@ -3,9 +3,7 @@ import "./Dev.css";
 import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Box, Button, TextField } from "@mui/material";
-import { listen } from "@tauri-apps/api/event";
-import { enqueueSnackbar } from "notistack";
+import { Box } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
@@ -20,6 +18,9 @@ import FileSystem from "../../components/development/filesystem/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { FileSystemNode } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
+import { listen } from "@tauri-apps/api/event";
+import { enqueueSnackbar } from "notistack";
+import { CommandPrompt } from "../../components/development/CommandPrompt";
 
 function Dev() {
   const navigate = useNavigate();
@@ -28,22 +29,22 @@ function Dev() {
 
   const termRef = useRef<DevTerminalHandle>(null);
 
-  const [command, setCommand] = useState("");
+  
+
 
   const handleHome = () => {
     apiClient.disconnectFromSession();
     navigate("/select-project");
   };
 
-  const handleExecuteCommand = () => {
+const onExecute = (command: string) => {
     apiClient
       .executeCommand(command)
       .catch((e: Error) =>
         enqueueSnackbar(`Error executing command: ${e.message}`, {
           variant: "error",
-        })
+        }),
       );
-    setCommand("");
   };
 
   useEffect(() => {
@@ -51,7 +52,7 @@ function Dev() {
 
     async function setupListener() {
       unlisten = await listen<string>("terminalout", (event) => {
-        termRef.current?.write(event.payload);
+        termRef.current?.writeln(event.payload);
       });
     }
 
@@ -104,63 +105,47 @@ function Dev() {
           </DevPanel>
         </Box>
 
-        {/* --- Content --- */}
         <PanelGroup direction="horizontal">
-          {/* --- Left content: File System --- */}
           <Panel className="Panel" defaultSize={20} maxSize={40} minSize={10}>
             <FileSystem onSetActiveFile={setActiveFile} />
           </Panel>
 
           <PanelResizeHandle />
 
-          {/* --- Right content --- */}
           <Panel defaultSize={80}>
             <PanelGroup direction="vertical">
               <Panel defaultSize={80}>
-                <PanelGroup direction="vertical">
-                  {/* --- Code Editor --- */}
-                  <Panel minSize={10} className="Panel" defaultSize={70}>
-                    <DevPanel>
-                      <Box sx={{ height: "100%", overflow: "scroll" }}>
-                        <CodeEditor activeFile={activeFile} />
-                      </Box>
-                    </DevPanel>
-                  </Panel>
-
-                  <PanelResizeHandle />
-
-                  {/* --- Dev Terminal --- */}
-                  <Panel minSize={10} defaultSize={30}>
-                    <DevPanel
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        height: "100%",
-                        overflow: "hidden",
-                      }}
-                    >
-                      <DevTerminal ref={termRef} />
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "row",
-                          margin: "16px",
-                          gap: "10px",
-                        }}
-                      >
-                        <TextField
-                          label="Command"
-                          autoCorrect="off"
-                          autoCapitalize="none"
-                          value={command}
-                          onChange={(event) => setCommand(event.target.value)}
-                          sx={{ width: "600px" }}
-                        ></TextField>
-                        <Button onClick={handleExecuteCommand}>Execute</Button>
-                      </Box>
-                    </DevPanel>
-                  </Panel>
-                </PanelGroup>
+                <DevPanel
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    height: "100%", // fill the panel vertically
+                  }}
+                >
+                  <Box sx={{ flex: 1, overflow: "auto" }}>
+                    <CodeEditor activeFile={activeFile} />
+                  </Box>
+                  <DevPanel
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "194px",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <DevTerminal ref={termRef} />
+                  </DevPanel>
+                  <DevPanel
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "25px",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <CommandPrompt onExecute={onExecute} />
+                  </DevPanel>
+                </DevPanel>
               </Panel>
             </PanelGroup>
           </Panel>

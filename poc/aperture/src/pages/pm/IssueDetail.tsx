@@ -189,7 +189,6 @@ const IssueDetail = () => {
   const handleSave = () => {
     setIssue(editedIssue);
     setIsEditing(false);
-    console.log("Saving issue:", editedIssue);
   };
 
   const handleCancel = () => {

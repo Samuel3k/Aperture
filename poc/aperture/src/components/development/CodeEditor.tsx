@@ -221,7 +221,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
   }, [activeFile]);
 
   const extensions = [
-    javascript({ jsx: true }),
+    javascript(),
     EditorView.lineWrapping,
     hoverExtension,
     dracula,

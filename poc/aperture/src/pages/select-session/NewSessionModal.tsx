@@ -1,12 +1,12 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
 import { open } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
+import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import { ConfigEditor } from "../../components/development/config/ConfigEditor";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { useNavigate } from "react-router";
-import { enqueueSnackbar } from "notistack";
 
 type NewSessionModalProps = {
   modalOpen: boolean;
@@ -85,7 +85,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               variant="contained"
               sx={{ mt: 1, alignSelf: "flex-start" }}
             >
-              Save
+              Create
             </Button>
             <Button
               onClick={closeModal}
