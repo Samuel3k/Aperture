@@ -55,6 +55,9 @@ export const LoginForm = () => {
       });
 
       setSelectedFile(filePath);
+
+      if(filePath) apiClient.setClientConfig(filePath);
+
     } catch (error) {
       console.error("Failed to open file dialog", error);
       enqueueSnackbar("Failed to open file dialog.", { variant: "error" });
