@@ -141,6 +141,8 @@ function Dev() {
                       >
                         <TextField
                         label="Command"
+                        autoCorrect="off"
+                        autoCapitalize="none"
                         value={command}
                         onChange={(event) => setCommand(event.target.value)}
                         sx={{ width: "600px" }}

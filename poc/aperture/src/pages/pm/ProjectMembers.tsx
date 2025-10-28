@@ -79,7 +79,10 @@ const ProjectMembers = () => {
               setSelectedUser(newValue);
             }}
             renderInput={(params) => (
-              <TextField {...params} placeholder="Search for a user" />
+              <TextField {...params}
+                         autoCorrect="off"
+                         autoCapitalize="none"
+                         placeholder="Search for a user" />
             )}
           />
           <Button
