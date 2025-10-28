@@ -158,10 +158,10 @@ pub async fn socket_task<Outbound, Inbound>(
         let disconnect = async {
             loop {
                 if let Ok(new_val) = should_run_rx.has_changed() {
-                    debug!("shouldrun set to {new_val}");
                     if !new_val {
                         break;
                     }
+                    sleep(Duration::from_secs(1)).await;
                 }
             }
         };
