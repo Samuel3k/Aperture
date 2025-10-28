@@ -166,7 +166,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async syncFile(path: string): Promise<string> {
-    const response: unknown = await invoke("file_sync", { path: path });
+    const response: any = await invoke("file_sync", { path: path });
     return response.content;
   }
 
@@ -200,7 +200,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    const response: unknown = await invoke("lsp_definition", { varName: hoveredWord, path: path });
+    const response: any = await invoke("lsp_definition", { varName: hoveredWord, path: path });
     return response.content;
   }
 }

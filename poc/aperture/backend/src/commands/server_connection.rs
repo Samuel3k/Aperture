@@ -17,8 +17,9 @@ use tracing::debug;
 use crate::AppState;
 
 #[tauri::command(async)]
-pub async fn set_config_path(state: State<'_, AppState>, path: PathBuf) -> Result<(), ()> {
-    state.core.set_config_from_path(&path).await.okay();
+pub async fn set_config_path(state: State<'_, AppState>, path: String) -> Result<(), ()> {
+    debug!("updating config from: {}", path);
+    state.core.set_config_from_path(&PathBuf::from(path)).await.okay();
     Ok(())
 }
 
