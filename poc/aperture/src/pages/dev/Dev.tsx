@@ -29,7 +29,15 @@ function Dev() {
 
   const termRef = useRef<DevTerminalHandle>(null);
 
-  const onExecute = (command: string) => {
+  
+
+
+  const handleHome = () => {
+    apiClient.disconnectFromSession();
+    navigate("/select-project");
+  };
+
+const onExecute = (command: string) => {
     apiClient
       .executeCommand(command)
       .catch((e: Error) =>
@@ -81,7 +89,7 @@ function Dev() {
                 alignItems: "center",
               }}
             >
-              <SideBarButton onClick={() => navigate("/select-project")}>
+              <SideBarButton onClick={handleHome}>
                 <HomeIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton

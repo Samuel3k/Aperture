@@ -168,8 +168,8 @@ describe("CodeEditor", () => {
       expect(apiClient.updateFileContent).toHaveBeenCalledWith({
         type: "remove",
         path: mockFile.path,
-        startOffset: 20,
-        endOffset: 21,
+        start: 20,
+        end: 21,
       });
     });
   });

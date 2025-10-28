@@ -75,7 +75,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
         };
       } else {
         transaction = {
-          changes: { from: update.startOffset, to: update.endOffset },
+          changes: { from: update.start, to: update.end },
         };
       }
 
@@ -130,8 +130,8 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
           : {
               type: "remove",
               path: activeFile.path,
-              startOffset: fromA,
-              endOffset: toA,
+              start: fromA,
+              end: toA,
             };
         apiClient.updateFileContent(update).catch(console.error);
       });
@@ -221,7 +221,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
   }, [activeFile]);
 
   const extensions = [
-    javascript({ jsx: true }),
+    javascript(),
     EditorView.lineWrapping,
     hoverExtension,
     dracula,

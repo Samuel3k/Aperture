@@ -7,4 +7,4 @@ export interface FileSystemNode {
 
 export type FileUpdatePayload =
   | { type: "add"; path: string; offset: number; content: string }
-  | { type: "remove"; path: string; startOffset: number; endOffset: number };
+  | { type: "remove"; path: string; start: number; end: number };

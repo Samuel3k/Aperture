@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::anyhow;
+use aperture_lib::config::Config;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::projects::Project;
@@ -27,6 +29,7 @@ use tokio::sync::RwLock;
 use tokio::time::sleep;
 use tracing::debug;
 
+use crate::config::ClientConfig;
 use crate::core::connection::socket::socket_task;
 use crate::core::connection::Settings;
 use crate::core::queryable::QueryableState;
@@ -158,12 +161,27 @@ impl Core {
         core
     }
 
+    pub async fn set_config_from_path(&self, path: &PathBuf) -> anyhow::Result<()> {
+        let content = tokio::fs::read_to_string(path).await?;
+        let cfg: ClientConfig = Config::from_string(&content)?;
+        self.set_server_url(cfg.full_url());
+        self.state.write().await.config = cfg;
+
+        Ok(())
+    }
+
     pub fn subscribe(&self) -> broadcast::Receiver<Event> {
         self.events_tx.subscribe()
     }
 
     pub fn send_event(&self, event: Event) {
         self.events_tx.send(event).okay();
+    }
+
+    pub fn set_server_url(&self, url: String) {
+        let mut settings = self.server_connection_settings.borrow().clone();
+        settings.url = url;
+        self.server_connection_settings.send(settings).okay();
     }
 
     pub async fn connect(&self) -> String {

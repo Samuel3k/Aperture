@@ -44,7 +44,7 @@ internal class Session(
                 return GenericResponse(request.seq, "scheduled for execution")
             }
             is LspRequest -> {
-                val ext = request.path.substring(request.path.lastIndexOf("."))
+                val ext = request.path.substringAfterLast(".", "")
                 return supportedLSPs[ext]?.handle(request) ?:
                     GenericResponse(request.seq, "Language not supported")
             }

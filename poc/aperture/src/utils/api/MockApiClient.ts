@@ -41,6 +41,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async setClientConfig(fileName: string): Promise<void> {
+    console.log("[MockApiClient] setClientConfig called with " + fileName);
+    return Promise.resolve();
+  }
+
   public async detectConfig(): Promise<string> {
     console.log("[MockApiClient] detectConfig");
     return Promise.resolve("this/is/my/config.toml");
@@ -118,6 +123,11 @@ export class MockApiClient implements ApiClient {
 
   public async connectToSession(id: bigint): Promise<void> {
     console.log("[MockApiClient] attchSession called with:", id);
+    return Promise.resolve();
+  }
+
+  public async disconnectFromSession(): Promise<void> {
+    console.log("[MockApiClient] disconnectFromSession called.");
     return Promise.resolve();
   }
 

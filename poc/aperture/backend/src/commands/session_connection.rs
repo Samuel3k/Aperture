@@ -8,7 +8,6 @@ use std::sync::Arc;
 
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionToClient;
-use aperture_lib::token::ClientId;
 use aperture_lib::token::SerialId;
 use tauri::State;
 
@@ -75,8 +74,8 @@ pub async fn file_add(
 pub async fn file_remove(
     state: State<'_, AppState>,
     path: String,
-    start_offset: i32,
-    end_offset: i32,
+    start: i32,
+    end: i32,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -85,8 +84,8 @@ pub async fn file_remove(
         ClientToSession::FileRemove {
             path,
             seq,
-            start_offset,
-            end_offset,
+            start,
+            end,
             client_id: state.core.state.read().await.client_id,
         },
     )
