@@ -48,7 +48,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         try {
             when (request) {
                 is AddInFileRequest -> with(request) {
-                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    val relPath = toRelPath(path)
+                    val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
                     connections.forEach {
                         it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, content, offset))))
@@ -56,7 +57,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     return FileAppendUpdate(seq, content, offset)
                 }
                 is RemoveFromFile -> with(request) {
-                    val activeFile = openedFiles[path] ?: return GenericResponse(seq, "File not found")
+                    val relPath = toRelPath(path)
+                    val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                     connections.forEach {
                         it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, startOffset, endOffset))))
@@ -65,15 +67,16 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is CreateFileRequest -> with(request) {
                     println("creating file")
+                    val relPath = toRelPath(path)
                     if (virtual) {
-                        createVirtualFile(path, initContent)
+                        createVirtualFile(relPath, initContent)
                         println("Virtual file created")
                         println("Existing files")
                         openedFiles.forEach { println("${it.key}: ${it.value.path}") }
                         return GenericResponse(seq, "Virtual file created")
                     }
 
-                    val response = if (createFsFile(path, initContent)) "File created" else "File already exists"
+                    val response = if (createFsFile(relPath, initContent)) "File created" else "File already exists"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
@@ -90,7 +93,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is CreateDirRequest -> with(request) {
                     println("creating directory")
-                    val resp = if (createDir(path)) "successful creation" else "dir exists"
+                    val relPath = toRelPath(path)
+                    val resp = if (createDir(relPath)) "successful creation" else "dir exists"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
@@ -105,7 +109,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is DeleteFileRequest -> with(request) {
                     println("deleting file")
-                    val resp = if (deleteFile(path)) "successful deletion" else "didn't work"
+                    val relPath = toRelPath(path)
+                    val resp = if (deleteFile(relPath)) "successful deletion" else "didn't work"
 
                     connections.forEach {
                         it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
@@ -120,17 +125,20 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                 }
                 is OpenFileRequest -> with(request) {
                     println("opening file")
-                    openFsFile(path)
+                    val relPath = toRelPath(path)
+                    openFsFile(relPath)
                     return GenericResponse(seq, "File opened")
                 }
                 is CloseFileRequest -> with(request) {
                     println("closing file")
-                    closeFile(path)
+                    val relPath = toRelPath(path)
+                    closeFile(relPath)
                     return GenericResponse(seq, "File closed")
                 }
                 is FileSyncRequest -> with(request) {
                     println("reading file")
-                    val fileInQuestion = openedFiles[request.path] ?: return GenericResponse(seq, "File not opened")
+                    val relPath = toRelPath(path)
+                    val fileInQuestion = openedFiles[relPath] ?: return GenericResponse(seq, "File not opened")
                     return GenericResponse(seq, fileInQuestion.content)
                 }
                 is FSSync -> with(request) {
@@ -143,6 +151,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         } catch (e: Exception) {
             return GenericResponse(request.seq, "Something failed: ${e.localizedMessage}")
         }
+    }
+
+    private fun toRelPath(path: String): String {
+        return if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
     }
 
     private fun deleteFile(path: String): Boolean {
@@ -167,7 +179,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
 
         if (openedFiles[path] == null) {
             println("opening file")
-            openedFiles[path] = ActiveFile.fromPath("$BASE_FOLDER/$path", fileOpDelay)
+            openedFiles[path] = ActiveFile.fromPath(path, fileOpDelay)
         }
 
         return openedFiles[path]!! as ActiveFile
@@ -193,7 +205,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
      * Created files will be immediately loaded in active files.
      */
     suspend fun createFsFile(path: String, initContent: String? = null): Boolean {
-        val file = File("$BASE_FOLDER/$path")
+        val file = File(path)
         val success = file.createNewFile()
 
         if (success) {
@@ -205,10 +217,17 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     }
 
     fun createDir(path: String): Boolean {
-        if (path.isBlank()) return false
+        if (path.isBlank()) {
+            println("tried to create empty dir")
+            return false
+        }
         val file = File(path)
 
-        if (file.exists()) return false
+        if (file.exists()) {
+            println("cannot create dir: file exists")
+            println(file)
+            return false
+        }
 
         val success = file.mkdirs()
 

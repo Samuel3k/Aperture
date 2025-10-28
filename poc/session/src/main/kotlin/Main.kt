@@ -26,7 +26,7 @@ import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
-internal const val BASE_FOLDER = "/home/runner/workspace/"
+internal const val BASE_FOLDER = "/home/runner/workspace"
 
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
