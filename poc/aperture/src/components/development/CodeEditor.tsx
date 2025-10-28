@@ -188,7 +188,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
   const hoverExtension = useMemo(() => {
     return hoverTooltip(async (view, pos, side) => {
       // Get the word at the hovered position
-      const { from, to, text } = view.state.doc.lineAt(pos);
+      const { from, to, number, text } = view.state.doc.lineAt(pos);
       let start = pos,
         end = pos;
       while (start > from && /\w/.test(text[start - from - 1])) start--;
@@ -199,9 +199,13 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
       if (!hoveredWord || !activeFile) return null;
 
       try {
+        console.log(activeFile.path, number - 1, start - from);
+        
+
         const response = await apiClient.hoverWord(
           activeFile.path,
-          hoveredWord
+          number - 1,
+          start - from
         );
         if (!response) return null;
 

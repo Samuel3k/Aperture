@@ -83,7 +83,7 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             } // drop lock
 
             // Sleep for 3 seconds before trying to attach
-            sleep(Duration::from_millis(3000)).await
+            sleep(Duration::from_millis(3000)).await;
 
             debug!("{:?}", core.session_attach().await);
         }

@@ -140,7 +140,7 @@ export class TauriClient implements ApiClient {
 
   public async syncFileSystem(): Promise<FileSystemNode[]> {
     const files: FileSystemNode[] = addLabels([
-      JSON.parse(await invoke("fs_sync") as string),
+      JSON.parse((await invoke("fs_sync")) as string),
     ]);
     const childrenOfRoot = files[0].children || [];
     return Promise.resolve(childrenOfRoot);
@@ -216,13 +216,15 @@ export class TauriClient implements ApiClient {
     return invoke("execute_command", { command });
   }
 
-  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    // const response: any = await invoke("lsp_definition", {
-    //   varName: hoveredWord,
-    //   path: path,
-    // });
-    console.log(path);
-    return Promise.resolve("Definition for: " + hoveredWord);
+  public async hoverWord(
+    path: string,
+    line: number,
+    character: number
+  ): Promise<string> {
+    const response: unknown = await invoke("lsp_definition", { path, line, character });
+
+    console.log(response);
+    return response;
   }
 }
 

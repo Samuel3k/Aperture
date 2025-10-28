@@ -92,7 +92,11 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return Promise.resolve(() => {});
   }
-  public async hoverWord(_path: string, _hoveredWord: string): Promise<string> {
+  public async hoverWord(
+    _path: string,
+    _line: number,
+    _character: number
+  ): Promise<string> {
     return new Promise(() => {});
   }
 }

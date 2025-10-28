@@ -92,17 +92,19 @@ export class MockApiClient implements ApiClient {
         id: 1n,
         name: "Session 2",
         state: SessionState.Unborn,
-      },{
+      },
+      {
         id: 2n,
         name: "Session 3",
         state: SessionState.Unborn,
-      },{
+      },
+      {
         id: 3n,
         name: "Session 4",
         state: SessionState.Unborn,
       },
     ];
-    const mockSessionsSerialized = mockSessions.map(s => ({
+    const mockSessionsSerialized = mockSessions.map((s) => ({
       ...s,
       id: s.id.toString(),
     }));
@@ -111,7 +113,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
-  public async createSession(_name: string, sessionConfig: string, _project: string): Promise<void> {
+  public async createSession(
+    _name: string,
+    sessionConfig: string,
+    _project: string
+  ): Promise<void> {
     console.log("[MockApiClient] createSession called with:", sessionConfig);
     return Promise.resolve();
   }
@@ -144,18 +150,20 @@ export class MockApiClient implements ApiClient {
     const timeoutId = setTimeout(() => {
       const mockProjects: Project[] = [
         {
-          id: "1", name: "Mock Project 1",
+          id: "1",
+          name: "Mock Project 1",
           owner: "",
           members: [],
           issues: [],
-          sessions: []
+          sessions: [],
         },
         {
-          id: "2", name: "Mock Project 2",
+          id: "2",
+          name: "Mock Project 2",
           owner: "",
           members: [],
           issues: [],
-          sessions: []
+          sessions: [],
         },
       ];
       console.log("[MockApiClient] Simulating projects update:", mockProjects);
@@ -199,19 +207,19 @@ export class MockApiClient implements ApiClient {
     console.log("[MockApiClient] syncFileSystem called");
 
     const mockFiles: FileSystemNode[] = [
-        {
-          path: "src-tauri",
-          label: "src-tauri",
-          type: "directory",
-          children: [
-            {
-              path: "src-tauri/Cargo.toml",
-              label: "Cargo.toml",
-              type: "file",
-            },
-          ],
-        }
-      ];
+      {
+        path: "src-tauri",
+        label: "src-tauri",
+        type: "directory",
+        children: [
+          {
+            path: "src-tauri/Cargo.toml",
+            label: "Cargo.toml",
+            type: "file",
+          },
+        ],
+      },
+    ];
 
     return Promise.resolve(mockFiles);
   }
@@ -312,12 +320,16 @@ export class MockApiClient implements ApiClient {
   }
 
   public async executeCommand(command: string): Promise<any> {
-      info("[MockApiClient] executeCommand called with: " + command);
-      emit("terminalout", "This is your execution results\n");
+    info("[MockApiClient] executeCommand called with: " + command);
+    emit("terminalout", "This is your execution results\n");
   }
 
-  public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    console.log("[MockApiClient] hoverWord called with:", path, hoveredWord);
-    return Promise.resolve(`Definition for "${hoveredWord}" from mock client.`);
+  public async hoverWord(
+    path: string,
+    line: number,
+    character: number
+  ): Promise<string> {
+    console.log("[MockApiClient] hoverWord called with:", path, line, character);
+    return Promise.resolve(`Definition for "${character}" from mock client.`);
   }
 }

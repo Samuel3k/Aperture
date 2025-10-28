@@ -31,8 +31,9 @@ pub async fn detach(state: State<'_, AppState>) -> Result<(), ()> {
 #[tauri::command(async)]
 pub async fn lsp_definition(
     state: State<'_, AppState>,
-    var_name: String,
     path: String,
+    line: i32,
+    character: i32
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -41,8 +42,9 @@ pub async fn lsp_definition(
         ClientToSession::LspDefinitionRequest {
             seq,
             is_virtual_file: false,
-            var_name,
             path,
+            line,
+            character
         },
     )
     .await

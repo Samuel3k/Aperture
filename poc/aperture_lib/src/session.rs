@@ -23,9 +23,9 @@ pub enum ClientToSession {
         seq: SerialId,
         #[serde(rename = "isVirtualFile")]
         is_virtual_file: bool,
-        #[serde(rename = "varName")]
-        var_name: String,
         path: String,
+        line: i32,
+        character: i32
     },
 
     #[serde(rename = "file.add")]

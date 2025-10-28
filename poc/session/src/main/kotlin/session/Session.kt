@@ -26,13 +26,13 @@ internal class Session(
 
     init {
         supportedLSPs.run {
-            // val jsls = JavaScriptLS(scope, fileManager)
-            // set("js", jsls)
-            // set("cjs", jsls)
-            // set("mjs", jsls)
-            // set("ts", jsls)
-            // set("mts", jsls)
-            // set("cts", jsls)
+            val jsls = JavaScriptLS(scope, fileManager)
+            set("js", jsls)
+            set("cjs", jsls)
+            set("mjs", jsls)
+            set("ts", jsls)
+            set("mts", jsls)
+            set("cts", jsls)
         }
         terminalChild.onOutput { line ->
             connections.forEach { connection ->
