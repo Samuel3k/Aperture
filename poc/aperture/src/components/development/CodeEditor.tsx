@@ -2,13 +2,13 @@ import { javascript } from "@codemirror/lang-javascript";
 import { Annotation, EditorState } from "@codemirror/state";
 import { drawSelection, EditorView, hoverTooltip, ViewUpdate } from "@codemirror/view";
 import { useTheme } from "@mui/material";
+import { dracula } from "@uiw/codemirror-theme-dracula";
 import CodeMirror from "@uiw/react-codemirror";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { dracula } from "@uiw/codemirror-theme-dracula";
 
 // Used to distinguish between user edits and remote updates
 const remoteAnnotation = Annotation.define<boolean>();

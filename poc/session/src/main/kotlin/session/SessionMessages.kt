@@ -176,6 +176,7 @@ internal data class ServerFSUpdate(
 @Serializable
 internal data class FileAppendUpdate(
     val seq: Int,
+    val path: String,
     val content: String,
     val position: Int
 ) : Response
@@ -184,6 +185,7 @@ internal data class FileAppendUpdate(
 @Serializable
 internal data class FileDeleteUpdate(
     val seq: Int,
+    val path: String,
     val start: Int,
     val end: Int
 ) : Response

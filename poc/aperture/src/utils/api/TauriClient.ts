@@ -3,8 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 
 import { FileSystemNode, FileUpdatePayload } from "../../types/FileSystem";
 import { Project } from "../../types/Project";
-import { ApiClient } from "./ApiClient";
 import { Session } from "../../types/Session";
+import { ApiClient } from "./ApiClient";
 
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
@@ -161,7 +161,8 @@ export class TauriClient implements ApiClient {
   }
 
   public async syncFile(path: string): Promise<string> {
-    return await invoke("file_sync", { path: path });
+    const response: unknown = await invoke("file_sync", { path: path });
+    return response.content;
   }
 
   public async updateFileContent(update: FileUpdatePayload): Promise<void> {
