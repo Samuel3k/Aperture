@@ -25,7 +25,7 @@ class JavaLsHybridTest {
             """.trimIndent()
         )
 
-        val jsLsp = JavaLsHybrid(mockFs)
+        val jsLsp = JavaScriptLS()
 
         val res = jsLsp.handle(LspDefinitionRequest(
             1,

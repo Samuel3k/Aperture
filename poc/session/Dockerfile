@@ -30,6 +30,9 @@ RUN mkdir -m 0755 /nix \
 # (in case kiril uses cli instead of some library).
 ENV NIX_DIR=/root/.nix-profile
 ENV PATH="${NIX_DIR}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install -g typescript-language-server typescript
 
 # copy the fatJar into the container
 COPY ${JAR_FILE} /app/app.jar

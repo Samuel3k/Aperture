@@ -10,6 +10,13 @@ import kotlinx.serialization.Serializable
 import session.*
 import java.io.File
 
+fun toRelPath(path: String): String {
+    println("turning $path to rel path")
+    val res = if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
+    println("res: $res")
+    return res
+}
+
 internal class FileManager(private val fileOpDelay: Long = 0) {
     private val openedFiles = mutableMapOf<String, ApertureFile>()
 
@@ -153,13 +160,6 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         } catch (e: Exception) {
             return GenericResponse(request.seq, "Something failed: ${e.localizedMessage}")
         }
-    }
-
-    private fun toRelPath(path: String): String {
-        println("turning $path to rel path")
-        val res = if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
-        println("res: $res")
-        return res
     }
 
     private fun deleteFile(path: String): Boolean {
