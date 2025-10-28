@@ -6,6 +6,7 @@ import io.ktor.websocket.Frame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lsp.JavaScriptLS
 import lsp.LspPort
@@ -35,6 +36,7 @@ internal class Session(
         }
         terminalChild.onOutput { line ->
             connections.forEach { connection ->
+                if (!connection.session.isActive) return@forEach
                 scope.launch {
                     connection.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), TerminalOutResponse(line))))
                 }
