@@ -19,7 +19,11 @@ use crate::AppState;
 #[tauri::command(async)]
 pub async fn set_config_path(state: State<'_, AppState>, path: String) -> Result<(), ()> {
     debug!("updating config from: {}", path);
-    state.core.set_config_from_path(&PathBuf::from(path)).await.okay();
+    state
+        .core
+        .set_config_from_path(&PathBuf::from(path))
+        .await
+        .okay();
     Ok(())
 }
 
@@ -118,6 +122,12 @@ pub async fn delete_project(state: State<'_, AppState>, name: ProjectId) -> Resu
         .core
         .send(ClientToServer::DeleteProject { name })
         .await;
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub async fn disconnect(state: State<'_, AppState>) -> Result<(), ()> {
+    state.core.disconnect_server().await;
     Ok(())
 }
 

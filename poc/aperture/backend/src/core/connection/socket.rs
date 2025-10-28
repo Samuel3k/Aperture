@@ -153,11 +153,27 @@ pub async fn socket_task<Outbound, Inbound>(
             }
         };
 
+        // disconnect
+        let should_run_rx = should_run.clone();
+        let disconnect = async {
+            loop {
+                if let Ok(new_val) = should_run_rx.has_changed() {
+                    if !new_val {
+                        break;
+                    }
+                    sleep(Duration::from_secs(1)).await;
+                }
+            }
+        };
+
         // if any of these finish, its because of `break 'inner`,
         // indicating an error occured and the connection is dead anyway,
         tokio::select! {
             _ = read => {},
             _ = write => {},
+            _ = disconnect => {
+                debug!("ignore next errors, disconnect was called for {current_url}");
+            },
             // _ = shutdown_rx.changed() => {},
         }
 

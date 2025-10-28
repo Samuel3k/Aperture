@@ -17,6 +17,7 @@ use serde::Serialize;
 pub struct ServerConfig {
     /// listen on address (e.g. 127.0.0.1)
     pub addr: String,
+    pub port: u16,
     /// e.g. /ws or /aperture
     pub path: String,
     /// config shared with the client. server has precedence over client in case
@@ -40,7 +41,8 @@ impl AbstractConfig for ServerConfig {}
 impl Default for ServerConfig {
     fn default() -> Self {
         ServerConfig {
-            addr: "127.0.0.1:6969".to_string(),
+            addr: "127.0.0.1".to_string(),
+            port: 6969,
             path: "/aperture".to_string(),
             global_config: Config::default(),
             max_connections: 5,

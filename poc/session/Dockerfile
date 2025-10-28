@@ -11,8 +11,6 @@ RUN apt-get update \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Set the working directory
-WORKDIR /app
 
 # install nix package manager
 
@@ -34,8 +32,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 # copy the fatJar into the container
 COPY build/libs/my-app-1.0-fat.jar /app/app.jar
 
-WORKDIR /home/runner/workspace
 
 # the session can now execute system calls to nix-shell nix-build etc
 CMD ["java", "-jar", "/app/app.jar"]
 
+WORKDIR /home/runner/workspace
