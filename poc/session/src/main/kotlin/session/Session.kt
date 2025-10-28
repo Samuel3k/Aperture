@@ -45,18 +45,22 @@ internal class Session(
     }
 
     suspend fun processRequest(request: Request, session: WebSocketServerSession): Response {
+        println("processing request $request")
         when (request) {
             is FileRequest -> return fileManager.handle(request, connections)
             is ExecuteCommandRequest -> {
+                println("EXECUTING COMMAND REQUEST")
                 terminalChild.sendCommand(request.command)
                 return GenericResponse(request.seq, "scheduled for execution")
             }
             is LspRequest -> {
+                println("LSP REQUEST")
                 val ext = request.path.substringAfterLast(".", "")
                 return supportedLSPs[ext]?.handle(request) ?:
                     GenericResponse(request.seq, "Language not supported")
             }
             is AttachRequest -> {
+                println("ATTACH REQUEST")
                 val envSat: Long = System.getenv("SESSION_SAT").toLongOrNull() ?: 69L
                 if (request.sat != envSat) {
                     return ErrorResponse(0, "UNAUTHORISED", "sat token mismatch")
