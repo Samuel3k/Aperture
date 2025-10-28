@@ -77,6 +77,7 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
         val msg = "Content-Length: ${jsonString.toByteArray().size}\r\n\r\n$jsonString"
         writer.write(msg)
         writer.flush()
+        println("just sent $msg to writer")
     }
 
     private suspend fun request(method: String): String {
@@ -99,6 +100,7 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
 
     override suspend fun handle(request: LspRequest): GenericResponse = when (request) {
         is LspDefinitionRequest -> with(request) {
+            println("LSP DEFINITION REQUEST RECEIVED: $request")
             val path = toRelPath(request.path)
 
             // language=json
@@ -125,6 +127,7 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
             }
             """.trimIndent()
             val resp = request(method)
+            println("response received from lsp: $resp")
 
             return@with GenericResponse(request.seq, resp)
         }
