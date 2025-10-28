@@ -64,7 +64,7 @@ pub async fn file_add(
             seq,
             offset,
             content,
-            client_id: state.core.state.read().await.client_id
+            client_id: state.core.state.read().await.client_id,
         },
     )
     .await
