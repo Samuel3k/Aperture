@@ -217,11 +217,12 @@ export class TauriClient implements ApiClient {
   }
 
   public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    const response: any = await invoke("lsp_definition", {
-      varName: hoveredWord,
-      path: path,
-    });
-    return response.content;
+    // const response: any = await invoke("lsp_definition", {
+    //   varName: hoveredWord,
+    //   path: path,
+    // });
+    console.log(path);
+    return Promise.resolve("Definition for: " + hoveredWord);
   }
 }
 
