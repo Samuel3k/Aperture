@@ -330,6 +330,7 @@ impl ConnectionInstance {
             }
 
             let _ = sh.storage.sessions.remove(&session_id);
+            let _ = sh.storage.session_configs.remove(&session_id);
             sh.storage.state = 1;
 
             sh.live_instances
@@ -386,6 +387,7 @@ impl ConnectionInstance {
             let containers = sessions
                 .iter()
                 .filter_map(|s| {
+                    sh.storage.session_configs.remove(s);
                     sh.storage.sessions.remove(s);
                     sh.live_instances.remove(s)
                 })

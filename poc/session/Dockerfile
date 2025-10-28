@@ -7,6 +7,7 @@ RUN apt-get update \
         openjdk-21-jre-headless \
         curl \
         bash \
+        git \
         xz-utils \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
