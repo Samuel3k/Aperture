@@ -11,8 +11,6 @@ RUN apt-get update \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Set build argument for application details
-ARG JAR_FILE=build/libs/my-app-1.0-fat.jar app.jar
 
 # install nix package manager
 
@@ -32,7 +30,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     npm install -g typescript-language-server typescript
 
 # copy the fatJar into the container
-COPY ${JAR_FILE} /app/app.jar
+COPY build/libs/my-app-1.0-fat.jar /app/app.jar
+
 
 # the session can now execute system calls to nix-shell nix-build etc
 CMD ["java", "-jar", "/app/app.jar"]
