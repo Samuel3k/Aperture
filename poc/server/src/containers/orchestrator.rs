@@ -61,7 +61,10 @@ impl Orchestrator {
         )?;
 
         // name the container so we can find it later
-        let name = format!("session-{}-{}-{}", session.owner, session.name, session.id);
+        let name = format!(
+            "session-{}-{}-{:x}",
+            session.owner, session.name, session.id.0
+        );
         tracing::debug!("requesting new container {name}");
 
         tracing::debug!("creating host mount");
