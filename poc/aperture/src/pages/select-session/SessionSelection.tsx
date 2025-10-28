@@ -14,43 +14,60 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/general/AvatarMenu";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { Session } from "../../types/Session";
+import apiClient from "../../utils/api/ApiClientFactory";
 import NewSessionModal from "./NewSessionModal";
 import SessionStatusLight from "./SessionStatusLight";
-import apiClient from "../../utils/api/ApiClientFactory";
-import { enqueueSnackbar } from "notistack";
 
 const SessionSelection = () => {
   const navigate = useNavigate();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [sessions, setSessions] = useState<Session[]>([])
+  const [sessions, setSessions] = useState<Session[]>([]);
 
   const handleSessionClick = (id: bigint) => {
-    apiClient.connectToSession(id)
+    apiClient
+      .connectToSession(id)
       .then(() => navigate("/select-view"))
-      .catch((e: Error) => enqueueSnackbar(`Error connecting to session: ${e.message}`, { variant: "error" }));
+      .catch((e: Error) =>
+        enqueueSnackbar(`Error connecting to session: ${e.message}`, {
+          variant: "error",
+        })
+      );
   };
   const handleSessionDelete = (id: bigint) => {
-    apiClient.deleteSession(id)
-      .catch((e: Error) => enqueueSnackbar(`Error deleting session: ${e.message}`, { variant: "error" }))
-  }
+    apiClient
+      .deleteSession(id)
+      .then(() => {
+        setSessions(sessions.filter((s) => s.id != id));
+      })
+      .catch((e: Error) =>
+        enqueueSnackbar(`Error deleting session: ${e.message}`, {
+          variant: "error",
+        })
+      );
+  };
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
-
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
     const project = localStorage.getItem("selectedProject");
-    apiClient.fetchSessions(project as string)
-      .catch((e: Error) => enqueueSnackbar(`Error when fetching sessions: ${e.message}`, { variant: "error" }))
+    apiClient
+      .fetchSessions(project as string)
+      .catch((e: Error) =>
+        enqueueSnackbar(`Error when fetching sessions: ${e.message}`, {
+          variant: "error",
+        })
+      );
 
     // Subscribe to session updates
     apiClient
@@ -73,7 +90,6 @@ const SessionSelection = () => {
       if (unsubscribe) unsubscribe();
     };
   }, [apiClient]);
-
 
   return (
     <Box
