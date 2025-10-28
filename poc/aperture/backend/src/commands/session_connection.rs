@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionToClient;
-use aperture_lib::token::{ClientId, SerialId};
+use aperture_lib::token::SerialId;
 use tauri::State;
 
 use crate::core::Core;
