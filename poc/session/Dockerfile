@@ -14,9 +14,6 @@ RUN apt-get update \
 # Set the working directory
 WORKDIR /app
 
-# Set build argument for application details
-ARG JAR_FILE=build/libs/my-app-1.0-fat.jar app.jar
-
 # install nix package manager
 
 RUN mkdir -m 0755 /nix \
@@ -35,7 +32,9 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     npm install -g typescript-language-server typescript
 
 # copy the fatJar into the container
-COPY ${JAR_FILE} /app/app.jar
+COPY build/libs/my-app-1.0-fat.jar /app/app.jar
+
+WORKDIR /home/runner/workspace
 
 # the session can now execute system calls to nix-shell nix-build etc
 CMD ["java", "-jar", "/app/app.jar"]
