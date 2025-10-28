@@ -166,6 +166,12 @@ impl Core {
         self.events_tx.send(event).okay();
     }
 
+    pub fn set_server_url(&self, url: String) {
+        let mut settings = self.server_connection_settings.borrow().clone();
+        settings.url = url;
+        self.server_connection_settings.send(settings).okay();
+    }
+
     pub async fn connect(&self) -> String {
         let url = { self.server_connection_settings.borrow().url.clone() };
         if url.is_empty() {

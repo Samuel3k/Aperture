@@ -8,7 +8,6 @@ use std::sync::Arc;
 
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionToClient;
-use aperture_lib::token::ClientId;
 use aperture_lib::token::SerialId;
 use tauri::State;
 

@@ -14,6 +14,8 @@ use crate::AppState;
 
 #[tauri::command(async)]
 pub async fn connect(state: State<'_, AppState>) -> Result<String, ()> {
+    let url = state.core.state.read().await.config.full_url();
+    state.core.set_server_url(url);
     Ok(state.core.connect().await)
 }
 
