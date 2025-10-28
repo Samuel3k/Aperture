@@ -103,6 +103,7 @@ pub fn run() {
             commands::config::validate_config,
             commands::config::commit_config,
             commands::config::end_config_session,
+            commands::server_connection::set_config_path,
             commands::server_connection::connect,
             commands::server_connection::available_sessions,
             commands::server_connection::auth,
