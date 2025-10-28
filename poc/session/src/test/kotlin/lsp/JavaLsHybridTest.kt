@@ -15,11 +15,11 @@ class JavaLsHybridTest {
             "test.java",
             // language=Java
             """
-            public class Main {
+            public class HelloWorld {
                 public static void main(String[] args) {
-                    int abc = 123;
-            
-                    System.out.println(abc);
+                    System.out.println("Hello, World!");
+                  int n = 5;
+                  System.out.println(n);
                 }
             }
             """.trimIndent()
@@ -31,10 +31,10 @@ class JavaLsHybridTest {
             1,
             true,
             "test.java",
-            "abc",
+            "n",
         ))
 
-        assertEquals("location is: 77", res.content)
+        assertEquals("location is: 126", res.content)
 
         mockFs.dispose()
     }
