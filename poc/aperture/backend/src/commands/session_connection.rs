@@ -73,8 +73,8 @@ pub async fn file_add(
 pub async fn file_remove(
     state: State<'_, AppState>,
     path: String,
-    start_offset: i32,
-    end_offset: i32,
+    start: i32,
+    end: i32,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -83,8 +83,8 @@ pub async fn file_remove(
         ClientToSession::FileRemove {
             path,
             seq,
-            start_offset,
-            end_offset,
+            start,
+            end,
         },
     )
     .await

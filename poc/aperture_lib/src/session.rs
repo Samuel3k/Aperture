@@ -41,9 +41,9 @@ pub enum ClientToSession {
         path: String,
         seq: SerialId,
         #[serde(rename = "startOffset")]
-        start_offset: i32,
+        start: i32,
         #[serde(rename = "endOffset")]
-        end_offset: i32,
+        end: i32,
     },
 
     #[serde(rename = "file.create")]
@@ -113,10 +113,8 @@ pub enum SessionToClient {
     #[serde(rename = "file.update.delete")]
     FileRemove {
         path: String,
-        #[serde(rename = "startOffset")]
-        start_offset: i32,
-        #[serde(rename = "endOffset")]
-        end_offset: i32,
+        start: i32,
+        end: i32,
     },
 }
 
