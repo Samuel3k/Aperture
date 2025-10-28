@@ -307,6 +307,8 @@ impl ConnectionInstance {
         // - session exists
         // - user is owner
 
+        debug!("{} is deleting session {session_id}", self.user_id);
+
         let maybe_sesh = {
             let mut sh = session().write().await;
             let Some(info) = sh.storage.sessions.get(&session_id) else {

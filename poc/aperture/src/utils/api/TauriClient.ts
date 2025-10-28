@@ -6,6 +6,28 @@ import { Project } from "../../types/Project";
 import { Session } from "../../types/Session";
 import { ApiClient } from "./ApiClient";
 
+// Helper methods
+
+const getLabelFromPath = (path: string): string => {
+  const parts = path.split("/").filter(Boolean);
+  return parts[parts.length - 1];
+};
+
+const addLabels = (
+  nodes: Omit<FileSystemNode, "label">[]
+): FileSystemNode[] => {
+  return (
+    nodes.map((node) => {
+      const labeledNode: FileSystemNode = {
+        ...node,
+        label: getLabelFromPath(node.path),
+        children: node.children ? addLabels(node.children) : undefined,
+      };
+      return labeledNode;
+    }) || []
+  );
+};
+
 /**
  * Implements the ApiClient interface for the Tauri native desktop environment.
  *
@@ -63,17 +85,21 @@ export class TauriClient implements ApiClient {
     return invoke("available_sessions", { project });
   }
 
-  public async createSession(name: string, sessionConfig: string, project: string): Promise<void> {
+  public async createSession(
+    name: string,
+    sessionConfig: string,
+    project: string
+  ): Promise<void> {
     return invoke("create_session", { name, template: sessionConfig, project });
   }
   public async connectToSession(id: bigint): Promise<void> {
-    return invoke("connect_to_session", { id })
+    return invoke("connect_to_session", { id });
   }
   public async disconnectFromSession(): Promise<void> {
     return invoke("detach");
   }
   public async deleteSession(id: bigint): Promise<void> {
-    return invoke("delete_session", { id })
+    return invoke("delete_session", { id });
   }
 
   public async requestProjects(): Promise<void> {
@@ -112,35 +138,26 @@ export class TauriClient implements ApiClient {
     await invoke("execute_code", { filePath });
   }
 
+  public async syncFileSystem(): Promise<FileSystemNode[]> {
+    const files: FileSystemNode[] = addLabels([
+      JSON.parse(await invoke("fs_sync") as string),
+    ]);
+    const childrenOfRoot = files[0].children || [];
+    return Promise.resolve(childrenOfRoot);
+  }
+
   public async onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
-
-    const getLabelFromPath = (path: string): string => {
-      const parts = path.split("/").filter(Boolean);
-      return parts[parts.length - 1];
-    };
-    
-    const addLabels = (nodes: Omit<FileSystemNode, "label">[]): FileSystemNode[] => {
-      return nodes.map((node) => {
-        const labeledNode: FileSystemNode = {
-          ...node,
-          label: getLabelFromPath(node.path),
-          children: node.children ? addLabels(node.children) : undefined,
-        };
-        return labeledNode;
-      }) || [];
-    };
-    
     const unlisten = await listen("update_filesystem", (event) => {
-      const files: FileSystemNode[] = addLabels([JSON.parse(event.payload as string)]);
-      console.log(files);
+      const files: FileSystemNode[] = addLabels([
+        JSON.parse(event.payload as string),
+      ]);
       const childrenOfRoot = files[0].children || [];
       callback(childrenOfRoot);
     });
     return unlisten;
   }
-
 
   public async createFileSystemNode(
     path: string,
@@ -196,11 +213,14 @@ export class TauriClient implements ApiClient {
     return unlisten;
   }
   public async executeCommand(command: string): Promise<any> {
-      return invoke("execute_command", { command });
+    return invoke("execute_command", { command });
   }
 
   public async hoverWord(path: string, hoveredWord: string): Promise<string> {
-    const response: any = await invoke("lsp_definition", { varName: hoveredWord, path: path });
+    const response: any = await invoke("lsp_definition", {
+      varName: hoveredWord,
+      path: path,
+    });
     return response.content;
   }
 }

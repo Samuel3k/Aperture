@@ -165,6 +165,12 @@ export interface ApiClient {
   executeCode(filePath: string): Promise<void>;
 
   /**
+   * Fetches the filesystem from the session.
+   * @returns The filesystem from the root of the project, i.e. all files under the root of the project.
+   */
+  syncFileSystem(): Promise<FileSystemNode[]>;
+
+  /**
    * When the client receives a message that the list of files has been updated,
    * call the provided callback with the new list of files.
    * @param callback - The function to call when files are updated.
