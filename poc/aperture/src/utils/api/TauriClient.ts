@@ -161,7 +161,7 @@ export class TauriClient implements ApiClient {
   }
 
   public async syncFile(path: string): Promise<string> {
-    const response: unknown = await invoke("file_sync", { path: path });
+    const response: any = await invoke("file_sync", { path: path });
     return response.content;
   }
 
