@@ -3,26 +3,31 @@ package lsp
 import BASE_FOLDER
 import fs.FileManager
 import fs.toRelPath
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.intellij.lang.annotations.Language
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.MissingFieldException
+import session.ApertureJson
 import session.GenericResponse
 import session.LspDefinitionRequest
 import session.LspRequest
 import java.io.BufferedReader
-import java.io.File
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
-import kotlin.time.Duration.Companion.milliseconds
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 
+@OptIn(ExperimentalSerializationApi::class)
 internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: FileManager): LspPort {
     val lspProcess: Process = ProcessBuilder("npx", "typescript-language-server", "--stdio")
         .redirectErrorStream(true)
         .start()
     private val writer = OutputStreamWriter(lspProcess.outputStream)
     private val reader = InputStreamReader(lspProcess.inputStream)
+    private val idGen: AtomicInteger = AtomicInteger(0)
+    private val requests = ConcurrentHashMap<Int, CompletableDeferred<String>>()
 
     init {
         scope.launch {
@@ -43,14 +48,21 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
                 val json = String(body)
 
                 println("LSP JSON: $json")
-                // TODO: parse JSON and forward to user
+                try {
+                    val lspResponse = ApertureJson.json.decodeFromString<LspResponse>(json)
+                    requests[lspResponse.id]?.complete(json)
+                } catch (e: MissingFieldException) {
+                    println("Ignoring LSP notification. Panic if this json has id and this is still printed: $json")
+                } catch (e: Exception) {
+                    println("Exception during parsing of lsp response or something: $e")
+                }
             }
         }
         // language=json
         sendToWriter("""
         { 
           "jsonrpc": "2.0",
-          "id": 1,
+          "id": ${idGen.incrementAndGet()},
           "method": "initialize",
           "params": {
             "processId": null,
@@ -65,6 +77,24 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
         val msg = "Content-Length: ${jsonString.toByteArray().size}\r\n\r\n$jsonString"
         writer.write(msg)
         writer.flush()
+    }
+
+    private suspend fun request(method: String): String {
+        val id = idGen.incrementAndGet()
+        val deferred = CompletableDeferred<String>()
+        requests[id] = deferred
+
+        val json = """
+            {
+              "jsonrpc": "2.0",
+              "id": $id,
+              $method
+            }
+        """.trimIndent()
+
+        sendToWriter(json)
+
+        return deferred.await()
     }
 
     override suspend fun handle(request: LspRequest): GenericResponse = when (request) {
@@ -87,18 +117,16 @@ internal class JavaScriptLS(scope: CoroutineScope, override val fileManager: Fil
             """.trimIndent())
 
             // language=json
-            sendToWriter("""
-            {
-              "jsonrpc": "2.0",
-              "id": 3,
-              "method": "textDocument/definition",
-              "params": {
+            val method = """
+            "method": "textDocument/definition",
+            "params": {
                 "textDocument": { "uri": "file://$path" },
                 "position": { "line": $line, "character": $character }
-              }
             }
-            """.trimIndent())
-            return@with GenericResponse(1, "sent textDocument/definition")
+            """.trimIndent()
+            val resp = request(method)
+
+            return@with GenericResponse(request.seq, resp)
         }
     }
 }
