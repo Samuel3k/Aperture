@@ -122,8 +122,6 @@ export class TauriClient implements ApiClient {
     };
     
     const addLabels = (nodes: Omit<FileSystemNode, "label">[]): FileSystemNode[] => {
-      console.log(nodes);
-      
       return nodes.map((node) => {
         const labeledNode: FileSystemNode = {
           ...node,
@@ -131,12 +129,14 @@ export class TauriClient implements ApiClient {
           children: node.children ? addLabels(node.children) : undefined,
         };
         return labeledNode;
-      });
+      }) || [];
     };
     
     const unlisten = await listen("update_filesystem", (event) => {
-      const files: FileSystemNode[] = addLabels([JSON.parse(event.payload as string)])
-      callback(files);
+      const files: FileSystemNode[] = addLabels([JSON.parse(event.payload as string)]);
+      console.log(files);
+      const childrenOfRoot = files[0].children || [];
+      callback(childrenOfRoot);
     });
     return unlisten;
   }
