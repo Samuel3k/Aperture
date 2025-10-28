@@ -20,7 +20,7 @@ internal class Session(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val plugins = mutableListOf<Plugin>()
     private val supportedLSPs = mutableMapOf<String, LspPort>()
-    val connections: MutableList<WebSocketServerSession> = Collections.synchronizedList(ArrayList())
+    val connections: MutableList<Connection> = Collections.synchronizedList(ArrayList())
     val terminalChild = TerminalChild(scope)
 
     init {
@@ -28,15 +28,15 @@ internal class Session(
             set("java", JavaLsHybrid(fileManager))
         }
         terminalChild.onOutput { line ->
-            connections.forEach { session ->
+            connections.forEach { connection ->
                 scope.launch {
-                    session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), TerminalOutResponse(line))))
+                    connection.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), TerminalOutResponse(line))))
                 }
             }
         }
     }
 
-    suspend fun processRequest(request: Request, connection: WebSocketServerSession): Response {
+    suspend fun processRequest(request: Request, session: WebSocketServerSession): Response {
         when (request) {
             is FileRequest -> return fileManager.handle(request, connections)
             is ExecuteCommandRequest -> {
@@ -55,7 +55,7 @@ internal class Session(
                 } else {
                     authorisedClients.add(request.client_id)
                     println("authorised client ${request.client_id}")
-                    connections.add(connection)
+                    connections.add(Connection(session, request.client_id))
                     return GenericResponse(0, "authorised")
                 }
             }

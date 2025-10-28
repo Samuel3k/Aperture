@@ -44,7 +44,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     /**
      * Handle a File Request.
      */
-    suspend fun handle(request: FileRequest, connections: List<WebSocketServerSession>): Response {
+    suspend fun handle(request: FileRequest, connections: List<Connection>): Response {
         try {
             when (request) {
                 is AddInFileRequest -> with(request) {
@@ -52,7 +52,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, relPath, content, offset))))
+                        if (it.clientId == request.client_id) return@forEach
+                        it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, relPath, content, offset))))
                     }
                     return FileAppendUpdate(seq, relPath, content, offset)
                 }
@@ -61,7 +62,8 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                     connections.forEach {
-                        it.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, relPath, startOffset, endOffset))))
+                        if (it.clientId == request.client_id) return@forEach
+                        it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, relPath, startOffset, endOffset))))
                     }
                     return FileDeleteUpdate(seq, relPath, startOffset, endOffset)
                 }
@@ -79,7 +81,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val response = if (createFsFile(relPath, initContent)) "File created" else "File already exists"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                        it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
                     }
@@ -97,7 +99,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (createDir(relPath)) "successful creation" else "dir exists"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                        it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
                     }
@@ -113,7 +115,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (deleteFile(relPath)) "successful deletion" else "didn't work"
 
                     connections.forEach {
-                        it.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
+                        it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
                     }
