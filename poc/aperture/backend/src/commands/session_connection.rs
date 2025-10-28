@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use aperture_lib::session::ClientToSession;
 use aperture_lib::session::SessionToClient;
-use aperture_lib::token::SerialId;
+use aperture_lib::token::{ClientId, SerialId};
 use tauri::State;
 
 use crate::core::Core;
@@ -64,7 +64,7 @@ pub async fn file_add(
             seq,
             offset,
             content,
-            client_id
+            client_id: state.core.state.read().await.client_id
         },
     )
     .await
@@ -86,7 +86,7 @@ pub async fn file_remove(
             seq,
             start_offset,
             end_offset,
-            client_id
+            client_id: state.core.state.read().await.client_id
         },
     )
     .await
