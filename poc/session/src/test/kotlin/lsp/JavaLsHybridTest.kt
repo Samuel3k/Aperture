@@ -12,7 +12,7 @@ class JavaLsHybridTest {
     fun `finds declaration`():Unit = runBlocking {
         val mockFs = FileManager()
         mockFs.createVirtualFile(
-            "test",
+            "test.java",
             // language=Java
             """
             public class Main {
@@ -29,10 +29,9 @@ class JavaLsHybridTest {
 
         val res = jsLsp.handle(LspDefinitionRequest(
             1,
-            "javascript",
             true,
+            "test.java",
             "abc",
-            "test"
         ))
 
         assertEquals("location is: 77", res.content)

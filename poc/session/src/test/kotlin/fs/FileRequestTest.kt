@@ -15,8 +15,8 @@ class FileRequestTest {
     fun `create a file and edit it`() = runBlocking {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file")
-        val request = AddInFileRequest("file".toVirtedPath(), 1, 0, "Some content in the file.")
-        fileManager.handle(request, connections)
+        val request = AddInFileRequest("file".toVirtedPath(), 1, 0, "Some content in the file.", 1)
+        fileManager.handle(request, ArrayList())
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -30,10 +30,10 @@ class FileRequestTest {
         val fileManager = FileManager()
         val tested = fileManager.createVirtualFile("file.js")
         val path = "file.js".toVirtedPath()
-        fileManager.handle(AddInFileRequest(path, 1, 0, "let a = 132;\n"), connections)
-        fileManager.handle(AddInFileRequest(path, 2, 13, "a += 12;\n"), connections)
-        fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);"), connections)
-        fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n"), connections)
+        fileManager.handle(AddInFileRequest(path, 1, 0, "let a = 132;\n", 1), ArrayList())
+        fileManager.handle(AddInFileRequest(path, 2, 13, "a += 12;\n", 1), ArrayList())
+        fileManager.handle(AddInFileRequest(path, 3, 22, "console.log(a);", 1), ArrayList())
+        fileManager.handle(AddInFileRequest(path, 4, 13, "a -= 12;\n", 1), ArrayList())
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -59,7 +59,7 @@ class FileRequestTest {
             }
         """.trimIndent())
 
-        fileManager.handle(RemoveFromFile(path, 1, 34, 47), connections)
+        fileManager.handle(RemoveFromFile(path, 1, 34, 47, 1), ArrayList())
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
@@ -83,8 +83,8 @@ class FileRequestTest {
             }
         """.trimIndent())
 
-        fileManager.handle(RemoveFromFile(path, 1, 45, 47), connections)
-        fileManager.handle(AddInFileRequest(path, 1, 45, "21"), connections)
+        fileManager.handle(RemoveFromFile(path, 1, 45, 47, 1), ArrayList())
+        fileManager.handle(AddInFileRequest(path, 1, 45, "21", 1), ArrayList())
 
         while (tested.hasPendingOperations()) tested.executeNextOperation()
 
