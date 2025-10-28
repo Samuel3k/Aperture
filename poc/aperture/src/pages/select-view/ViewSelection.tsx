@@ -8,6 +8,7 @@ import { useNavigate } from "react-router";
 
 import { AvatarMenu } from "../../components/general/AvatarMenu";
 import { SideBarButton } from "../../components/general/SideBarButton";
+import apiClient from "../../utils/api/ApiClientFactory";
 import { ViewCard } from "./ViewCard";
 
 const views = [
@@ -40,6 +41,11 @@ const views = [
 const ViewSelection = () => {
   const navigate = useNavigate();
 
+  const handleHome = () => {
+    apiClient.disconnectFromSession();
+    navigate("/select-project");
+  }
+
   return (
     <Box
       sx={{
@@ -55,7 +61,7 @@ const ViewSelection = () => {
       </Box>
 
       <Box sx={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
-        <SideBarButton onClick={() => navigate("/select-project")}>
+        <SideBarButton onClick={handleHome}>
           <HomeIcon sx={{ fontSize: 35 }} />
         </SideBarButton>
       </Box>

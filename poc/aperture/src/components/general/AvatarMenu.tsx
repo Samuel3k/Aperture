@@ -27,6 +27,7 @@ export const AvatarMenu = () => {
   };
 
   const handleLogout = () => {
+    apiClient.disconnectFromSession();
     apiClient.logout();
     handleClose();
     navigate("/");

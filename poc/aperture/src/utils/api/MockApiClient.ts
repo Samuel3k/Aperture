@@ -126,6 +126,11 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async disconnectFromSession(): Promise<void> {
+    console.log("[MockApiClient] disconnectFromSession called.");
+    return Promise.resolve();
+  }
+
   public async requestProjects(): Promise<void> {
     console.log("[MockApiClient] requestProjects called.");
     return Promise.resolve();

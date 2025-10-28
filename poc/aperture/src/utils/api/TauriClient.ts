@@ -69,6 +69,9 @@ export class TauriClient implements ApiClient {
   public async connectToSession(id: bigint): Promise<void> {
     return invoke("connect_to_session", { id })
   }
+  public async disconnectFromSession(): Promise<void> {
+    return invoke("detach");
+  }
   public async deleteSession(id: bigint): Promise<void> {
     return invoke("delete_session", { id })
   }

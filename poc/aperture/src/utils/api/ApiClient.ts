@@ -110,6 +110,12 @@ export interface ApiClient {
    */
   connectToSession(id: bigint): Promise<void>;
 
+  /**
+   * Detach from the current session.
+   * @returns {Promise<void>} - Promise that resolves in success or in error if client can't detach.
+   */
+  disconnectFromSession(): Promise<void>;
+
   /** Initiate a request for the available projects.
    * @returns - Always resolves in succecss.
    */

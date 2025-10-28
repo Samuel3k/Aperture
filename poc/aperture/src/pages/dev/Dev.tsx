@@ -4,20 +4,22 @@ import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Box, Button, TextField } from "@mui/material";
+import { listen } from "@tauri-apps/api/event";
+import { enqueueSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
-
 import CodeEditor from "../../components/development/CodeEditor";
 import { DevPanel } from "../../components/development/DevPanel";
-import { DevTerminal, DevTerminalHandle } from "../../components/development/DevTerminal";
+import {
+  DevTerminal,
+  DevTerminalHandle,
+} from "../../components/development/DevTerminal";
 import FileSystem from "../../components/development/filesystem/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { FileSystemNode } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { listen } from "@tauri-apps/api/event";
-import { enqueueSnackbar } from "notistack";
 
 function Dev() {
   const navigate = useNavigate();
@@ -28,19 +30,28 @@ function Dev() {
 
   const [command, setCommand] = useState("");
 
-  const handleExecuteCommand = () => {
-    apiClient.executeCommand(command)
-      .catch((e: Error) => enqueueSnackbar(`Error executing command: ${e.message}`, { variant: "error" }))
-    setCommand("");
-  } 
+  const handleHome = () => {
+    apiClient.disconnectFromSession();
+    navigate("/select-project");
+  };
 
+  const handleExecuteCommand = () => {
+    apiClient
+      .executeCommand(command)
+      .catch((e: Error) =>
+        enqueueSnackbar(`Error executing command: ${e.message}`, {
+          variant: "error",
+        })
+      );
+    setCommand("");
+  };
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
 
     async function setupListener() {
       unlisten = await listen<string>("terminalout", (event) => {
-        termRef.current?.write(event.payload)
+        termRef.current?.write(event.payload);
       });
     }
 
@@ -50,8 +61,6 @@ function Dev() {
       if (unlisten) unlisten();
     };
   }, []);
-
-  
 
   return (
     <Box
@@ -79,7 +88,7 @@ function Dev() {
                 alignItems: "center",
               }}
             >
-              <SideBarButton onClick={() => navigate("/select-project")}>
+              <SideBarButton onClick={handleHome}>
                 <HomeIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
               <SideBarButton
@@ -112,8 +121,8 @@ function Dev() {
                   {/* --- Code Editor --- */}
                   <Panel minSize={10} className="Panel" defaultSize={70}>
                     <DevPanel>
-                    <Box sx={{ height: "100%", overflow: "scroll" }}>
-                      <CodeEditor activeFile={activeFile} />
+                      <Box sx={{ height: "100%", overflow: "scroll" }}>
+                        <CodeEditor activeFile={activeFile} />
                       </Box>
                     </DevPanel>
                   </Panel>
@@ -123,37 +132,32 @@ function Dev() {
                   {/* --- Dev Terminal --- */}
                   <Panel minSize={10} defaultSize={30}>
                     <DevPanel
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      height: "100%",
-                      overflow: "hidden",
-                    }}
-                    >
-                      <DevTerminal ref={termRef}/>
-                      <Box
-                      sx={{
+                      style={{
                         display: "flex",
-                        flexDirection: "row",
-                        margin: "16px",
-                        gap: "10px",
+                        flexDirection: "column",
+                        height: "100%",
+                        overflow: "hidden",
                       }}
+                    >
+                      <DevTerminal ref={termRef} />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: "row",
+                          margin: "16px",
+                          gap: "10px",
+                        }}
                       >
                         <TextField
-                        label="Command"
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        value={command}
-                        onChange={(event) => setCommand(event.target.value)}
-                        sx={{ width: "600px" }}
-                      ></TextField>
-                      <Button
-                        onClick={handleExecuteCommand}
-                      >
-                        Execute
-                      </Button>
+                          label="Command"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          value={command}
+                          onChange={(event) => setCommand(event.target.value)}
+                          sx={{ width: "600px" }}
+                        ></TextField>
+                        <Button onClick={handleExecuteCommand}>Execute</Button>
                       </Box>
-                      
                     </DevPanel>
                   </Panel>
                 </PanelGroup>

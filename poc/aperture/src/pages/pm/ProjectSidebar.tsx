@@ -6,9 +6,15 @@ import { Box } from "@mui/material";
 import { useNavigate } from "react-router";
 
 import { SideBarButton } from "../../components/general/SideBarButton";
+import apiClient from "../../utils/api/ApiClientFactory";
 
 export const ProjectSidebar = () => {
   const navigate = useNavigate();
+
+  const handleHome = () => {
+    apiClient.disconnectFromSession();
+    navigate("/select-project");
+  };
 
   return (
     <Box
@@ -23,7 +29,7 @@ export const ProjectSidebar = () => {
         borderRight: "1px solid #333",
       }}
     >
-      <SideBarButton onClick={() => navigate("/select-project")}>
+      <SideBarButton onClick={handleHome}>
         <HomeIcon sx={{ fontSize: 35 }} />
       </SideBarButton>
       <SideBarButton onClick={() => navigate("/pm")}>

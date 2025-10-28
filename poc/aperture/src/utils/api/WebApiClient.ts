@@ -47,6 +47,7 @@ export class WebApiClient implements ApiClient {
   public async connectToSession(_id: bigint): Promise<void> {
     throw new Error("Not implemented");
   }
+  public async disconnectFromSession(): Promise<void> {}
 
   public async executeCommand(_command: string): Promise<any> {
       throw new Error("unimplemented")
