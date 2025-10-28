@@ -4,17 +4,28 @@
 // #[tauri::command(async)]
 // pub async fn cmd(state: State<'_, AppState>) -> Result<(), ()> {}
 
+use std::path::PathBuf;
+
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::token::ProjectId;
 use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
+use aperture_lib::DiscardResult;
 use tauri::State;
+use tracing::debug;
 
 use crate::AppState;
 
 #[tauri::command(async)]
+pub async fn set_config_path(state: State<'_, AppState>, path: PathBuf) -> Result<(), ()> {
+    state.core.set_config_from_path(&path).await.okay();
+    Ok(())
+}
+
+#[tauri::command(async)]
 pub async fn connect(state: State<'_, AppState>) -> Result<String, ()> {
     let url = state.core.state.read().await.config.full_url();
+    debug!("set url: {url:?}");
     state.core.set_server_url(url);
     Ok(state.core.connect().await)
 }
