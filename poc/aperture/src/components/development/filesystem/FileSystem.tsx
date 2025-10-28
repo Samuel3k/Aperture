@@ -45,6 +45,8 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
     "file" | "directory"
   >("file");
 
+    console.log(items)
+
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 

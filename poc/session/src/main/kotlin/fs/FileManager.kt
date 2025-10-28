@@ -154,7 +154,10 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     }
 
     private fun toRelPath(path: String): String {
-        return if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
+        println("turning $path to rel path")
+        val res = if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
+        println("res: $res")
+        return res
     }
 
     private fun deleteFile(path: String): Boolean {
