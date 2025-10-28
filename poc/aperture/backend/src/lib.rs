@@ -115,6 +115,7 @@ pub fn run() {
             commands::server_connection::request_projects,
             commands::server_connection::delete_project,
             commands::server_connection::exit,
+            commands::server_connection::disconnect,
             commands::session_connection::attach,
             commands::session_connection::detach,
             commands::session_connection::execute_command,

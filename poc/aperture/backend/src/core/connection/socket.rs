@@ -26,7 +26,7 @@ pub async fn socket_task<Outbound, Inbound>(
     mut outbound_rx: mpsc::Receiver<Outbound>,
     inbound_tx: mpsc::Sender<Inbound>,
     shutdown_rx: watch::Receiver<bool>,
-    should_run: watch::Receiver<bool>,
+    mut should_run: watch::Receiver<bool>,
 ) where
     Outbound: Serialize,
     Inbound: DeserializeOwned + ConnectErrorMessage,
@@ -158,6 +158,7 @@ pub async fn socket_task<Outbound, Inbound>(
         tokio::select! {
             _ = read => {},
             _ = write => {},
+            _ = should_run.changed() => {},
             // _ = shutdown_rx.changed() => {},
         }
 

@@ -114,7 +114,10 @@ impl ConnectionInstance {
             let sh = session().read().await;
             match sh.live_instances.get(&session_id) {
                 Some(instance) => {
-                    debug!("found live instance {instance:?}");
+                    debug!(
+                        "for user {}, found live instance {instance:?}",
+                        &self.user_id
+                    );
                     let allowed = instance.info.owner == self.user_id
                         || instance.info.with_access.contains(&self.user_id);
 
@@ -143,6 +146,10 @@ impl ConnectionInstance {
         // session is not booted,
         // we need to create a container
 
+        debug!(
+            "user {} requesting unbooted session #{}",
+            self.user_id, session_id
+        );
         // get the stuff from the lock
         let stuff = {
             let sh = session().read().await;
@@ -403,11 +410,28 @@ impl ConnectionInstance {
     }
 
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
+        debug!("{} is creating project {name}", self.user_id);
         let mut sh = session().write().await;
         if sh.storage.projects.contains_key(name) {
             self.send_json(&ServerToClient::Error {
                 code: "PROJECT_EXISTS".into(),
                 message: format!("project {name} already exists"),
+            })
+            .await
+            .okay();
+            return;
+        }
+        if sh
+            .storage
+            .projects
+            .iter()
+            .filter(|(_, p)| p.owner == self.user_id)
+            .count()
+            > sh.server_cfg.borrow().max_projects_per_user
+        {
+            self.send_json(&ServerToClient::Error {
+                code: "PROJECT_LIMIT_REACHED".into(),
+                message: "you have too many projects, maybe get a life".into(),
             })
             .await
             .okay();

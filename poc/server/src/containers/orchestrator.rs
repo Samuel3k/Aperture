@@ -102,6 +102,7 @@ impl Orchestrator {
         let session_port = discover_session_port(&info)
             .ok_or(anyhow!("could not discover ports for new container"))?;
 
+        let ip = self.server_cfg.borrow().addr.clone();
         // spawn watchdogs:
         // TODO:
 
@@ -109,7 +110,7 @@ impl Orchestrator {
             id: created.id,
             name,
             sat,
-            session_addr: session_addr(session_port),
+            session_addr: session_addr(ip, session_port),
         };
 
         Ok(handle)
@@ -226,10 +227,12 @@ impl Orchestrator {
             })
             .ok_or(anyhow!("could not find SAT in existing container"))?;
 
+        let ip = self.server_cfg.borrow().addr.clone();
+
         Ok(ContainerHandle {
             id: info.id.unwrap_or_default(),
             name: name.to_string(),
-            session_addr: session_addr(session_port),
+            session_addr: session_addr(ip, session_port),
             sat,
         })
     }
@@ -281,6 +284,6 @@ fn discover_session_port(info: &ContainerInspectResponse) -> Option<u16> {
         .next()
 }
 
-fn session_addr(port: u16) -> String {
-    format!("ws://127.0.0.1:{port}/session")
+fn session_addr(ip: String, port: u16) -> String {
+    format!("ws://{ip}:{port}/session")
 }

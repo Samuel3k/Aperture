@@ -197,6 +197,10 @@ impl Core {
         url
     }
 
+    pub async fn disconnect_server(&self) {
+        self.run_server.send(false).okay();
+    }
+
     pub async fn auth(&self) {
         let token = self.state.read().await.config.auth_token;
         self.send(ClientToServer::Authenticate {

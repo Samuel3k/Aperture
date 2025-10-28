@@ -175,7 +175,7 @@ pub fn combine(
     port_bindings.insert(
         "8080/tcp".into(),
         Some(vec![PortBinding {
-            host_ip: Some("127.0.0.1".into()),
+            host_ip: Some("0.0.0.0".into()),
             host_port: Some(String::new()), // empty string => random host port
         }]),
     );

@@ -6,9 +6,17 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.serialization.Serializable
 import session.*
 import java.io.File
+
+fun toRelPath(path: String): String {
+    println("turning $path to rel path")
+    val res = if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
+    println("res: $res")
+    return res
+}
 
 internal class FileManager(private val fileOpDelay: Long = 0) {
     private val openedFiles = mutableMapOf<String, ApertureFile>()
@@ -53,6 +61,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
                     connections.forEach {
                         if (it.clientId == request.client_id) return@forEach
+                        if (!it.session.isActive) return@forEach
                         it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileAppendUpdate(seq, relPath, content, offset))))
                     }
                     return GenericResponse(seq, "done")
@@ -63,6 +72,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
                     connections.forEach {
                         if (it.clientId == request.client_id) return@forEach
+                        if (!it.session.isActive) return@forEach
                         it.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), FileDeleteUpdate(seq, relPath, startOffset, endOffset))))
                     }
                     return GenericResponse(seq, "done")
@@ -81,6 +91,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val response = if (createFsFile(relPath, initContent)) "File created" else "File already exists"
 
                     connections.forEach {
+                        if (!it.session.isActive) return@forEach
                         it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
@@ -99,6 +110,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (createDir(relPath)) "successful creation" else "dir exists"
 
                     connections.forEach {
+                        if (!it.session.isActive) return@forEach
                         it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
@@ -115,6 +127,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val resp = if (deleteFile(relPath)) "successful deletion" else "didn't work"
 
                     connections.forEach {
+                        if (!it.session.isActive) return@forEach
                         it.session.send(ApertureJson.json.encodeToString(Response.serializer(), ServerFSUpdate(
                             buildTree(File(BASE_FOLDER))
                         )))
@@ -143,7 +156,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     val fileInQuestion = openedFiles[relPath] ?: return GenericResponse(seq, "File not opened")
                     return GenericResponse(seq, fileInQuestion.content)
                 }
-                is FSSync -> with(request) {
+                is FSSync -> {
                     println("fs sync")
                     return ServerFSUpdate(
                         buildTree(File(BASE_FOLDER))
@@ -153,13 +166,6 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
         } catch (e: Exception) {
             return GenericResponse(request.seq, "Something failed: ${e.localizedMessage}")
         }
-    }
-
-    private fun toRelPath(path: String): String {
-        println("turning $path to rel path")
-        val res = if (path.startsWith("/")) path else "$BASE_FOLDER/$path"
-        println("res: $res")
-        return res
     }
 
     private fun deleteFile(path: String): Boolean {

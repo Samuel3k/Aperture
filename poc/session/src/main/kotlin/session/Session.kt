@@ -6,8 +6,9 @@ import io.ktor.websocket.Frame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import lsp.JavaLsHybrid
+import lsp.JavaScriptLS
 import lsp.LspPort
 import plugin.Plugin
 import terminal.TerminalChild
@@ -25,10 +26,17 @@ internal class Session(
 
     init {
         supportedLSPs.run {
-            set("java", JavaLsHybrid(fileManager))
+            val jsls = JavaScriptLS(scope, fileManager)
+            set("js", jsls)
+            set("cjs", jsls)
+            set("mjs", jsls)
+            set("ts", jsls)
+            set("mts", jsls)
+            set("cts", jsls)
         }
         terminalChild.onOutput { line ->
             connections.forEach { connection ->
+                if (!connection.session.isActive) return@forEach
                 scope.launch {
                     connection.session.send(Frame.Text(ApertureJson.json.encodeToString(Response.serializer(), TerminalOutResponse(line))))
                 }
