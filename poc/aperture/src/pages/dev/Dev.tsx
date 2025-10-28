@@ -4,11 +4,14 @@ import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { Box } from "@mui/material";
+import { listen } from "@tauri-apps/api/event";
+import { enqueueSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { useNavigate } from "react-router";
 
 import CodeEditor from "../../components/development/CodeEditor";
+import { CommandPrompt } from "../../components/development/CommandPrompt";
 import { DevPanel } from "../../components/development/DevPanel";
 import {
   DevTerminal,
@@ -18,9 +21,6 @@ import FileSystem from "../../components/development/filesystem/FileSystem";
 import { SideBarButton } from "../../components/general/SideBarButton";
 import { FileSystemNode } from "../../types/FileSystem";
 import apiClient from "../../utils/api/ApiClientFactory";
-import { listen } from "@tauri-apps/api/event";
-import { enqueueSnackbar } from "notistack";
-import { CommandPrompt } from "../../components/development/CommandPrompt";
 
 function Dev() {
   const navigate = useNavigate();
@@ -92,7 +92,7 @@ const onExecute = (command: string) => {
               <SideBarButton onClick={handleHome}>
                 <HomeIcon sx={{ fontSize: 35 }} />
               </SideBarButton>
-              <SideBarButton
+              {/* <SideBarButton
                 disabled={!activeFile || !activeFile.path}
                 onClick={() => apiClient.executeCode(activeFile?.path ?? "")}
               >
@@ -100,7 +100,7 @@ const onExecute = (command: string) => {
               </SideBarButton>
               <SideBarButton>
                 <SettingsIcon sx={{ fontSize: 35 }} />
-              </SideBarButton>
+              </SideBarButton> */}
             </Box>
           </DevPanel>
         </Box>
