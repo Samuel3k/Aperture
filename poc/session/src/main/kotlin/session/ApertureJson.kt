@@ -25,8 +25,11 @@ internal object ApertureJson {
             polymorphic(Response::class) {
                 subclass(GenericResponse::class)
                 subclass(ErrorResponse::class)
+                subclass(TerminalOutResponse::class)
                 subclass(ServerMessage::class)
                 subclass(ServerFSUpdate::class)
+                subclass(FileAppendUpdate::class)
+                subclass(FileDeleteUpdate::class)
             }
 
             polymorphicDefaultSerializer(Request::class) {
