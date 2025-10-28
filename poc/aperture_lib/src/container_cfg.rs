@@ -215,7 +215,7 @@ pub fn combine(
     ]));
 
     let mounts = Some(vec![bollard::models::Mount {
-        target: Some("/home/runner".into()),
+        target: Some("/home/runner/workspace".into()),
         source: Some(format!(
             "{}/containers/{}/{}",
             std::env::var("HOME").unwrap_or("/tmp/aperture".into()),

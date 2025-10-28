@@ -40,7 +40,7 @@ impl AbstractConfig for ServerConfig {}
 impl Default for ServerConfig {
     fn default() -> Self {
         ServerConfig {
-            addr: "127.0.0.1:8080".to_string(),
+            addr: "127.0.0.1:6969".to_string(),
             path: "/aperture".to_string(),
             global_config: Config::default(),
             max_connections: 5,
