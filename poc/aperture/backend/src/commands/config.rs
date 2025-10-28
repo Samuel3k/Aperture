@@ -98,6 +98,8 @@ pub async fn commit_config(state: State<'_, AppState>) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
         edit_state.config = new_conf;
         edit_state.config_path = Some(at_path);
+        let url = edit_state.config.full_url();
+        state.core.set_server_url(url);
         Ok(())
     } else {
         Err("you're not editing anything".to_string())
