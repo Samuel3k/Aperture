@@ -64,6 +64,7 @@ pub async fn file_add(
             seq,
             offset,
             content,
+            client_id
         },
     )
     .await
@@ -85,6 +86,7 @@ pub async fn file_remove(
             seq,
             start_offset,
             end_offset,
+            client_id
         },
     )
     .await

@@ -34,6 +34,7 @@ pub enum ClientToSession {
         seq: SerialId,
         offset: i32,
         content: String,
+        client_id: ClientId,
     },
 
     #[serde(rename = "file.remove")]
@@ -44,6 +45,7 @@ pub enum ClientToSession {
         start_offset: i32,
         #[serde(rename = "endOffset")]
         end_offset: i32,
+        client_id: ClientId,
     },
 
     #[serde(rename = "file.create")]

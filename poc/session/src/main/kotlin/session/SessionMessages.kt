@@ -68,7 +68,8 @@ internal data class AddInFileRequest(
     val path: String,
     override val seq: Int,
     val offset: Int,
-    val content: String
+    val content: String,
+    val client_id: Long
 ) : FileRequest
 
 @SerialName("file.remove")
@@ -77,7 +78,8 @@ internal data class RemoveFromFile(
     val path: String,
     override val seq: Int,
     val startOffset: Int,
-    val endOffset: Int
+    val endOffset: Int,
+    val client_id: Long
 ) : FileRequest
 
 @SerialName("file.create")
