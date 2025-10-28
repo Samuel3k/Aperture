@@ -48,6 +48,11 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
+    const fetchFiles = async () => {
+      const files: FileSystemNode[] = await apiClient.syncFileSystem();
+      setItems(files);
+    };
+
     apiClient
       .onFileSystemUpdate((newItems) => {
         setItems(newItems);
@@ -63,6 +68,8 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
           }
         );
       });
+
+    fetchFiles();
 
     // Cleanup on unmount
     return () => {

@@ -195,6 +195,27 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve();
   }
 
+  public async syncFileSystem(): Promise<FileSystemNode[]> {
+    console.log("[MockApiClient] syncFileSystem called");
+
+    const mockFiles: FileSystemNode[] = [
+        {
+          path: "src-tauri",
+          label: "src-tauri",
+          type: "directory",
+          children: [
+            {
+              path: "src-tauri/Cargo.toml",
+              label: "Cargo.toml",
+              type: "file",
+            },
+          ],
+        }
+      ];
+
+    return Promise.resolve(mockFiles);
+  }
+
   public async onFileSystemUpdate(
     callback: (files: FileSystemNode[]) => void
   ): Promise<() => void> {
