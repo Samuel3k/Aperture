@@ -50,6 +50,8 @@ function CreateNodeDialog({
           label={`${type} name`}
           type="text"
           fullWidth
+          autoCorrect="off"
+          autoCapitalize="off"
           variant="standard"
           value={name}
           onChange={(e) => setName(e.target.value)}

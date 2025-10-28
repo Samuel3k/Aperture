@@ -42,6 +42,8 @@ const ProjectSettings = () => {
           fullWidth
           variant="outlined"
           value={projectName}
+          autoCorrect="off"
+          autoCapitalize="off"
           onChange={(e) => setProjectName(e.target.value)}
           sx={{ mb: 2 }}
         />

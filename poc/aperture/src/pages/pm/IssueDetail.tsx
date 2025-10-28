@@ -253,6 +253,8 @@ const IssueDetail = () => {
               fullWidth
               variant="outlined"
               label="Title"
+              autoCorrect="off"
+              autoCapitalize="off"
               value={editedIssue ? editedIssue.title : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -281,6 +283,8 @@ const IssueDetail = () => {
               multiline
               rows={12}
               variant="outlined"
+              autoCorrect="off"
+              autoCapitalize="off"
               value={editedIssue ? editedIssue.description : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -370,6 +374,8 @@ const IssueDetail = () => {
                     },
                 }}
                 type="number"
+                autoCorrect="off"
+                autoCapitalize="off"
                 value={editedIssue ? editedIssue.weight : ""}
                 onChange={(e) =>
                   editedIssue &&

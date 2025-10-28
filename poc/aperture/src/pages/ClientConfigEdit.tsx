@@ -36,6 +36,8 @@ function ClientConfigEdit() {
         <TextField
           variant="outlined"
           label="Config path"
+          autoCorrect="off"
+          autoCapitalize="off"
           disabled
           value={configPath}
           onChange={(event) => setConfigPath(event.target.value)}
