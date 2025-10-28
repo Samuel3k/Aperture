@@ -53,9 +53,11 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
      * Handle a File Request.
      */
     suspend fun handle(request: FileRequest, connections: List<Connection>): Response {
+         println("HANDLING FILE REQUEST $request")
         try {
             when (request) {
                 is AddInFileRequest -> with(request) {
+                    println("adding in file request offset: ${request.offset} content: ${request.content}")
                     val relPath = toRelPath(path)
                     val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Insertion(offset, content))
@@ -67,6 +69,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     return GenericResponse(seq, "done")
                 }
                 is RemoveFromFile -> with(request) {
+                    println("adding in file request start offset: ${request.startOffset} end offset: ${request.endOffset}")
                     val relPath = toRelPath(path)
                     val activeFile = openedFiles[relPath] ?: return GenericResponse(seq, "File not found")
                     activeFile.addOperation(ApertureFile.Deletion(startOffset, endOffset))
@@ -78,7 +81,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     return GenericResponse(seq, "done")
                 }
                 is CreateFileRequest -> with(request) {
-                    println("creating file")
+                    println("creating file path: ${request.path}  init content: ${request.initContent}")
                     val relPath = toRelPath(path)
                     if (virtual) {
                         createVirtualFile(relPath, initContent)
@@ -105,7 +108,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
                     return GenericResponse(seq, response)
                 }
                 is CreateDirRequest -> with(request) {
-                    println("creating directory")
+                    println("creating directory path: ${request.path}")
                     val relPath = toRelPath(path)
                     val resp = if (createDir(relPath)) "successful creation" else "dir exists"
 

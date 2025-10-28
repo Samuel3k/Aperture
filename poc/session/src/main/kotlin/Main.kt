@@ -13,15 +13,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import session.ApertureJson.json
-import session.ErrorResponse
-import session.GenericResponse
 import session.Request
 import session.Response
-import session.ServerFSUpdate
-import session.TerminalOutResponse
-import session.FileAppendUpdate
-import session.FileDeleteUpdate
-import session.ServerMessage
 import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
@@ -58,6 +51,7 @@ fun main() {
             webSocket("/session") {
                 // send("You are connected to WebSocket!")
 
+                println("SESSION ESTABLISHED")
                 supervisorScope {
                     val job = launch {
                         sharedFlow.collect { message ->
@@ -77,7 +71,9 @@ fun main() {
                     try {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
-                                val request = json.decodeFromString<Request>(frame.readText())
+                                val string = frame.readText()
+                                println("incoming frame with text: $string")
+                                val request = json.decodeFromString<Request>(string)
                                 val response = session.processRequest(request, this@webSocket)
                                 messageResponseFlow.emit(response)
                             }
@@ -85,6 +81,7 @@ fun main() {
                     } catch (e: Exception) {
                         println("WebSocket exception: ${e.localizedMessage}")
                     } finally {
+                        println("stopping the session")
                         job.cancelAndJoin()
                         savingJob.cancelAndJoin()
                     }
