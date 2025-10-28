@@ -113,11 +113,7 @@ pub enum SessionToClient {
     },
 
     #[serde(rename = "file.update.delete")]
-    FileRemove {
-        path: String,
-        start: i32,
-        end: i32,
-    },
+    FileRemove { path: String, start: i32, end: i32 },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

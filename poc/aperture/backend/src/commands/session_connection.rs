@@ -86,7 +86,7 @@ pub async fn file_remove(
             seq,
             start,
             end,
-            client_id: state.core.state.read().await.client_id
+            client_id: state.core.state.read().await.client_id,
         },
     )
     .await
