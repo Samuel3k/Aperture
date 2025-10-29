@@ -234,7 +234,7 @@ export class TauriClient implements ApiClient {
     line: number,
     character: number
   ): Promise<unknown> {
-    const response: unknown = await invoke("lsp_definition", { path, line, character });
+    const response: any = await invoke("lsp_definition", { path, line, character });
     const parsedResponse = JSON.parse(response.content);
     const result = parsedResponse.result[0];
 

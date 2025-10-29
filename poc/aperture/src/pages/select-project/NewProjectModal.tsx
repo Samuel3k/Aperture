@@ -42,8 +42,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const users = await apiClient.fetchUsers();
-      setAvailableUsers(users);
+      apiClient.fetchUsers();
     };
 
     fetchUsers();
