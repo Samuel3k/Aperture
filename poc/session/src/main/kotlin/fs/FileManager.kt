@@ -29,6 +29,7 @@ internal class FileManager(private val fileOpDelay: Long = 0) {
     )
 
     private fun buildTree(root: File): FileSystemNode {
+        if (root.name == "node_modules") return FileSystemNode(root.path, "directory", emptyList())
         val absPath = root.canonicalPath
         val nodeType = if (root.isDirectory) "directory" else "file"
 
