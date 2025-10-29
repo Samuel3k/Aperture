@@ -34,6 +34,9 @@ pub enum ClientToServer {
     #[serde(rename = "request_projects")]
     RequestProjects,
 
+    #[serde(rename = "request_users")]
+    RequestUsers,
+
     #[serde(rename = "create")]
     Create {
         /// a declarative config template for the new session,
@@ -89,6 +92,9 @@ pub enum ServerToClient {
 
     #[serde(rename = "available_projects")]
     AvailableProjects { items: Vec<Project> },
+
+    #[serde(rename = "available_users")]
+    AvailableUsers { items: Vec<String> },
 
     #[serde(rename = "session_ready")]
     SessionReady {

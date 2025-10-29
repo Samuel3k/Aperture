@@ -52,6 +52,11 @@ impl ConnectionInstance {
                 Ok(())
             }
 
+            (ConnectionState::Authorised, RequestUsers) => {
+                self.on_request_users().await;
+                Ok(())
+            }
+
             (ConnectionState::Authorised, CreateProject { name, members }) => {
                 self.on_create_project(name, members).await;
                 Ok(())

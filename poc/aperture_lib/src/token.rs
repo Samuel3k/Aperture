@@ -40,7 +40,8 @@ impl Token {
             std::time::SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos() as u64 & 0xffffffff,
+                .as_nanos() as u64
+                & 0xffffffff,
         )
     }
 }

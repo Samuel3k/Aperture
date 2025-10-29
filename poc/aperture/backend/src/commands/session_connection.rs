@@ -33,7 +33,7 @@ pub async fn lsp_definition(
     state: State<'_, AppState>,
     path: String,
     line: i32,
-    character: i32
+    character: i32,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -44,7 +44,7 @@ pub async fn lsp_definition(
             is_virtual_file: false,
             path,
             line,
-            character
+            character,
         },
     )
     .await

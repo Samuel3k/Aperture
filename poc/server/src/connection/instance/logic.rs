@@ -497,4 +497,20 @@ impl ConnectionInstance {
             .okay();
         }
     }
+
+    pub async fn on_request_users(&mut self) {
+        debug!("{} is requesting users", self.user_id);
+        let sh = session().read().await;
+        let users = sh
+            .server_cfg
+            .borrow()
+            .users
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>();
+        debug!("found users: {users:?}");
+        self.send_json(&ServerToClient::AvailableUsers { items: users })
+            .await
+            .okay();
+    }
 }
