@@ -274,9 +274,19 @@ impl ConnectionInstance {
         };
 
         // async container request
-        let container = SessionHandler::request_container(orchestrator, cfg, &info)
-            .await
-            .map_err(|e| anyhow!(e).context("failed to request container"))?;
+        let container =
+            match SessionHandler::request_container(orchestrator, cfg, &info).await {
+                Ok(c) => c,
+                Err(message) => {
+                    self.send_json(&ServerToClient::Error {
+                        code: "SESSION_START_FAIL".into(),
+                        message,
+                    })
+                    .await
+                    .okay();
+                    return Ok(());
+                }
+            };
 
         // commit + fetch sat
         let (sat, url) = {
