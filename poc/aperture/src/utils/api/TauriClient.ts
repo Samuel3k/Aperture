@@ -126,8 +126,17 @@ export class TauriClient implements ApiClient {
     return unlisten;
   }
 
-  public async fetchUsers(): Promise<string[]> {
+  public async fetchUsers(): Promise<void> {
     return invoke("fetch_users");
+  }
+  public async onUpdateUsers(
+    callback: (users: string[]) => void
+  ): Promise<() => void> {
+    const unlisten = await listen("users", (event) => {
+      const users = JSON.parse(event.payload as string) as string[];
+      callback(users);
+    });
+    return unlisten;
   }
 
   public async createProject(projectName: string, members: string[]): Promise<void> {

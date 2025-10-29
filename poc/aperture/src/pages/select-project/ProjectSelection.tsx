@@ -54,8 +54,6 @@ const ProjectSelection = () => {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
-    apiClient.requestProjects();
-
     // Subscribe to project updates
     apiClient
       .onProjectsUpdate((newProjects) => {
@@ -72,6 +70,8 @@ const ProjectSelection = () => {
           }
         );
       });
+
+    apiClient.requestProjects();
 
     // Cleanup on unmount
     return () => {
@@ -145,7 +145,9 @@ const ProjectSelection = () => {
                   </IconButton>
                 }
               >
-                <ListItemButton onClick={() => handleProjectClick(project.name)}>
+                <ListItemButton
+                  onClick={() => handleProjectClick(project.name)}
+                >
                   <ListItemText primary={project.name} />
                 </ListItemButton>
               </ListItem>

@@ -63,9 +63,10 @@ export class WebApiClient implements ApiClient {
   ): Promise<() => void> {
     return new Promise(() => {});
   }
-  public async fetchUsers(): Promise<string[]> {
+  public async fetchUsers(): Promise<void> {
     throw new Error("unimplemented");
   }
+  public async onUpdateUsers(_callback: (users: string[]) => void): Promise<() => void> {}
   public async createProject(_projectName: string, _members: string[]): Promise<void> {}
   public async deleteProject(_projectId: string): Promise<void> {}
 

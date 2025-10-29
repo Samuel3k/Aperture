@@ -186,10 +186,27 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(() => {});
   }
 
-  public async fetchUsers(): Promise<string[]> {
+  public async fetchUsers(): Promise<void> {
     console.log("[MockApiClient] fetchUsers called.");
-    const users: string[] = ["andreas", "daniel", "kiril", "samuel"];
-    return Promise.resolve(users);
+    
+    return Promise.resolve();
+  }
+  public async onUpdateUsers(callback: (users: string[]) => void): Promise<() => void> {
+    console.log("[MockApiClient] onUpdateUsers called");
+
+    const timeoutId = setTimeout(() => {
+      const users: string[] = ["andreas", "daniel", "kiril", "samuel"];
+      console.log("[MockApiClient] Simulating users list update:", users);
+      callback(users);
+    }, 500);
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from users list updates");
+    };
+
+    // Return an unsubscribe function
+    return Promise.resolve(unlistenFn);
   }
 
   public async createProject(projectName: string, _members: string[]): Promise<void> {

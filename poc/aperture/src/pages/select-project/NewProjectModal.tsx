@@ -49,6 +49,36 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
     fetchUsers();
   }, []);
 
+  useEffect(() => {
+      let unsubscribe: (() => void) | undefined;
+  
+      // Subscribe to users list updates
+      apiClient
+        .onUpdateUsers((users) => {
+          setAvailableUsers(users);
+        })
+        .then((unlistenFn) => {
+          unsubscribe = unlistenFn;
+        })
+        .catch((err) => {
+          enqueueSnackbar(
+            `Error subscribing to users list updates: ${err.message}`,
+            {
+              variant: "error",
+            }
+          );
+        });
+
+      apiClient.fetchUsers();
+  
+      // Cleanup on unmount
+      return () => {
+        if (unsubscribe) {
+          unsubscribe();
+        }
+      };
+    }, []);
+
   return (
     <Modal open={open} aria-labelledby="create-project-modal-title">
       <Box

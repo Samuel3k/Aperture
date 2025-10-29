@@ -151,10 +151,14 @@ export interface ApiClient {
   ): Promise<() => void>;
 
   /**
-   * Fetches all users registered on the server.
-   * @returns The string of available users.
+   * Initate a request to fetch all users registered on the server.
    */
-  fetchUsers(): Promise<string[]>;
+  fetchUsers(): Promise<void>;
+
+  /** Listen for users.
+   * @returns The string of users.
+   */
+  onUpdateUsers(callback: (users: string[]) => void): Promise<() => void>;
 
   /**
    * Send a request to create a new project.
