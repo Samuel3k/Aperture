@@ -1,6 +1,12 @@
 import { javascript } from "@codemirror/lang-javascript";
 import { Annotation, EditorState } from "@codemirror/state";
-import { drawSelection, EditorView, hoverTooltip, ViewUpdate } from "@codemirror/view";
+import {
+  drawSelection,
+  EditorView,
+  hoverTooltip,
+  keymap,
+  ViewUpdate,
+} from "@codemirror/view";
 import { useTheme } from "@mui/material";
 import { dracula } from "@uiw/codemirror-theme-dracula";
 import CodeMirror from "@uiw/react-codemirror";
@@ -104,6 +110,30 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     };
   }, [activeFile]);
 
+  const handleRefresh = useCallback(async () => {
+    if (!activeFile || !viewRef.current) {
+      console.error("No active file to refresh.", { variant: "warning" });
+      return;
+    }
+
+    const view = viewRef.current;
+
+    try {
+      const content = await apiClient.syncFile(activeFile.path);
+
+      console.log("New content:", content);
+
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: content },
+        annotations: remoteAnnotation.of(true),
+      });
+    } catch (err: any) {
+      console.error(`Error refreshing file: ${err.message}`, {
+        variant: "error",
+      });
+    }
+  }, [activeFile]);
+
   const onChange = useCallback(
     (value: string, viewUpdate: ViewUpdate) => {
       // First, update the local state.
@@ -121,7 +151,6 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
       // Iterate over the changes and send them to the backend.
       viewUpdate.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
         console.log(fromA, toA, _fromB, _toB, inserted);
-        
 
         const update: FileUpdatePayload = inserted.length
           ? {
@@ -200,7 +229,6 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
 
       try {
         console.log(activeFile.path, number - 1, start - from);
-        
 
         const response = await apiClient.hoverWord(
           activeFile.path,
@@ -227,6 +255,20 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     });
   }, [activeFile]);
 
+  const keymapExtension = useMemo(
+    () =>
+      keymap.of([
+        {
+          key: "Alt-r",
+          run: () => {
+            handleRefresh();
+            return true;
+          },
+        },
+      ]),
+    [handleRefresh]
+  );
+
   const extensions = [
     javascript(),
     EditorView.lineWrapping,
@@ -234,6 +276,7 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
     dracula,
     drawSelection(),
     editorTheme,
+    keymapExtension,
   ];
 
   return (
