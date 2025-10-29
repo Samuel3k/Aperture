@@ -236,7 +236,7 @@ pub fn combine(
         restart_policy: server_cfg.restart_policy,
         init: Some(true),
         privileged: Some(false),
-        readonly_rootfs: Some(true),
+        readonly_rootfs: Some(false),
         security_opt: Some(vec!["no-new-privileges".into()]),
         cap_drop: Some(vec!["ALL".into()]),
         tmpfs: Some(HashMap::from([(
