@@ -151,10 +151,20 @@ export interface ApiClient {
   ): Promise<() => void>;
 
   /**
+   * Initate a request to fetch all users registered on the server.
+   */
+  fetchUsers(): Promise<void>;
+
+  /** Listen for users.
+   * @returns The string of users.
+   */
+  onUpdateUsers(callback: (users: string[]) => void): Promise<() => void>;
+
+  /**
    * Send a request to create a new project.
    * @param projectName - The name of the new project.
    */
-  createProject(projectName: string): Promise<void>;
+  createProject(projectName: string, members: string[]): Promise<void>;
 
   /**
    * Send a request to delete a project.
