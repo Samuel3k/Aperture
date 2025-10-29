@@ -1,6 +1,6 @@
-import { Box, Button, Modal, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Button, Chip, Modal, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 
 import apiClient from "../../utils/api/ApiClientFactory";
 
@@ -14,14 +14,17 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   onClose,
 }) => {
   const [projectName, setProjectName] = useState("");
+  const [members, setMembers] = useState<string[]>([]);
+  const [availableUsers, setAvailableUsers] = useState<string[]>([]);
 
   const handleCreate = () => {
     apiClient
-      .createProject(projectName)
+      .createProject(projectName, members)
       .then(() => {
         enqueueSnackbar("Project created successfully", { variant: "success" });
         onClose();
         setProjectName("");
+        setMembers([]);
       })
       .catch((err) => {
         enqueueSnackbar(`Error creating project: ${err.message}`, {
@@ -34,7 +37,17 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
   const handleClose = () => {
     onClose();
     setProjectName("");
+    setMembers([]);
   };
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const users = await apiClient.fetchUsers();
+      setAvailableUsers(users);
+    };
+
+    fetchUsers();
+  }, []);
 
   return (
     <Modal open={open} aria-labelledby="create-project-modal-title">
@@ -73,6 +86,30 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
               "data-testid": "project-name-input",
             },
           }}
+          sx={{ mb: 2 }}
+        />
+        <Autocomplete
+          multiple
+          id="tags-filled"
+          options={availableUsers}
+          value={members}
+          onChange={(_event, newValue) => {
+            setMembers(newValue);
+          }}
+          freeSolo
+          renderValue={(value: readonly string[], getTagProps) =>
+            value.map((option: string, index: number) => (
+              <Chip variant="outlined" label={option} {...getTagProps({ index })} />
+            ))
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              variant="outlined"
+              label="Members"
+              placeholder="Add members and press Enter"
+            />
+          )}
         />
         <Box
           sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 3 }}

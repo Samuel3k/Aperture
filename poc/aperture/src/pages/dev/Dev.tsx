@@ -29,22 +29,17 @@ function Dev() {
 
   const termRef = useRef<DevTerminalHandle>(null);
 
-  
-
-
   const handleHome = () => {
     apiClient.disconnectFromSession();
     navigate("/select-project");
   };
 
-const onExecute = (command: string) => {
-    apiClient
-      .executeCommand(command)
-      .catch((e: Error) =>
-        enqueueSnackbar(`Error executing command: ${e.message}`, {
-          variant: "error",
-        }),
-      );
+  const onExecute = (command: string) => {
+    apiClient.executeCommand(command).catch((e: Error) =>
+      enqueueSnackbar(`Error executing command: ${e.message}`, {
+        variant: "error",
+      })
+    );
   };
 
   useEffect(() => {

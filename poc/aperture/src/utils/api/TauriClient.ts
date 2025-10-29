@@ -126,8 +126,12 @@ export class TauriClient implements ApiClient {
     return unlisten;
   }
 
-  public async createProject(projectName: string): Promise<void> {
-    return invoke("create_project", { name: projectName, members: [] });
+  public async fetchUsers(): Promise<string[]> {
+    return invoke("fetch_users");
+  }
+
+  public async createProject(projectName: string, members: string[]): Promise<void> {
+    return invoke("create_project", { name: projectName, members: members });
   }
 
   public async deleteProject(projectId: string): Promise<void> {

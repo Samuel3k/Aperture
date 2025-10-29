@@ -186,7 +186,13 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(() => {});
   }
 
-  public async createProject(projectName: string): Promise<void> {
+  public async fetchUsers(): Promise<string[]> {
+    console.log("[MockApiClient] fetchUsers called.");
+    const users: string[] = ["andreas", "daniel", "kiril", "samuel"];
+    return Promise.resolve(users);
+  }
+
+  public async createProject(projectName: string, _members: string[]): Promise<void> {
     console.log("[MockApiClient] createProject called with:", projectName);
     return Promise.resolve();
   }
