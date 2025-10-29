@@ -8,6 +8,7 @@ RUN apt-get update \
         curl \
         bash \
         git \
+        sudo \
         xz-utils \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -31,9 +32,18 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
     npm install -g typescript-language-server typescript
 
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:${PATH}
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain stable \
+    && rustup component add rustfmt clippy
+
 # copy the fatJar into the container
 COPY build/libs/my-app-1.0-fat.jar /app/app.jar
 
+RUN useradd -u 0 -o -m -d /home/runner -s /bin/bash runner
+USER runner
 
 # the session can now execute system calls to nix-shell nix-build etc
 CMD ["java", "-jar", "/app/app.jar"]
