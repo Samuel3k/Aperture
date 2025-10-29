@@ -1,6 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import HomeIcon from "@mui/icons-material/Home";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   Box,
   Button,
@@ -52,6 +53,22 @@ const SessionSelection = () => {
           variant: "error",
         })
       );
+  };
+
+  const handleRefresh = () => {
+    const project = localStorage.getItem("selectedProject");
+    if (project) {
+      apiClient
+        .fetchSessions(project)
+        .then(() => {
+          enqueueSnackbar("Sessions refreshed", { variant: "info" });
+        })
+        .catch((e: Error) =>
+          enqueueSnackbar(`Error when fetching sessions: ${e.message}`, {
+            variant: "error",
+          })
+        );
+    }
   };
 
   const handleOpenModal = () => setIsModalOpen(true);
@@ -136,13 +153,18 @@ const SessionSelection = () => {
           <Typography variant="h5" sx={{ color: "white", fontWeight: "bold" }}>
             Select a Session
           </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={handleOpenModal}
-          >
-            New Session
-          </Button>
+          <Box>
+            <IconButton onClick={handleRefresh} sx={{ mr: 1 }}>
+              <RefreshIcon />
+            </IconButton>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleOpenModal}
+            >
+              New Session
+            </Button>
+          </Box>
         </Box>
         <Divider sx={{ backgroundColor: "#333" }} />
         <TableContainer
