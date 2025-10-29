@@ -351,7 +351,7 @@ export class MockApiClient implements ApiClient {
     path: string,
     line: number,
     character: number
-  ): Promise<string> {
+  ): Promise<unknown> {
     console.log("[MockApiClient] hoverWord called with:", path, line, character);
     return Promise.resolve(`Definition for "${character}" from mock client.`);
   }

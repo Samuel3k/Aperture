@@ -210,6 +210,11 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
           color: "white",
           fontWeight: "bold",
         },
+        ".cm-tooltip-definition a": {
+          cursor: "pointer",
+          color: "#90caf9",
+          textDecoration: "underline",
+        },
       }),
     [theme]
   );
@@ -228,14 +233,20 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
       if (!hoveredWord || !activeFile) return null;
 
       try {
-        console.log(activeFile.path, number - 1, start - from);
-
-        const response = await apiClient.hoverWord(
+        const definition = (await apiClient.hoverWord(
           activeFile.path,
           number - 1,
           start - from
-        );
-        if (!response) return null;
+        )) as {
+          pathDefined: string;
+          lineDefined: number;
+          start: number;
+          end: number;
+        } | null;
+
+        if (!definition || definition.pathDefined !== activeFile.path) {
+          return null;
+        }
 
         return {
           pos: start,
@@ -243,13 +254,28 @@ function CodeEditor({ activeFile }: CodeEditorProps) {
           above: true,
           create() {
             const dom = document.createElement("div");
-            dom.className = "cm-tooltip-cursor";
-            dom.textContent = response as string;
+            dom.className = "cm-tooltip-definition";
+
+            const link = document.createElement("a");
+            link.textContent = "Go to definition.";
+            link.onclick = () => {
+              const line = view.state.doc.line(definition.lineDefined + 1);
+              const newPosition = line.from + definition.start;
+
+              view.dispatch({
+                selection: {
+                  anchor: newPosition,
+                  head: newPosition,
+                }
+              });
+            };
+
+            dom.appendChild(link);
             return { dom };
           },
         };
       } catch (error) {
-        console.error("Error invoking Tauri command:", error);
+        console.error("Error fetching definition:", error);
         return null;
       }
     });

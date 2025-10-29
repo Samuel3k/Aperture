@@ -246,7 +246,7 @@ export interface ApiClient {
    * @param character - the column number / position of character.
    * @returns - Promise that resolves in success or in error if LSP handled the request
    */
-  hoverWord(path: string, line: number, character: number): Promise<string>;
+  hoverWord(path: string, line: number, character: number): Promise<unknown>;
 }
 
 //TODO: Update types for responses

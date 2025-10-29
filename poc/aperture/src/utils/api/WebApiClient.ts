@@ -100,7 +100,7 @@ export class WebApiClient implements ApiClient {
     _path: string,
     _line: number,
     _character: number
-  ): Promise<string> {
+  ): Promise<unknown> {
     return new Promise(() => {});
   }
 }

@@ -233,11 +233,17 @@ export class TauriClient implements ApiClient {
     path: string,
     line: number,
     character: number
-  ): Promise<string> {
+  ): Promise<unknown> {
     const response: unknown = await invoke("lsp_definition", { path, line, character });
+    const parsedResponse = JSON.parse(response.content);
+    const result = parsedResponse.result[0];
 
-    console.log(response);
-    return response;
+    const pathDefined = result.uri.substring(7); // Example path: "file:///path/to/your/javascript/definition.js", we skip "file://"
+    const lineDefined = result.range.start.line;
+    const start = result.range.start.character;
+    const end = result.range.end.character;
+
+    return { pathDefined, lineDefined, start, end };
   }
 }
 
