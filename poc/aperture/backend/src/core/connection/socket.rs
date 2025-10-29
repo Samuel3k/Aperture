@@ -34,7 +34,10 @@ pub async fn socket_task<Outbound, Inbound>(
     let mut backoff = 1u64;
     'outer: loop {
         while !*should_run.borrow() {
-            sleep(Duration::from_millis(500)).await;
+            let _ = should_run.clone().changed().await; // wake on toggle to true
+            if *shutdown_rx.borrow() {
+                break;
+            }
         }
         if *shutdown_rx.borrow() {
             info!("socket shutdown");
@@ -154,14 +157,17 @@ pub async fn socket_task<Outbound, Inbound>(
         };
 
         // disconnect
-        let should_run_rx = should_run.clone();
+        let mut should_run_rx = should_run.clone();
         let disconnect = async {
             loop {
-                if let Ok(new_val) = should_run_rx.has_changed() {
-                    if !new_val {
-                        break;
-                    }
-                    sleep(Duration::from_secs(1)).await;
+                // wait until someone sends a new value
+                // Err => sender dropped
+                if should_run_rx.changed().await.is_err() {
+                    break;
+                }
+                // read the latest value
+                if !*should_run_rx.borrow() {
+                    break;
                 }
             }
         };

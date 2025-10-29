@@ -25,7 +25,7 @@ RUN mkdir -m 0755 /nix \
 # configure the environment to include nix paths
 # nix profile must be sourced for the nix CLI tools to be available
 # (in case kiril uses cli instead of some library).
-ENV NIX_DIR=/root/.nix-profile
+ENV NIX_DIR=/home/runner/.nix-profile
 ENV PATH="${NIX_DIR}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
