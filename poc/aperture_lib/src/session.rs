@@ -25,7 +25,7 @@ pub enum ClientToSession {
         is_virtual_file: bool,
         path: String,
         line: i32,
-        character: i32
+        character: i32,
     },
 
     #[serde(rename = "file.add")]

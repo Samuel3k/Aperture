@@ -48,6 +48,12 @@ pub async fn available_sessions(
 }
 
 #[tauri::command(async)]
+pub async fn fetch_users(state: State<'_, AppState>) -> Result<(), ()> {
+    state.core.send(ClientToServer::RequestUsers).await;
+    Ok(())
+}
+
+#[tauri::command(async)]
 pub async fn auth(state: State<'_, AppState>) -> Result<(), ()> {
     state.core.auth().await;
     Ok(())

@@ -56,6 +56,10 @@ pub fn run() {
                             let res = catastrophic_unwrap(serde_json::to_string(&projects));
                             app_handle.emit("projects", res).okay();
                         }
+                        Event::AvailableUsers(users) => {
+                            let res = catastrophic_unwrap(serde_json::to_string(&users));
+                            app_handle.emit("users", res).okay();
+                        }
                         Event::FsUpdate(tree) => {
                             let res = catastrophic_unwrap(serde_json::to_string(&tree));
                             app_handle.emit("update_filesystem", res).okay();
@@ -113,6 +117,7 @@ pub fn run() {
             commands::server_connection::create_project,
             commands::server_connection::create_issue,
             commands::server_connection::request_projects,
+            commands::server_connection::fetch_users,
             commands::server_connection::delete_project,
             commands::server_connection::exit,
             commands::server_connection::disconnect,

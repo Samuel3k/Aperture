@@ -1,10 +1,10 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::DiscardResult;
-use tracing::debug;
 use tokio::time::sleep;
-use std::time::Duration;
+use tracing::debug;
 
 use crate::core::connection::Settings;
 use crate::core::session_status::SessionStatus;
@@ -92,6 +92,9 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
         }
         ServerToClient::AvailableProjects { items } => {
             core.events_tx.send(Event::AvailableProjects(items)).okay();
+        }
+        ServerToClient::AvailableUsers { items } => {
+            core.events_tx.send(Event::AvailableUsers(items)).okay();
         }
     }
 }
