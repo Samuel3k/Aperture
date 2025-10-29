@@ -1,8 +1,6 @@
 import "./Dev.css";
 
 import HomeIcon from "@mui/icons-material/Home";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { Box } from "@mui/material";
 import { listen } from "@tauri-apps/api/event";
 import { enqueueSnackbar } from "notistack";

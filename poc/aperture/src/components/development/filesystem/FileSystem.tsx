@@ -49,7 +49,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
   const fetchFiles = useCallback(async () => {
     try {
       await apiClient.syncFileSystem();
-    } catch (err: unknown) {
+    } catch (err: any) {
       console.log(`Failed to fetch file system: ${err.message}`, { variant: "error" });
     }
   }, []);
