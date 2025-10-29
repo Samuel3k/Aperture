@@ -42,10 +42,16 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
 # copy the fatJar into the container
 COPY build/libs/my-app-1.0-fat.jar /app/app.jar
 
-RUN useradd -u 0 -o -m -d /home/runner -s /bin/bash runner
-USER runner
+# ensure writable locations for npm and cargo
+ENV RUSTUP_HOME=/root/.rustup \
+    CARGO_HOME=/root/.cargo \
+    NPM_CONFIG_CACHE=/root/.npm \
+    PATH=/root/.cargo/bin:${PATH}
 
-# the session can now execute system calls to nix-shell nix-build etc
-CMD ["java", "-jar", "/app/app.jar"]
+# pre-create writable dirs
+RUN mkdir -p /root/.cargo /root/.rustup /root/.npm /home/runner/workspace
 
 WORKDIR /home/runner/workspace
+
+# run as root (default)
+CMD ["java", "-jar", "/app/app.jar"]
