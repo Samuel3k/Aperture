@@ -2,10 +2,11 @@ import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolder";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import { Box, IconButton } from "@mui/material";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { enqueueSnackbar } from "notistack";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import { FileSystemNode } from "../../../types/FileSystem";
 import apiClient from "../../../utils/api/ApiClientFactory";
@@ -45,16 +46,20 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
     "file" | "directory"
   >("file");
 
+  const fetchFiles = useCallback(async () => {
+    try {
+      await apiClient.syncFileSystem();
+    } catch (err: unknown) {
+      console.log(`Failed to fetch file system: ${err.message}`, { variant: "error" });
+    }
+  }, []);
+
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
 
-    const fetchFiles = async () => {
-      const files: FileSystemNode[] = await apiClient.syncFileSystem();
-      setItems(files);
-    };
-
     apiClient
       .onFileSystemUpdate((newItems) => {
+        console.log("BBBBB");
         setItems(newItems);
       })
       .then((unlistenFn) => {
@@ -77,7 +82,7 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
         unsubscribe();
       }
     };
-  }, []);
+  }, [fetchFiles]);
 
   const handleCreate = (nodeName: string) => {
     const parent =
@@ -133,6 +138,14 @@ function FileSystem({ onSetActiveFile }: FileSystemProps) {
       >
         <FolderOpenOutlinedIcon />
         <Box>
+          <IconButton
+            data-testid="refresh-button"
+            title="Refresh"
+            size="small"
+            onClick={fetchFiles}
+          >
+            <RefreshIcon />
+          </IconButton>
           <IconButton
             data-testid="new-file-button"
             title="New File"
