@@ -1,5 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   Box,
   Button,
@@ -28,7 +29,6 @@ const ProjectSelection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleProjectClick = (name: string) => {
-    // TODO: make sure this works
     localStorage.setItem("selectedProject", name);
     navigate("/select-session");
   };
@@ -44,6 +44,11 @@ const ProjectSelection = () => {
           variant: "error",
         });
       });
+  };
+
+  const handleRefresh = () => {
+    apiClient.requestProjects();
+    enqueueSnackbar("Projects refreshed", { variant: "info" });
   };
 
   console.log(projects);
@@ -119,13 +124,18 @@ const ProjectSelection = () => {
           <Typography variant="h5" sx={{ color: "white", fontWeight: "bold" }}>
             Select a Project
           </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={handleOpenModal}
-          >
-            New Project
-          </Button>
+          <Box>
+            <IconButton onClick={handleRefresh} sx={{ mr: 1 }}>
+              <RefreshIcon />
+            </IconButton>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleOpenModal}
+            >
+              New Project
+            </Button>
+          </Box>
         </Box>
         <Divider sx={{ backgroundColor: "#333" }} />
         <Box sx={{ maxHeight: 400, overflowY: "auto" }}>

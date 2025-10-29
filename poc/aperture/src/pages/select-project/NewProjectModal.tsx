@@ -77,7 +77,7 @@ export const NewProjectModal: FC<NewProjectModalProps> = ({
           unsubscribe();
         }
       };
-    }, []);
+    }, [open]);
 
   return (
     <Modal open={open} aria-labelledby="create-project-modal-title">
