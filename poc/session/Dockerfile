@@ -4,11 +4,12 @@ FROM ubuntu:22.04
 # bash and curl are required for the nix installation script.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        # build-essential \
         openjdk-21-jre-headless \
         curl \
         bash \
         git \
-        sudo \
+        # sudo \
         xz-utils \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -32,12 +33,12 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
     npm install -g typescript-language-server typescript
 
-ENV RUSTUP_HOME=/usr/local/rustup \
-    CARGO_HOME=/usr/local/cargo \
-    PATH=/usr/local/cargo/bin:${PATH}
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-    | sh -s -- -y --profile minimal --default-toolchain stable \
-    && rustup component add rustfmt clippy
+# ENV RUSTUP_HOME=/usr/local/rustup \
+#     CARGO_HOME=/usr/local/cargo \
+#     PATH=/usr/local/cargo/bin:${PATH}
+# RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+#     | sh -s -- -y --profile minimal --default-toolchain stable
+    
 
 # copy the fatJar into the container
 COPY build/libs/my-app-1.0-fat.jar /app/app.jar
@@ -50,6 +51,8 @@ ENV RUSTUP_HOME=/root/.rustup \
 
 # pre-create writable dirs
 RUN mkdir -p /root/.cargo /root/.rustup /root/.npm /home/runner/workspace
+
+# RUN rustup default stable
 
 WORKDIR /home/runner/workspace
 
