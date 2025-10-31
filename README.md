@@ -226,38 +226,6 @@ sequenceDiagram
 
 See [poc/README.md](poc/README.md) for detailed installation instructions.
 
-### Quick Start
-
-1. **Install Rust**  
-   ```sh
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   ```
-
-2. **Install Bun**  
-   ```sh
-   curl -fsSL https://bun.com/install | bash
-   ```
-
-3. **Install Tauri CLI**  
-   ```sh
-   cargo install tauri-cli
-   ```
-
-4. **Build & Run the Demo**  
-   ```sh
-   cd poc/aperture
-   bun run tauri dev
-   ```
-
-## Running the Backend
-
-To build and run the backend server:
-
-```sh
-cd poc
-cargo build --release
-```
-
 ## Continuous Integration
 
 The project uses GitLab CI for automated builds and tests. See [.gitlab-ci.yml](.gitlab-ci.yml) for pipeline details.
