@@ -1,8 +1,6 @@
 image = "aperture:latest"
 
-memory = 4294967296 
-cpus = 4
-max_pids = 6942
+
 
 allowlist = ["kiril", "samuel", "daniel", "john_lemon"]
 

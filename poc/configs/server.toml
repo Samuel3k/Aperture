@@ -12,8 +12,8 @@ revoke_thresh = 3
 
 [container_cfg]
 images = ["aperture:latest"]
-max_memory = 134217728
-max_mem_swap = 268435456
+max_memory = 1073741824
+max_mem_swap = 2147483648
 max_cpus = 1
 max_pids = 256
 network_mode = "bridge"
