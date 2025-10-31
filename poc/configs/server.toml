@@ -1,4 +1,5 @@
-addr = "127.0.0.1:8080"
+addr = "127.0.0.1"
+port = 8080
 path = "/aperture"
 max_connections = 5
 max_projects_per_user = 10
