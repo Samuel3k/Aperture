@@ -4,7 +4,7 @@ path = "/aperture"
 max_connections = 5
 max_projects_per_user = 10
 max_sessions_per_user_per_project = 10
-storage_path = "~/aperture.db"
+storage_path = "aperture.db"
 
 [global_config]
 heartbeat_ms = 5000
