@@ -49,7 +49,7 @@ Additionally, the clients for QAs, DevOp engineers and Project Managers (which a
 Now, we want to map our insights from the stakeholder analysis and the quality attributes to a high-level overview of the system. We will achieve this by utilizing the C4 model by Simon Brown @brown_c4model. This way, we are able to showcase the most essential interactions between components, and gain 
 a better understanding of the flow of the system. In the following subsections, we will go over the desirable qualities for each element in our system.
 
-![Context view: Aperture](../assets/context-view.png)
+![Context view: Aperture](../assets/c4/context-view.png)
 
 ### Different Clients on Different Views
 

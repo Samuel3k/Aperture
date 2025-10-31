@@ -114,7 +114,7 @@ As we established in the [solution analysis section](#solution-analysis), our sy
 
 To address this challenge, our architecture makes use of the Bridge design pattern by decoupling the core client’s logic from the user interface implementation. The abstraction comes in the form of a BaseClient. It handles common responsibilities like managing the connection to the server, handling state, and exposing core functionalities (e.g., reading a file). Most importantly, it has no knowledge of how the UI is presented. Then, the implementation becomes the responsibility of the ClientView. It takes data from the BaseClient and renders an interface based on the role of the user. Additionally, it translates user actions (clicks, key presses) into commands for the BaseClient.
 
-![Component view: Client](../assets/client.png)
+![Component view: Client](../assets/c4/client.png)
 
 First, we will provide programmers with full-featured IDE experience. This view will render a code editor, file tree, debugging tools, and a terminal. For QA view will feature test suite runners and log viewers. For project managers, we will offer a high-level dashboard. This view will integrate with project management services to display task boards and burndown charts. Lastly, we will offer a CLI view. It is perfect for providing scripting functionality to DevOps users.
 
@@ -132,7 +132,7 @@ Our system requires a robust, high-performance communication channel between eac
 
 Different client platforms have different technical capabilities. For example, browser-based clients are sandboxed and are restricted to WebSockets for real-time, bidirectional communication. On the other hand, native clients have unrestricted network access and can use more fundamental protocols like raw TCP.
 
-![Component view: Communication](../assets/transport.png)
+![Component view: Communication](../assets/c4/transport.png)
 
 Our architecture solves this by defining an abstract Transporter interface. The application logic will code against this simple interface, allowing the concrete implementation to be swapped based on the client's environment.
 
@@ -174,7 +174,7 @@ Many solutions have been created to easily recreate environments where all depen
 
 Nix allows for **declarative** (as described in the solution analysis section - a highly desired characteristic to have) configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set. From an architectural viewpoint, nix works by storing packages in one global store (called nix-store). It pairs package and version together allowing the system to hold multiple versions of the same package. Those combinations are then identified by a unique id. The configuration file will create symlinks for the binary executables by pointing them to the implementations in those packages in the nix store.
 
-![Component view: Server](../assets/server.png)
+![Component view: Server](../assets/c4/server.png)
 
 The server will orchestrate those sessions using docker and running them inside own containers. This brings additional safety benefits as those projects are run in isolation between each other on their own components. Another benefit of this approach is that we can define hard hardware resource limits to prevent improper resource allocation or even system takeovers. Finally, one big convenience is that we can easily have one implementation of a session that will run in each container and expose its API on one particular port. Because containers allow for port to port mapping where we map the internal container port to an external host one, we can expose each session on a free port of the server and tell provide this port for the clients to connect to. 
 
@@ -187,7 +187,7 @@ However, we lose on several other aspects we believe the optimal system would ha
 
 Finally, comes the session. We define a session to be the running entity inside those nix-powered isolated containers. The session has to provide the features needed by the client **inside this configured environment**. Given the fact that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate the feature implementation to this session by implementing it as a microkernel.
 
-![Component view: Session](../assets/microkernel.png)
+![Component view: Session](../assets/c4/microkernel.png)
 
 The session will be a process that with a port-adapter structure. On its own, it does very little number of things:
 
@@ -249,7 +249,7 @@ Our second experiment tests **reliability** by connecting 2 clients to 1 session
 
 Our Proof of Concept (PoC) is an implementation of a subset of our solution. In order to complete it on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
 
-![Selected components for PoC](../assets/implemented.png)
+![Selected components for PoC](../assets/miscellaneous/implemented.png)
 
 We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 

@@ -180,18 +180,54 @@ export class MockApiClient implements ApiClient {
   }
 
   public async onSessionsUpdate(
-    _callback: (sessions: Session[]) => void
+    callback: (sessions: Session[]) => void
   ): Promise<() => void> {
     console.log("[MockApiClient] onSessionsUpdate called.");
-    return Promise.resolve(() => {});
+
+    const timeoutId = setTimeout(() => {
+      const mockSessions = [
+        {
+          id: 1n,
+          name: "Session 1",
+          state: SessionState.Unborn,
+          owner: "john_lennon",
+          with_access: ["john_lennon"],
+        },
+        {
+          id: 2n,
+          name: "Session 2",
+          state: SessionState.Running,
+          owner: "john_lennon",
+          with_access: ["john_lennon", "mike_wasowski"],
+        },
+        {
+          id: 3n,
+          name: "Session 3",
+          state: SessionState.Abandoned,
+          owner: "mike_wasowski",
+          with_access: ["mike_wasowski"],
+        },
+      ];
+      console.log("[MockApiClient] Simulating sessions update:", mockSessions);
+      callback(mockSessions);
+    }, 500);
+
+    const unlistenFn = () => {
+      clearTimeout(timeoutId);
+      console.log("[MockApiClient] Unsubscribed from sessions updates");
+    };
+
+    return Promise.resolve(unlistenFn);
   }
 
   public async fetchUsers(): Promise<void> {
     console.log("[MockApiClient] fetchUsers called.");
-    
+
     return Promise.resolve();
   }
-  public async onUpdateUsers(callback: (users: string[]) => void): Promise<() => void> {
+  public async onUpdateUsers(
+    callback: (users: string[]) => void
+  ): Promise<() => void> {
     console.log("[MockApiClient] onUpdateUsers called");
 
     const timeoutId = setTimeout(() => {
@@ -209,7 +245,10 @@ export class MockApiClient implements ApiClient {
     return Promise.resolve(unlistenFn);
   }
 
-  public async createProject(projectName: string, _members: string[]): Promise<void> {
+  public async createProject(
+    projectName: string,
+    _members: string[]
+  ): Promise<void> {
     console.log("[MockApiClient] createProject called with:", projectName);
     return Promise.resolve();
   }
@@ -236,8 +275,8 @@ export class MockApiClient implements ApiClient {
         type: "directory",
         children: [
           {
-            path: "src-tauri/Cargo.toml",
-            label: "Cargo.toml",
+            path: "src-tauri/main.js",
+            label: "main.js",
             type: "file",
           },
         ],
@@ -260,8 +299,8 @@ export class MockApiClient implements ApiClient {
           type: "directory",
           children: [
             {
-              path: "src-tauri/Cargo.toml",
-              label: "Cargo.toml",
+              path: "src-tauri/main.js",
+              label: "main.js",
               type: "file",
             },
           ],
@@ -352,7 +391,12 @@ export class MockApiClient implements ApiClient {
     line: number,
     character: number
   ): Promise<unknown> {
-    console.log("[MockApiClient] hoverWord called with:", path, line, character);
+    console.log(
+      "[MockApiClient] hoverWord called with:",
+      path,
+      line,
+      character
+    );
     return Promise.resolve(`Definition for "${character}" from mock client.`);
   }
 }

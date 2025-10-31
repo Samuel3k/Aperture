@@ -40,7 +40,7 @@ Based on our analysis of the problem, we identified the following stakeholders f
 
 Then, we distributed them in four different categories based on their power and interest in our project. The stakeholders with the highest interest will be the ones most impacted by the choices we make when designing our product. In this case, a stakeholder's power is mostly determined by how much their opinion is considered when deciding whether or not to purchase our software system.
 
-![Stakeholder power-interest grid](../assets/powergrid.png)
+![Stakeholder power-interest grid](../assets/miscellaneous/powergrid.png)
 
 **Company management** is a stakeholder which decides if the system is to be run and used in their company. This makes them both a very powerful stakeholder.
 
@@ -126,6 +126,6 @@ Our solution provides the following key benefits:
 
 To provide a clear picture of our development trajectory, the following roadmap outlines the key features and milestones we plan to achieve. This strategic plan prioritizes the core functionalities that will deliver the most value to our users early on, while setting the stage for more advanced capabilities in the future.
 
-![Roadmap](../assets/roadmap.png)
+![Roadmap](../assets/miscellaneous/roadmap.png)
 
 By providing a unified, collaborative, and extensible platform, our solution not only addresses the immediate obstacles of environment setup and reproducibility but also fosters a more efficient and cohesive development process for the entire team.
