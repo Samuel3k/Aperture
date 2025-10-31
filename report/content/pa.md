@@ -4,7 +4,7 @@ This section focuses on the analysis of the problem, its inherent environment, s
 
 ## Problem Description
 
-Developer workflows regularly include Integrated Development Environments (IDEs) for working with codebases. These editors usually provide additional information about code (syntax highlighting, annotations, documentation), additional tools for running or debugging, a top-level overview of the codebase via a filesystem, plugin support, and for more advanced editors, tools for tracking progress on different tasks. We have identified and analysed several commonplace issues with developer workflows, specifically with respect to IDE usage.
+Developer workflows regularly include Integrated Development Environments (IDEs) @jetbrains-ide for working with codebases. These editors usually provide additional information about code (syntax highlighting, annotations, documentation), additional tools for running or debugging, a top-level overview of the codebase via a filesystem, plugin support, and for more advanced editors, tools for tracking progress on different tasks. We have identified and analysed several commonplace issues with developer workflows, specifically with respect to IDE usage.
 
 ### Resource Constraints
 
@@ -70,7 +70,7 @@ As a **project manager**, I want to:
 
 - See the live progress of the developers working on a project in order to keep the liveliness of the product development
 - Create and view tickets/issues for projects in order to facilitate and execute a plan for development
-- Have familiar project management software (e.g. Jira, Todoist) integrated in order to seamlessly integrate with existing planning software used in the company.
+- Have familiar project management software (e.g. Jira @atlassian-jira, YouTrack @jetbrains-youtrack) integrated in order to seamlessly integrate with existing planning software used in the company.
 - View metrics on code quality and developer productivity in order to monitor the efficiency of the current configuration and help developers if needed.
 - Add or remove developers from projects in order to comply with developer/management desires.
 
@@ -95,7 +95,7 @@ As an **Infrastructure Manager**, I want to:
 
 ## Similar Existing Products
 
-The topic of remote development has been examined in industry many times. Existing products on this topic include but are not limited to CodeCanvas by JetBrains, Coder by Coder and Codespaces by GitHub.
+The topic of remote development has been examined in industry many times. Existing products on this topic include but are not limited to CodeCanvas by JetBrains @jetbrains-codecanvas, Coder by Coder @coder-about and Codespaces by GitHub @codespaces.
 
 ### CodeCanvas
 
@@ -109,7 +109,7 @@ Coder is an open-source tool that provides self-hostable environments that can b
 
 ### Codespaces
 
-GitHub have their own implementation of reproducible development environments in the name of Codespaces. Similarly to CodeCanvas, they integrate with GitHub's powerful text editor Visual Studio Code. One of their noted features is the ability to code from "any device with internet access" @codespaces. Similarly they describe the benefit of fast onboarding.
+GitHub have their own implementation of reproducible development environments in the name of Codespaces. Similarly to CodeCanvas, they integrate with GitHub's powerful text editor Visual Studio Code. One of their noted features is the ability to code from "any device with internet access". Similarly they describe the benefit of fast onboarding.
 
 Again, the integration of non-developers is missing, as well as off-the-shelf support of multi-person simultaneous development.
 
