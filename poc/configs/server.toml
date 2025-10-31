@@ -1,0 +1,24 @@
+addr = "127.0.0.1:8080"
+path = "/aperture"
+max_connections = 5
+max_projects_per_user = 10
+max_sessions_per_user_per_project = 10
+storage_path = "~/aperture.db"
+
+[global_config]
+heartbeat_ms = 5000
+revoke_thresh = 3
+
+[container_cfg]
+images = ["aperture:latest"]
+max_memory = 134217728
+max_mem_swap = 268435456
+max_cpus = 1
+max_pids = 256
+network_mode = "bridge"
+port_binding = []
+allowed_env_keys = []
+startup_cmd = []
+
+[users]
+john_lennon = 9091971
