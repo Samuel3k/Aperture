@@ -18,8 +18,10 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
         try {
             while (isActive) {
                 if (hasPendingOperations()) {
+                    println("Content before operations: $content")
                     val res = executeNextOperation()
                     // operation was executed
+                    println("Content after operation: $content")
                     if (res != null) {
                         operations.forEach {
                             if (it.offset >= res.mutatingPosition) it.updateOffset(res.mutatedLength)
@@ -120,8 +122,17 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
             private set
 
         override fun execute(file: ApertureFile): ExecutionResult {
-            file.content =
+            val before = file.content
+            println("Content before applying execute: $before")
+
+            file.content = if (endOffset >= file.content.length) {
+                file.content.substring(0, offset)
+            } else {
                 file.content.substring(0, offset) + file.content.substring(endOffset, file.content.length)
+            }
+
+            var after = file.content
+            println("Content after applying execute: $after")
 
             return ExecutionResult(
                 offset,
@@ -135,6 +146,6 @@ internal abstract class ApertureFile(cs: CoroutineScope, executeDelay: Long = 0)
         }
 
         override fun validFor(file: ApertureFile): Boolean =
-            offset in 0 ..< endOffset && endOffset < file.content.length
+            offset in 0 ..< endOffset
     }
 }

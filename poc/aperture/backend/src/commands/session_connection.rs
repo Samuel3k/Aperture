@@ -31,8 +31,9 @@ pub async fn detach(state: State<'_, AppState>) -> Result<(), ()> {
 #[tauri::command(async)]
 pub async fn lsp_definition(
     state: State<'_, AppState>,
-    var_name: String,
     path: String,
+    line: i32,
+    character: i32,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -41,8 +42,9 @@ pub async fn lsp_definition(
         ClientToSession::LspDefinitionRequest {
             seq,
             is_virtual_file: false,
-            var_name,
             path,
+            line,
+            character,
         },
     )
     .await
@@ -64,6 +66,7 @@ pub async fn file_add(
             seq,
             offset,
             content,
+            client_id: state.core.state.read().await.client_id,
         },
     )
     .await
@@ -73,8 +76,8 @@ pub async fn file_add(
 pub async fn file_remove(
     state: State<'_, AppState>,
     path: String,
-    start_offset: i32,
-    end_offset: i32,
+    start: i32,
+    end: i32,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(
@@ -83,18 +86,27 @@ pub async fn file_remove(
         ClientToSession::FileRemove {
             path,
             seq,
-            start_offset,
-            end_offset,
+            start,
+            end,
+            client_id: state.core.state.read().await.client_id,
         },
     )
     .await
 }
 
 #[tauri::command(async)]
+pub async fn folder_create(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::CreateDir { seq, path }).await
+}
+
+#[tauri::command(async)]
 pub async fn file_create(
     state: State<'_, AppState>,
     path: String,
-    name: String,
     init_content: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
@@ -104,12 +116,20 @@ pub async fn file_create(
         ClientToSession::FileCreate {
             path,
             seq,
-            name,
             init_content,
             is_virtual: false,
         },
     )
     .await
+}
+
+#[tauri::command(async)]
+pub async fn file_delete(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FileDelete { seq, path }).await
 }
 
 #[tauri::command(async)]
@@ -127,7 +147,7 @@ pub async fn file_close(
     path: String,
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
-    send_await(&state.core, seq, ClientToSession::FileOpen { path, seq }).await
+    send_await(&state.core, seq, ClientToSession::FileClose { path, seq }).await
 }
 
 #[tauri::command(async)]
@@ -137,6 +157,12 @@ pub async fn file_sync(
 ) -> Result<SessionToClient, String> {
     let seq = state.core.seq.next();
     send_await(&state.core, seq, ClientToSession::FileSync { path, seq }).await
+}
+
+#[tauri::command(async)]
+pub async fn fs_sync(state: State<'_, AppState>) -> Result<SessionToClient, String> {
+    let seq = state.core.seq.next();
+    send_await(&state.core, seq, ClientToSession::FsSync { seq }).await
 }
 
 /// helper
@@ -152,4 +178,14 @@ async fn send_await(
     chr.await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+pub async fn execute_command(
+    state: State<'_, AppState>,
+    command: String,
+) -> Result<(), ()> {
+    let seq = state.core.seq.next();
+    state.core.execute_command(seq, command).await;
+    Ok(())
 }

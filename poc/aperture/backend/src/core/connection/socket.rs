@@ -15,6 +15,7 @@ use tokio_tungstenite::connect_async;
 use tokio_tungstenite::tungstenite::Message;
 use tracing::debug;
 use tracing::error;
+use tracing::info;
 use tracing::warn;
 
 use crate::core::connection;
@@ -33,9 +34,13 @@ pub async fn socket_task<Outbound, Inbound>(
     let mut backoff = 1u64;
     'outer: loop {
         while !*should_run.borrow() {
-            sleep(Duration::from_millis(500)).await;
+            let _ = should_run.clone().changed().await; // wake on toggle to true
+            if *shutdown_rx.borrow() {
+                break;
+            }
         }
         if *shutdown_rx.borrow() {
+            info!("socket shutdown");
             break;
         }
         let current_url = settings.borrow().url.clone();
@@ -151,11 +156,30 @@ pub async fn socket_task<Outbound, Inbound>(
             }
         };
 
+        // disconnect
+        let mut should_run_rx = should_run.clone();
+        let disconnect = async {
+            loop {
+                // wait until someone sends a new value
+                // Err => sender dropped
+                if should_run_rx.changed().await.is_err() {
+                    break;
+                }
+                // read the latest value
+                if !*should_run_rx.borrow() {
+                    break;
+                }
+            }
+        };
+
         // if any of these finish, its because of `break 'inner`,
         // indicating an error occured and the connection is dead anyway,
         tokio::select! {
             _ = read => {},
             _ = write => {},
+            _ = disconnect => {
+                debug!("ignore next errors, disconnect was called for {current_url}");
+            },
             // _ = shutdown_rx.changed() => {},
         }
 

@@ -29,10 +29,13 @@ pub enum ClientToServer {
     Heartbeat,
 
     #[serde(rename = "request_sessions")]
-    RequestSessions,
+    RequestSessions { project: ProjectId },
 
     #[serde(rename = "request_projects")]
     RequestProjects,
+
+    #[serde(rename = "request_users")]
+    RequestUsers,
 
     #[serde(rename = "create")]
     Create {
@@ -40,7 +43,7 @@ pub enum ClientToServer {
         /// can specify image + image config
         template: String,
         name: String,
-        project: Option<ProjectId>,
+        project: ProjectId,
         // req_id: SerialId,
     },
 
@@ -49,6 +52,9 @@ pub enum ClientToServer {
         name: ProjectId,
         members: Vec<UserId>,
     },
+
+    #[serde(rename = "delete_project")]
+    DeleteProject { name: ProjectId },
 
     #[serde(rename = "create_issue")]
     CreateIssue {
@@ -86,6 +92,9 @@ pub enum ServerToClient {
 
     #[serde(rename = "available_projects")]
     AvailableProjects { items: Vec<Project> },
+
+    #[serde(rename = "available_users")]
+    AvailableUsers { items: Vec<String> },
 
     #[serde(rename = "session_ready")]
     SessionReady {

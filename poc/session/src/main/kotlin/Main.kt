@@ -13,15 +13,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import session.ApertureJson.json
-import session.ErrorResponse
-import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
-internal const val BASE_FOLDER = "aperture-project"
+internal const val BASE_FOLDER = "/home/runner/workspace"
 
 fun main() {
     val messageResponseFlow = MutableSharedFlow<Response>()
@@ -53,13 +51,11 @@ fun main() {
             webSocket("/session") {
                 // send("You are connected to WebSocket!")
 
+                println("SESSION ESTABLISHED")
                 supervisorScope {
                     val job = launch {
                         sharedFlow.collect { message ->
-                            when (message) {
-                                is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
-                                is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
-                            }
+                            send(json.encodeToString(Response.serializer(), message))
                         }
                     }
 
@@ -75,7 +71,9 @@ fun main() {
                     try {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
-                                val request = json.decodeFromString<Request>(frame.readText())
+                                val string = frame.readText()
+                                println("incoming frame with text: $string")
+                                val request = json.decodeFromString<Request>(string)
                                 val response = session.processRequest(request, this@webSocket)
                                 messageResponseFlow.emit(response)
                             }
@@ -83,6 +81,7 @@ fun main() {
                     } catch (e: Exception) {
                         println("WebSocket exception: ${e.localizedMessage}")
                     } finally {
+                        println("stopping the session")
                         job.cancelAndJoin()
                         savingJob.cancelAndJoin()
                     }

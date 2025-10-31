@@ -39,9 +39,9 @@ impl Default for ClientConfig {
     fn default() -> Self {
         ClientConfig {
             user_id: "john_lennon".into(),
-            server_addr: "ws://127.0.0.1:8080".to_string(),
+            server_addr: "ws://127.0.0.1:6969".to_string(),
             sub_path: "/aperture".to_string(),
-            auth_token: token(),
+            auth_token: token::Token(9091971),
             max_file_size: Some(10 * 1024 * 1024), // 10 MB
         }
     }
