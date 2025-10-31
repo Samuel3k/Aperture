@@ -15,6 +15,8 @@ The following tools are required to build and run the Aperture IDE demo:
 *   **Tauri**: A framework for building desktop apps with web technologies. `cargo-tauri` is required.
 *   A C compiler, such as **GCC** or **Clang**.
 *   **pkg-config**: A helper tool used to find information about installed libraries.
+*   **Docker**: A containerization tool we use to dynamically spin up reproducible sessions.
+*   **Gradle**: A build system for JVM languages we use to build the session binaries.
 
 ### System-Specific Dependencies
 
@@ -133,6 +135,7 @@ To run the client, follow these steps:
  bun run tauri dev
  ```
 Alternatively:
+
 3.  Build the client in release mode:
  ```shell
  bun run tauri build
@@ -154,16 +157,21 @@ In case you encounter a white screen instead, simply right-click inside the wind
 Now that both the client and the server are running, we can start to edit some code!
 
 On the client login screen, click "Select Config File" and choose the default client config located at `poc/configs/client.toml`. Proceed to click the "Login" button. 
+
 This will connect you to the server and bring you to the project selection screen. Create a new project with a name of your choice. You can also select the users that will have access to this project. Refresh the project list and select your new project. 
+
 Now, create a new session. Give it any name and load the default session config located at `poc/configs/container.toml`. Creatting a session will automatically connect you to it, leading you to the session selection screen. Here, select the dev view to open the IDE. 
+
 You can now add files and directories using the file explorer on the top left. Open any file to start editing it. You can then execute the code you write using the console at the bottom. These commands execute directly inside the container running the session, allowing you to use any regular Linux (in this case, Ubuntu) commands.
 
 
 ### Adding more users and using a remote server
 
-To add more users, add more fields to the users tab in the server config. The key will be the username and the value their token. To login with a different user, change the user_id and auth_token fields in the client config to these values. To use multiple clients, create a new user for each and make sure they use the corresponding config. If you want to share a project between multiple users, make sure to add them when creating the project. Two users can either make their own sessions or connect to the same one. 
+To add more users, add more fields to the users tab in the server config. The key will be the username and the value their token. To login with a different user, change the user_id and auth_token fields in the client config to these values. 
 
-There is no special setup needed in order to run the server remotelty. Just make sure to change the server_addr field in the client config to point to the remote server's address and port.
+To use multiple clients, create a new user for each and make sure they use the corresponding config. If you want to share a project between multiple users, make sure to add them when creating the project. Two users can either make their own sessions or connect to the same one. 
+
+There is no special setup needed in order to run the server remotely. Just make sure to change the server_addr field in the client config to point to the remote server's address and port.
 
 <!-- TODO: Incorporate back into README.md or remove
 ## to-remove
