@@ -54,10 +54,10 @@ export const LoginForm = () => {
         ],
       });
 
-      setSelectedFile(filePath);
-
-      if(filePath) apiClient.setClientConfig(filePath);
-
+      if (typeof filePath === "string") {
+        setSelectedFile(filePath);
+        apiClient.setClientConfig(filePath);
+      }
     } catch (error) {
       console.error("Failed to open file dialog", error);
       enqueueSnackbar("Failed to open file dialog.", { variant: "error" });
@@ -145,6 +145,7 @@ export const LoginForm = () => {
         sx={{ width: "100%", alignItems: "center" }}
       >
         <Button
+          data-testid="select-config-button"
           variant="outlined"
           fullWidth
           size="large"
@@ -154,6 +155,7 @@ export const LoginForm = () => {
         </Button>
         {selectedFile && (
           <Chip
+            data-testid="config-file-chip"
             label={getFileName(selectedFile)}
             onDelete={() => setSelectedFile(null)}
           />

@@ -75,12 +75,17 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               </Button>
             </Box>
 
-            <ConfigEditor
-              content={configContent}
-              setContent={(x: string) => new Promise(() => setConfigContent(x))}
-              trackChanges={false}
-            ></ConfigEditor>
+            <div data-testid="config-editor-container">
+              <ConfigEditor
+                content={configContent}
+                setContent={(x: string) =>
+                  new Promise(() => setConfigContent(x))
+                }
+                trackChanges={false}
+              />
+            </div>
             <Button
+              data-testid="create-session-button"
               onClick={handleSave}
               variant="contained"
               sx={{ mt: 1, alignSelf: "flex-start" }}
@@ -88,6 +93,7 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               Create
             </Button>
             <Button
+              data-testid="cancel-session-button"
               onClick={closeModal}
               variant="contained"
               sx={{ alignSelf: "flex-start" }}
@@ -109,13 +115,12 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
               label="Session name"
               value={sessionName}
               onChange={(event) => setSessionName(event.target.value)}
-              aria-label="config-name-input"
               autoCorrect="off"
               autoCapitalize="none"
               autoComplete="none"
               slotProps={{
                 htmlInput: {
-                  "data-testid": "config-name-input",
+                  "data-testid": "session-name-input",
                 },
               }}
             ></TextField>
@@ -126,14 +131,18 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
   );
 
   async function handleSave() {
-    // TODO: make sure this works
     const project = localStorage.getItem("selectedProject");
-    apiClient.createSession(sessionName, configContent, project as string)
+    apiClient
+      .createSession(sessionName, configContent, project as string)
       .then(() => {
         closeModal();
         navigate("/select-view");
       })
-      .catch((e: Error) => enqueueSnackbar(`Error creating session: ${e.message}`, {variant: "error"}))
+      .catch((e: Error) =>
+        enqueueSnackbar(`Error creating session: ${e.message}`, {
+          variant: "error",
+        })
+      );
   }
 
   async function handlePickFile() {
