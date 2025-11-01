@@ -61,7 +61,7 @@ internal class Session(
             }
             is AttachRequest -> {
                 println("ATTACH REQUEST")
-                val envSat: Long = System.getenv("SESSION_SAT").toLongOrNull() ?: 69L
+                val envSat: Long = System.getenv("SESSION_SAT")?.toLongOrNull() ?: 69L
                 if (request.sat != envSat) {
                     return ErrorResponse(0, "UNAUTHORISED", "sat token mismatch")
                 } else {

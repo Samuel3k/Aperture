@@ -4,6 +4,8 @@ memory = 4294967296
 cpus = 4
 max_pids = 6942
 
+nix = "let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ cowsay ]; in pkgs.mkShell { buildInputs = packages; }"
+
 allowlist = ["kiril", "samuel", "daniel", "john_lemon"]
 
 [env]
