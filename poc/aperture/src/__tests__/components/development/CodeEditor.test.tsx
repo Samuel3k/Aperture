@@ -12,6 +12,7 @@ vi.mock("../../../utils/api/ApiClientFactory", () => ({
   default: {
     openFile: vi.fn(),
     closeFile: vi.fn(),
+    syncFile: vi.fn(),
     updateFileContent: vi.fn(),
     onFileUpdate: vi.fn(),
     hoverWord: vi.fn(),
@@ -54,7 +55,8 @@ describe("CodeEditor", () => {
       onFileUpdateCallback = callback;
       return Promise.resolve(() => {});
     });
-    (apiClient.openFile as Mock).mockResolvedValue(initialFileContent);
+    (apiClient.openFile as Mock).mockResolvedValue(undefined);
+    (apiClient.syncFile as Mock).mockResolvedValue(initialFileContent);
     (apiClient.closeFile as Mock).mockResolvedValue(undefined);
     (apiClient.updateFileContent as Mock).mockResolvedValue(undefined);
   });
@@ -74,7 +76,7 @@ describe("CodeEditor", () => {
 
     // Assert
     expect(getEditorContent(editor)).toBe("// Select a file to start editing");
-    expect(screen.getByRole("textbox")).not.toHaveAttribute("contenteditable", "true");
+    expect(screen.getByRole("textbox")).toHaveAttribute("contenteditable", "false");
   });
 
   test("should open file, display content, and become editable when activeFile is set", async () => {
@@ -83,7 +85,10 @@ describe("CodeEditor", () => {
     const editor = container.querySelector(".cm-editor") as HTMLElement;
 
     // Assert
-    expect(apiClient.openFile).toHaveBeenCalledWith(mockFile.path);
+    await waitFor(() => {
+      expect(apiClient.openFile).toHaveBeenCalledWith(mockFile.path);
+      expect(apiClient.syncFile).toHaveBeenCalledWith(mockFile.path);
+    });
 
     await waitFor(() => {
       expect(getEditorContent(editor)).toBe(initialFileContent);
@@ -115,6 +120,7 @@ describe("CodeEditor", () => {
 
     // Act
     const newFile = { ...mockFile, path: "src/newFile.js" };
+    (apiClient.syncFile as Mock).mockResolvedValue("new content");
     rerender(<CodeEditor activeFile={newFile} />);
 
     // Assert final

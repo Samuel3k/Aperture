@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, Mock, test, vi } from "vitest";
 
 import { LoginForm } from "../../pages/Login";
@@ -10,7 +10,10 @@ import apiClient from "../../utils/api/ApiClientFactory";
 vi.mock("../../utils/api/ApiClientFactory", () => ({
   default: {
     login: vi.fn(),
-    register: vi.fn(),
+    detectConfig: vi.fn(),
+    connect: vi.fn(),
+    requestProjects: vi.fn(),
+    setClientConfig: vi.fn(),
   },
 }));
 
@@ -23,6 +26,15 @@ vi.mock("react-router", async () => {
     useNavigate: () => mockedNavigate,
   };
 });
+
+const mockedEnqueueSnackbar = vi.fn();
+vi.mock("notistack", () => ({
+  useSnackbar: () => ({ enqueueSnackbar: mockedEnqueueSnackbar }),
+}));
+
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: vi.fn(),
+}));
 
 // --- Tests ---
 describe("LoginForm", () => {
@@ -40,85 +52,74 @@ describe("LoginForm", () => {
     return { user };
   };
 
-  test("should render all form elements using test IDs", () => {
+  test("should render initial state correctly", () => {
     setup();
-    expect(screen.getByTestId("email-input")).toBeInTheDocument();
-    expect(screen.getByTestId("password-input")).toBeInTheDocument();
+    expect(screen.getByTestId("select-config-button")).toBeInTheDocument();
     expect(screen.getByTestId("login-button")).toBeInTheDocument();
-    expect(screen.getByTestId("register-link")).toBeInTheDocument();
+    expect(screen.getByTestId("login-button")).toBeDisabled();
     expect(screen.getByTestId("edit-config-button")).toBeInTheDocument();
   });
 
-  test("should successfully log in and navigate on valid credentials", async () => {
+  test("should successfully login and navigate after selecting a file", async () => {
     // Arrange
+    const FAKE_CONFIG_PATH = "/Users/test/config.toml";
     const { user } = setup();
-    (apiClient.login as Mock).mockImplementation(
-      () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve({ success: true }), 100)
-        )
+    (apiClient.connect as Mock).mockResolvedValue(undefined);
+    (apiClient.login as Mock).mockResolvedValue({ success: true });
+    vi.mocked(await import("@tauri-apps/plugin-dialog")).open.mockResolvedValue(
+      FAKE_CONFIG_PATH
     );
 
     // Act
-    await user.type(screen.getByTestId("email-input"), "test@example.com");
-    await user.type(screen.getByTestId("password-input"), "password123");
-    await user.click(screen.getByTestId("login-button"));
+    const selectFileButton = screen.getByTestId("select-config-button");
+    await user.click(selectFileButton);
 
-    // Assert
+    // Assert file selection
     await waitFor(() => {
-      const loginButton = screen.getByTestId("login-button");
-      expect(loginButton).toBeDisabled();
+      expect(apiClient.setClientConfig).toHaveBeenCalledWith(FAKE_CONFIG_PATH);
     });
-
-    expect(apiClient.login).toHaveBeenCalledWith(
-      "test@example.com",
-      "password123"
+    expect(await screen.findByTestId("config-file-chip")).toHaveTextContent(
+      "config.toml"
     );
+    const loginButton = screen.getByTestId("login-button");
+    expect(loginButton).not.toBeDisabled();
 
+    // Act login
+    await user.click(loginButton);
+
+    // Assert login process
+    expect(apiClient.connect).toHaveBeenCalledTimes(1);
+    expect(apiClient.login).toHaveBeenCalledTimes(1);
+    expect(apiClient.requestProjects).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(mockedNavigate).toHaveBeenCalledWith("/select-project");
     });
   });
 
-  test("should display an error message on failed login", async () => {
+  test("should display an error message on failed connection", async () => {
     // Arrange
+    const FAKE_CONFIG_PATH = "/Users/test/config.toml";
     const { user } = setup();
-    (apiClient.login as Mock).mockRejectedValue(
-      new Error("Invalid credentials")
+    const connectionError = new Error("Connection failed");
+    (apiClient.connect as Mock).mockRejectedValue(connectionError);
+    vi.mocked(await import("@tauri-apps/plugin-dialog")).open.mockResolvedValue(
+      FAKE_CONFIG_PATH
     );
 
     // Act
-    await user.type(screen.getByTestId("email-input"), "wrong@example.com");
-    await user.type(screen.getByTestId("password-input"), "wrongpassword");
-    await user.click(screen.getByTestId("login-button"));
+    await user.click(screen.getByTestId("select-config-button"));
+    const loginButton = await screen.findByTestId("login-button");
+    await user.click(loginButton);
 
     // Assert
-    const errorAlert = await screen.findByTestId("error-alert");
-    expect(errorAlert).toBeInTheDocument();
-    expect(errorAlert).toHaveTextContent("Invalid credentials");
-    expect(screen.getByTestId("login-button")).not.toBeDisabled();
-  });
-
-  test("should navigate to the register page when register link is clicked", async () => {
-    // Arrange
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/login"]}>
-        <Routes>
-          <Route path="/login" element={<LoginForm />} />
-          <Route path="/register" element={<h1>Register Page</h1>} />
-        </Routes>
-      </MemoryRouter>
-    );
-
-    // Act
-    await user.click(screen.getByTestId("register-link"));
-
-    // Assert:
-    const registerHeading = await screen.findByRole("heading", {
-      name: /register page/i,
+    await waitFor(() => {
+      expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
+        connectionError.message,
+        { variant: "error" }
+      );
     });
-    expect(registerHeading).toBeInTheDocument();
+    expect(mockedNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId("login-button")).not.toBeDisabled();
   });
 
   test("should navigate to the config editor when edit config button is clicked", async () => {

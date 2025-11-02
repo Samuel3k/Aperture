@@ -9,6 +9,9 @@ import apiClient from "../../../utils/api/ApiClientFactory";
 vi.mock("../../../utils/api/ApiClientFactory", () => ({
   default: {
     createProject: vi.fn(),
+    onUpdateUsers: vi.fn().mockResolvedValue(vi.fn()),
+    fetchUsers: vi.fn(),
+    requestProjects: vi.fn(),
   },
 }));
 
@@ -48,7 +51,7 @@ describe("NewProjectModal", () => {
     await user.click(createButton);
 
     // Assert
-    expect(apiClient.createProject).toHaveBeenCalledWith("New Gamma Project");
+    expect(apiClient.createProject).toHaveBeenCalledWith("New Gamma Project", []);
 
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
@@ -76,7 +79,7 @@ describe("NewProjectModal", () => {
     await user.click(createButton);
 
     // Assert
-    expect(apiClient.createProject).toHaveBeenCalledWith("Existing Project");
+    expect(apiClient.createProject).toHaveBeenCalledWith("Existing Project", []);
 
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(

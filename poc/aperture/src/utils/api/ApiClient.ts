@@ -249,4 +249,3 @@ export interface ApiClient {
   hoverWord(path: string, line: number, character: number): Promise<unknown>;
 }
 
-//TODO: Update types for responses
