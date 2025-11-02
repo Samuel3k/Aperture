@@ -57,24 +57,29 @@ pub struct UserContainerConfig {
 
     /// other users that can access this session
     #[serde(default)]
-    pub allowlist: Vec<UserId>, /* in the future, the user should be able to mount files
-                                 * from the server onto
-                                 * the container fs.
-                                 *
-                                 * this can be used, for example, to let the users share
-                                 * files
-                                 * with other users, or use the same files across
-                                 * multiple sessions
-                                 * (for example one session in a linux container and
-                                 * another in a
-                                 * windows container, for testing)
-                                 *
-                                 * to implement this we will need access control lists
-                                 * on the server side,
-                                 * to check who can mount which directories,
-                                 * and prevent someone from mounting /etc/passwd to
-                                 * their container
-                                 * for example. */
+    pub allowlist: Vec<UserId>,
+
+    /// a nix config to be given to the session shell
+    #[serde(default)]
+    pub nix: String,
+    // in the future, the user should be able to mount files
+    // from the server onto
+    // the container fs.
+    //
+    // this can be used, for example, to let the users share
+    // files
+    // with other users, or use the same files across
+    // multiple sessions
+    // (for example one session in a linux container and
+    // another in a
+    // windows container, for testing)
+    //
+    // to implement this we will need access control lists
+    // on the server side,
+    // to check who can mount which directories,
+    // and prevent someone from mounting /etc/passwd to
+    // their container
+    // for example.
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -153,6 +158,7 @@ pub fn combine(
     };
 
     let mut map = HashMap::new();
+    expose_port(&mut map, 8080, "tcp");
     expose_port(&mut map, 7000, "tcp");
     for (po, pr) in server_cfg.port_binding {
         if po != 7000 {
@@ -174,7 +180,7 @@ pub fn combine(
     port_bindings.insert(
         "8080/tcp".into(),
         Some(vec![PortBinding {
-            host_ip: Some("127.0.0.1".into()),
+            host_ip: Some("0.0.0.0".into()),
             host_port: Some(String::new()), // empty string => random host port
         }]),
     );
@@ -200,6 +206,7 @@ pub fn combine(
             .chain([
                 format!("SESSION_SAT={sat}"),
                 "JAVA_TOOL_OPTIONS=-XX:+UseContainerSupport".into(),
+                format!("APERTURE_NIX={:?}", user_cfg.nix),
             ])
             .collect(),
     );
@@ -216,8 +223,10 @@ pub fn combine(
     let mounts = Some(vec![bollard::models::Mount {
         target: Some("/home/runner/workspace".into()),
         source: Some(format!(
-            "{}/containers",
+            "{}/containers/{}/{}",
             std::env::var("HOME").unwrap_or("/tmp/aperture".into()),
+            session.project,
+            session.name
         )),
         typ: Some(bollard::models::MountTypeEnum::BIND),
         read_only: Some(false),
@@ -233,7 +242,7 @@ pub fn combine(
         restart_policy: server_cfg.restart_policy,
         init: Some(true),
         privileged: Some(false),
-        readonly_rootfs: Some(true),
+        readonly_rootfs: Some(false),
         security_opt: Some(vec!["no-new-privileges".into()]),
         cap_drop: Some(vec!["ALL".into()]),
         tmpfs: Some(HashMap::from([(

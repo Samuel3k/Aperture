@@ -45,6 +45,13 @@ impl ServerConfigHandle {
     pub fn subscribe(&self) -> Receiver<ServerConfig> {
         self.cfg_rx.clone()
     }
+
+    pub async fn update_from(&mut self, file: &PathBuf) -> anyhow::Result<()> {
+        let s = tokio::fs::read_to_string(file).await?;
+        let cfg = Config::from_string(&s)?;
+        self.cfg_tx.send(cfg)?;
+        Ok(())
+    }
 }
 
 #[tokio::main]
@@ -52,6 +59,7 @@ async fn main() -> anyhow::Result<()> {
     // Initialize tracing subscriber for logging
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::DEBUG)
+        .with_line_number(true)
         .without_time()
         .init();
 
@@ -78,11 +86,11 @@ async fn main() -> anyhow::Result<()> {
         }
     };
 
-    let server_cfg = ServerConfigHandle::new(server_config);
+    let mut server_cfg = ServerConfigHandle::new(server_config);
 
     // initialise the global (singleton) handle
     // requires docker to be running
-    let session_handler = match SessionHandler::new(server_cfg.subscribe()) {
+    let session_handler = match SessionHandler::new(server_cfg.subscribe()).await {
         Ok(x) => x,
         Err(e) => {
             bail!(
@@ -122,27 +130,15 @@ async fn main() -> anyhow::Result<()> {
                     if line.starts_with("exit") || line.starts_with("quit") {
                         session().write().await.shutdown().await;
                         std::process::exit(0);
-                    } else if line.starts_with("useradd") {
-                        let Ok(Some(name)) = reader.next_line().await else {
-                            unreachable!()
-                        };
-                        let Ok(Some(token)) = reader.next_line().await else {
-                            unreachable!()
-                        };
-                        session()
-                            .write()
-                            .await
-                            .storage
-                            .users
-                            .insert(
-                                name.clone(),
-                                aperture_lib::token::Token::try_from(&token).unwrap()
-                            );
-                        info!("added {name} with pwd {token}");
+                    } else if line.starts_with("cfg") {
+                        info!("updating server config from {}", config_path.display());
+                        server_cfg.update_from(&config_path).await.okay();
+                    } else if line.starts_with("catcfg") {
+                        info!("current config: {:?}", server_cfg.subscribe().borrow());
                     } else if line.starts_with("readb") {
                         let mut sh = session().write().await;
                         let path = sh.server_cfg.borrow().storage_path.clone();
-                        sh.storage.refresh_from_file(&path).okay();
+                        sh.storage.refresh_from_file(&path).await.okay();
                         info!("updated database from {}", path.display());
                     }
                 }

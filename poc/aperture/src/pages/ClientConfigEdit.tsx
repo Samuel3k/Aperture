@@ -1,17 +1,20 @@
-import { useState } from "react";
-import { ConfigEditor } from "../components/ConfigEditor";
-import apiClient from "../utils/api/ApiClientFactory";
-import { Alert, Box, Button, Snackbar, TextField } from "@mui/material";
-import { useNavigate } from "react-router";
-import { error } from "@tauri-apps/plugin-log";
+import { Box, Button, TextField } from "@mui/material";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { error } from "@tauri-apps/plugin-log";
+import { enqueueSnackbar } from "notistack";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+
+import { ConfigEditor } from "../components/development/config/ConfigEditor";
+import apiClient from "../utils/api/ApiClientFactory";
 
 function ClientConfigEdit() {
+  const navigate = useNavigate();
+
   const [content, setContent] = useState<string>("");
   const [configPath, setConfigPath] = useState<string>("");
-  const [openError, setOpenError] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const navigate = useNavigate();
+  const [saved, setSaved] = useState<boolean>(true);
+  const [isValid, setIsValid] = useState<boolean>(true);
 
   return (
     <Box
@@ -33,6 +36,8 @@ function ClientConfigEdit() {
         <TextField
           variant="outlined"
           label="Config path"
+          autoCorrect="off"
+          autoCapitalize="none"
           disabled
           value={configPath}
           onChange={(event) => setConfigPath(event.target.value)}
@@ -50,11 +55,21 @@ function ClientConfigEdit() {
             setContent(newContent);
             apiClient.updateConfigString(newContent).catch((e) => error(e));
           }}
-          save={apiClient.commitConfig}
+          saved={saved}
+          setSaved={setSaved}
+          isValid={isValid}
+          setIsValid={setIsValid}
           validate={apiClient.validateConfig}
         />
       </Box>
-      <Box sx={{ height: "20%", flexGrow: 1, marginTop: "16px" }}>
+      <Box sx={{ flexGrow: 1, marginTop: "16px", display: "flex", flexDirection: "row", gap: "16px", alignItems: "center", }}>
+      <Button
+        onClick={handleSave}
+        disabled={saved || !isValid}
+        variant="contained"
+      >
+        Save
+      </Button>
         <Button
           onClick={() => {
             apiClient.endConfigSession();
@@ -65,20 +80,6 @@ function ClientConfigEdit() {
           Back to login
         </Button>
       </Box>
-      <Snackbar
-              open={openError}
-              autoHideDuration={3000}
-              onClose={() => setOpenError(false)}
-            >
-              <Alert
-                onClose={() => setOpenError(false)}
-                severity="error"
-                variant="filled"
-                sx={{ width: "100%" }}
-              >
-                {errorMessage}
-              </Alert>
-            </Snackbar>
     </Box>
   );
 
@@ -86,7 +87,7 @@ function ClientConfigEdit() {
     const file = await open({
       multiple: false,
       directory: false,
-      extensions: ["conf"],
+      extensions: ["toml"],
     });
     if (file) {
       setConfigPath(file);
@@ -96,11 +97,11 @@ function ClientConfigEdit() {
 
   async function handleCreateDefault() {
     const path = await save({
-      defaultPath: "default.conf",
+      defaultPath: "client.toml",
       filters: [
         {
-          name: "Config file",
-          extensions: ["conf", "toml", ""],
+          name: "Config",
+          extensions: ["toml", ""],
         },
       ],
     });
@@ -109,13 +110,14 @@ function ClientConfigEdit() {
       createDefaultConfig(path);
     }
   }
+  
   async function loadConfig(path: string) {
     apiClient.endConfigSession();
     return apiClient
       .readConfig(path)
       .then(setContent)
       .catch((e) => {
-        spawnError("Error loading config: " + e);
+        enqueueSnackbar("Error loading config: " + e, { variant: "error" });
       });
   }
   async function createDefaultConfig(path: string) {
@@ -126,18 +128,27 @@ function ClientConfigEdit() {
         apiClient
           .readConfig(path)
           .then(setContent)
-          .catch((e) =>{
-            spawnError("Error reading default config: " + e);
-  }),
+          .catch((e) => {
+            enqueueSnackbar("Error reading default config: " + e, {
+              variant: "error",
+            });
+          })
       )
       .catch((e) => {
-        spawnError("Error creating default config: " + e);
+        enqueueSnackbar("Error creating default config: " + e, {
+          variant: "error",
+        });
       });
   }
-  
-  function spawnError(message: string) {
-    setErrorMessage(message);
-    setOpenError(true);
+  function handleSave(): void {
+    apiClient.commitConfig()
+      .then(() => {
+        enqueueSnackbar("Saved successfully", { variant: "success" });
+        setSaved(true);
+      })
+      .catch((e) => {
+        enqueueSnackbar(`Error saving config: ${e.toString()}`, { variant: "error"});
+      });
   }
 }
 export default ClientConfigEdit;

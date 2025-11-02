@@ -1,4 +1,4 @@
-# System of Choice
+# System of Choice {#system-of-choice}
 
 This section describes the solutions provided to the problems described above. Each choice presented with argumentation together with comparison to an alternative (inferior) choice. We will begin with a [description of the system](#project-description). Then, we will cover the [properties of the orchestrating server](#server-the-single-source-of-truth). Consequently, we will discuss how sessions will incorporate [reproducible environments](#reproducible-environments) and [how the client will accommodate our various stakeholders](#different-clients-on-different-views). Lastly, we will go over the [communication between the client and the server](#transportation-layer) and our vision for an extensible [plugin system](#plugin-system).
 
@@ -12,8 +12,6 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 [//]: # (Quality attributes were already described in their entirety in previous chapter)
 
 ## Architecture
-<!-- For architectural style formulate and elaborate: - Andreas -->
-
 To turn this idea into code, we must first choose how to distribute functionality. 
 For this, we begin by discussing some well-known architectural styles, how they translate to our system,
 and what are their strenghts and weaknesses. 
@@ -57,7 +55,7 @@ Weaknesses:
 - Maintainability: onboarding new developers with the entire system codebase takes more effort than with smaller loosely coupled services.
 - Limited horizontal scaling: if the orchestrator and session live in the same system, scaling up with distributed hardware is not an option.
 
-### Peer-to-peer
+### Peer-to-Peer
 
 A peer-to-peer architecture would involve the editor serving as the source of truth, 
 while servers act as relays, and are solely responsible for providing computing power.
@@ -116,7 +114,7 @@ As we established in the [solution analysis section](#solution-analysis), our sy
 
 To address this challenge, our architecture makes use of the Bridge design pattern by decoupling the core client’s logic from the user interface implementation. The abstraction comes in the form of a BaseClient. It handles common responsibilities like managing the connection to the server, handling state, and exposing core functionalities (e.g., reading a file). Most importantly, it has no knowledge of how the UI is presented. Then, the implementation becomes the responsibility of the ClientView. It takes data from the BaseClient and renders an interface based on the role of the user. Additionally, it translates user actions (clicks, key presses) into commands for the BaseClient.
 
-![image](../assets/client.png)
+![Component view: Client](../assets/c4/client.png)
 
 First, we will provide programmers with full-featured IDE experience. This view will render a code editor, file tree, debugging tools, and a terminal. For QA view will feature test suite runners and log viewers. For project managers, we will offer a high-level dashboard. This view will integrate with project management services to display task boards and burndown charts. Lastly, we will offer a CLI view. It is perfect for providing scripting functionality to DevOps users.
 
@@ -134,7 +132,7 @@ Our system requires a robust, high-performance communication channel between eac
 
 Different client platforms have different technical capabilities. For example, browser-based clients are sandboxed and are restricted to WebSockets for real-time, bidirectional communication. On the other hand, native clients have unrestricted network access and can use more fundamental protocols like raw TCP.
 
-![image](../assets/transport.png)
+![Component view: Communication](../assets/c4/transport.png)
 
 Our architecture solves this by defining an abstract Transporter interface. The application logic will code against this simple interface, allowing the concrete implementation to be swapped based on the client's environment.
 
@@ -170,16 +168,13 @@ component interaction has to go through proved very impractical for this system.
 _a centralised server process_, which is in its own a **monolithic** system, loosely
 coupled with the sessions it manages.
 
-
-
-
 ### Orchestration of Sessions and Reproducible Environments
 
 Many solutions have been created to easily recreate environments where all dependencies are already configured: from dev containers to full-blown VMs. However, one solution beats the rest in terms of reproducibility and ease of use (once set up) because of the way it is implement: the Nix package manager.
 
 Nix allows for **declarative** (as described in the solution analysis section - a highly desired characteristic to have) configuration of development environments. This means that the whole setup is defined in a so-called "flake" (a pair of a configuration and a version lock file). Nix will then use this file to declaratively spawn an environment where all the dependencies are present and all environment variables are set. From an architectural viewpoint, nix works by storing packages in one global store (called nix-store). It pairs package and version together allowing the system to hold multiple versions of the same package. Those combinations are then identified by a unique id. The configuration file will create symlinks for the binary executables by pointing them to the implementations in those packages in the nix store.
 
-![image](../assets/server.png)
+![Component view: Server](../assets/c4/server.png)
 
 The server will orchestrate those sessions using docker and running them inside own containers. This brings additional safety benefits as those projects are run in isolation between each other on their own components. Another benefit of this approach is that we can define hard hardware resource limits to prevent improper resource allocation or even system takeovers. Finally, one big convenience is that we can easily have one implementation of a session that will run in each container and expose its API on one particular port. Because containers allow for port to port mapping where we map the internal container port to an external host one, we can expose each session on a free port of the server and tell provide this port for the clients to connect to. 
 
@@ -192,14 +187,14 @@ However, we lose on several other aspects we believe the optimal system would ha
 
 Finally, comes the session. We define a session to be the running entity inside those nix-powered isolated containers. The session has to provide the features needed by the client **inside this configured environment**. Given the fact that the industry uses many different tools that are made for a particular context (e.g. tools for Project Management, CI/CD, programming languages), Aperture has to provide low-level extensibility to support a plethora of those tools - a plugin system. To do this we dedicate the feature implementation to this session by implementing it as a microkernel.
 
-![image](../assets/microkernel.png)
+![Component view: Session](../assets/c4/microkernel.png)
 
 The session will be a process that with a port-adapter structure. On its own, it does very little number of things:
 
 - it decides when the files that are being edited are to be saved
 - it decides how to respond to requests by the client
 
-However, the session has several ports on which many different implementations may be extended. For example, it keeps a map of entities that implement the LSP Port. The map connects languages to a particular Language Server implementation for this particular language. Idem for code execution. Since the session is written in Kotlin, the plugin system would utilise the JVM class loader to dynamically load classes that implement another plugin interface. The plugin interface can load extend the available language servers or overwrite the existing ones if the client desires an implementation that they deem superior over the Aperture managed system. This whole strategy will work identically for code execution, code linting etc. Via the plugin system, external open-source developers may also connect external ticket tools (e.g. Jira, GitHub issues, YouTrack).
+However, the session has several ports on which many different implementations may be extended. For example, it keeps a map of entities that implement the LSP Port. The map connects languages to a particular Language Server implementation for this particular language. Idem for code execution. Since the session is written in Kotlin, the plugin system would utilise the JVM class loader to dynamically load classes that implement another plugin interface. The plugin interface can load extend the available language servers or overwrite the existing ones if the client desires an implementation that they deem superior over the Aperture managed system. This whole strategy will work identically for code execution, code linting etc. Via the plugin system, external open-source developers may also connect external ticket tools (e.g. Jira, YouTrack).
 
 **An alternative** could be to have microservices-esque architecture where we put different language features in their own microservices: e.g. Java microservice which will have the java compiler, java language server etc. This would reduce disk space usage and provide different way of plugin implementation, where people can develop their own entire microservice that abides by some API rules used by the server. This implementation however has several significant drawbacks: latency would be increases as we no longer use resources in the same container. Additionally, we lose on the key benefit of the declarative environment system we described by not allowing it to also manage the language servers and execution environments. 
 
@@ -208,57 +203,62 @@ The effectiveness of our architecture heavily depends on open-source software. F
 
 **Tauri for the Native Desktop Client**
 
-To provide a rich user experience for our native client, we chose the Tauri framework. The client plays a critical role in our architecture - it provides the primary interface for developers, QA / DevOps engineers, and project managers. As a consequence, we were looking for way to create a high-performance and memory-efficient application while also utilize modern web technologies for UI development.
+To provide a rich user experience for our native client, we chose the Tauri framework @tauri-start. The client plays a critical role in our architecture - it provides the primary interface for developers, QA / DevOps engineers, and project managers. As a consequence, we were looking for way to create a high-performance and memory-efficient application while also utilize modern web technologies for UI development.
 
-The most common alternative for this type of application is Electron. However, Electron applications often suffer from large bundle sizes and high memory consumption because they bundle a full Chromium browser instance. For a tool that developers will run all day, this performance overhead is a significant drawback.
+The most common alternative for this type of application is Electron @electronjs. However, Electron applications often suffer from large bundle sizes and high memory consumption because they bundle a full Chromium browser instance. For a tool that developers will run all day, this performance overhead is a significant drawback.
 
 In contrast, Tauri provides a superior alternative. It utilizes a Rust backend and also the operating system’s native webview. This results in applications that are significantly smaller in size, faster, and more memory-efficient. The Rust backend ensures memory safety and performance for core logic, while still allowing us to build the user interface with standard web frameworks, giving us the best of both worlds.
 
 **Y-CRDT for Real-Time Collaboration**
 
-A core feature of our system is allowing multiple users to work together in the same environment simultaneously. To synchronize file states for collaborative editing, we selected `y-js` and, more concretely, its Rust port, `y-rs`. It provides a powerful implementation of Conflict-free Replicated Data Types (CRDTs).
+A core feature of our system is allowing multiple users to work together in the same environment simultaneously. To synchronize file states for collaborative editing, we selected `y-js` @yjs-docs and, more concretely, its Rust port, `y-rs` @yrs-docs. It provides a powerful implementation of Conflict-free Replicated Data Types (CRDTs) @crdt-tech.
 
-First, a traditional alternative for real-time collaboration is Operational Transformation (OT). However, it is very well known for being complex to implement correctly, and demands a thorough reading of many research papers. Alternatively, It would also be possible to build a custom synchronization mechanism using WebSockets, but this approach requires handling of many edge cases.
+First, a traditional alternative for real-time collaboration is Operational Transformation (OT) @wikipedia-ot. However, it is very well known for being complex to implement correctly, and demands a thorough reading of many research papers. Alternatively, It would also be possible to build a custom synchronization mechanism using WebSockets, but this approach requires handling of many edge cases.
 
 On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the seesion. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
 
-<!-- TODO: Add references for OT and CRDTs, and maybe `y.js` --->
-
 **Nix for Reproducible Environments**
 
-Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
+Nix @nixos is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
 
-## Customer choice between managed cloud and self-hosting
+## Customer Choice between Managed Cloud and Self-Hosting
 The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
 
 Choosing the Aperture-managed cloud option means minimal setup and no maintenance for the customer. It is also more scalable, which is important as more computing power is regularly needed when hiring new developers and as projects get heavier over time. While the managed version of Aperture requires a paid subscription, this cost will be offset by the savings in server hardware and maintenance staff in most organizations.
 
 The self-hosted version does have clear advantages as well. An on-premise solution will always results in the lowest latency which, given the constant synchronization between client and server, can result in better responsiveness. It is also the most suitable version for organizations with strict confidentiality requirements, as storing their code on an externally managed cloud can be a risk.
 
+## Discussion of Proof-of-Concept
 
+In this section, we will first state the aim of our proof-of-conecpt. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
 
+### Goal of Proof of Concept
 
-## Discussion of a proof-of-concept
-Our Proof of Concept (PoC) is an implementation of a subset of our solution. It serves to prove the novelty of our proposed solution and to demonstrate that our chosen architecture is suitable for achieving our quality goals. In order to finish our PoC on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
+The primary goal of this PoC was to validate the core architectural design's **feasibility** and to demonstrate its ability to meet our key quality goals of **compatibility and reliability** for remote, collaborative code editing, building, and execution. Additionally, we aim to confirm that our chosen technologies can deliver a stable experience for users, and inform the project's future development and expansion.
 
-![image](../assets/implemented.png)
+### Methodology and Experiments
+We will show the soundsness of our solution through two main experiments.
+
+Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+### Implementation Scope
+
+Our Proof of Concept (PoC) is an implementation of a subset of our solution. In order to complete it on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
+
+![Selected components for PoC](../assets/miscellaneous/implemented.png)
 
 We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 
-Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, that being the remote editing, building and execution of code.
+Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building and execution of code. Additionally, it is important to note that instead of CRDTs, we implemented a basic version of Operation Transformation, due to the out-of-scope complexity of integrating y-js with our Kotlin microkernel.
 
+### Results and Discussion
 
-### Proving our design achieves quality goals
-Using our PoC, we set up experiments to prove that our architecture is able to meet our quality goals. 
+TODO: Write section.
 
-Our first experiment tests compatibility by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+### Risks and Limitations
 
-Our second experiment tests reliability by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
-
-
-### Risks
 While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
 
-Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well. 
-
-
+Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well.

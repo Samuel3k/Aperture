@@ -1,13 +1,16 @@
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::anyhow;
+use aperture_lib::config::Config;
 use aperture_lib::messages::ClientToServer;
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::projects::Project;
 use aperture_lib::seq::MonotonicSeq;
 use aperture_lib::session::ClientToSession;
+use aperture_lib::session::FsNode;
 use aperture_lib::session::SessionSummary;
 use aperture_lib::session::SessionToClient;
 use aperture_lib::token::ProjectId;
@@ -24,7 +27,9 @@ use tokio::sync::oneshot::Receiver;
 use tokio::sync::watch;
 use tokio::sync::RwLock;
 use tokio::time::sleep;
+use tracing::debug;
 
+use crate::config::ClientConfig;
 use crate::core::connection::socket::socket_task;
 use crate::core::connection::Settings;
 use crate::core::queryable::QueryableState;
@@ -45,10 +50,15 @@ pub enum Event {
     Error(String, String),
     AvailableSessions(Vec<SessionSummary>),
     AvailableProjects(Vec<Project>),
+    AvailableUsers(Vec<String>),
+    FileAdd(String, i32, String),
+    FileRemove(String, i32, i32),
     ServerConnected,
     Authorised,
     Unauthorised,
+    TerminalOut(String),
     SessionGeneric(SessionToClient),
+    FsUpdate(FsNode),
     _Other,
 }
 
@@ -152,12 +162,27 @@ impl Core {
         core
     }
 
+    pub async fn set_config_from_path(&self, path: &PathBuf) -> anyhow::Result<()> {
+        let content = tokio::fs::read_to_string(path).await?;
+        let cfg: ClientConfig = Config::from_string(&content)?;
+        self.set_server_url(cfg.full_url());
+        self.state.write().await.config = cfg;
+
+        Ok(())
+    }
+
     pub fn subscribe(&self) -> broadcast::Receiver<Event> {
         self.events_tx.subscribe()
     }
 
     pub fn send_event(&self, event: Event) {
         self.events_tx.send(event).okay();
+    }
+
+    pub fn set_server_url(&self, url: String) {
+        let mut settings = self.server_connection_settings.borrow().clone();
+        settings.url = url;
+        self.server_connection_settings.send(settings).okay();
     }
 
     pub async fn connect(&self) -> String {
@@ -173,6 +198,10 @@ impl Core {
         url
     }
 
+    pub async fn disconnect_server(&self) {
+        self.run_server.send(false).okay();
+    }
+
     pub async fn auth(&self) {
         let token = self.state.read().await.config.auth_token;
         self.send(ClientToServer::Authenticate {
@@ -182,16 +211,8 @@ impl Core {
         .await;
     }
 
-    pub async fn available_sessions(&self) {
-        self.send(ClientToServer::RequestSessions).await;
-    }
-
-    pub async fn create_session(
-        &self,
-        name: String,
-        project: Option<String>,
-        template: String,
-    ) {
+    pub async fn create_session(&self, name: String, project: String, template: String) {
+        debug!("creating session {name} in {project}");
         self.send(ClientToServer::Create {
             template,
             name,
@@ -202,13 +223,17 @@ impl Core {
 
     /// request an existing session from the orchestrating server
     pub async fn request_session(&self, sesh: SessionId) {
+        debug!("requesting session {sesh:?}");
         self.send(ClientToServer::ConnectToSession { session_id: sesh })
             .await;
     }
 
     /// attach => client connects to the session inside the container
     pub async fn session_attach(&self) -> Result<String, String> {
-        match &self.state.read().await.session {
+        debug!("session attach called");
+        let sesh = &self.state.read().await.session;
+        debug!("session status at attach: {sesh:?}");
+        match sesh {
             SessionStatus::Nonexistent => {
                 Err("cannot connect to session: no session exists".into())
             }
@@ -254,18 +279,16 @@ impl Core {
         Ok(chr)
     }
 
+    pub async fn execute_command(&self, seq: SerialId, command: String) {
+        self.session_outbound_tx
+            .send(ClientToSession::ExecuteCommandRequest { command, seq })
+            .await
+            .okay()
+    }
+
     pub async fn detach_session(&self) {
         self.state.write().await.session = SessionStatus::Nonexistent;
         self.run_session.send(false).okay();
-    }
-
-    pub async fn request_projects(&self) {
-        self.send(ClientToServer::RequestProjects).await;
-    }
-
-    pub async fn create_project(&self, name: String, members: Vec<String>) {
-        self.send(ClientToServer::CreateProject { name, members })
-            .await;
     }
 
     pub async fn create_issue(
@@ -284,16 +307,11 @@ impl Core {
         .await;
     }
 
-    pub async fn delete_session(&self, session_id: SessionId) {
-        self.send(ClientToServer::DeleteSession { session_id })
-            .await;
-    }
-
     pub fn shutdown(&self) {
         self.shutdown.send(true).okay();
     }
 
-    async fn send(&self, msg: ClientToServer) {
+    pub async fn send(&self, msg: ClientToServer) {
         self.server_outbound_tx.send(msg).await.okay();
     }
 }

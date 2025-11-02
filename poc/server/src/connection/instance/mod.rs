@@ -99,7 +99,7 @@ impl ConnectionInstance {
             Message::Text(text) => {
                 let incoming = serde_json::from_str::<ClientToServer>(&text)
                     .unwrap_or(ClientToServer::Heartbeat);
-                debug!(?incoming, "received");
+                debug!(?incoming, ?self.state, "received");
                 self.dispatch(incoming).await.map_err(|e| {
                     error!("internal server error on dispatch: {e:?}");
                     e

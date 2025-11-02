@@ -1,7 +1,9 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use aperture_lib::messages::ServerToClient;
 use aperture_lib::DiscardResult;
+use tokio::time::sleep;
 use tracing::debug;
 
 use crate::core::connection::Settings;
@@ -41,8 +43,12 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
             heartbeat,
         } => {
             debug!("session ready! connect at {url}, id({session_id}) sat({sat})");
-            let mut sh = core.state.write().await;
-            match sh.session.clone() {
+            let session = {
+                let sh = core.state.read().await;
+                sh.session.clone()
+            };
+            debug!("session status: {session:?}");
+            match session {
                 SessionStatus::Nonexistent => {
                     // connect
                 }
@@ -72,13 +78,23 @@ pub async fn handle_from_server(core: &Arc<Core>, msg: ServerToClient) {
                     heartbeat,
                 })
                 .okay();
-            sh.session = SessionStatus::Nonconnected { sat, url };
+            {
+                core.state.write().await.session = SessionStatus::Nonconnected { sat, url };
+            } // drop lock
+
+            // Sleep for 3 seconds before trying to attach
+            sleep(Duration::from_millis(3000)).await;
+
+            debug!("{:?}", core.session_attach().await);
         }
         ServerToClient::AvailableSessions { items } => {
             core.events_tx.send(Event::AvailableSessions(items)).okay();
         }
         ServerToClient::AvailableProjects { items } => {
             core.events_tx.send(Event::AvailableProjects(items)).okay();
+        }
+        ServerToClient::AvailableUsers { items } => {
+            core.events_tx.send(Event::AvailableUsers(items)).okay();
         }
     }
 }

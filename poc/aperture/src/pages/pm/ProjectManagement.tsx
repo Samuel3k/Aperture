@@ -90,42 +90,6 @@ const mockIssues = [
     status: "OPEN",
     createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
   },
-  {
-    id: 27,
-    projectId: 1,
-    authorId: 1,
-    number: 6,
-    assigneeIds: [1, 4],
-    title: "Test",
-    description: "Detailed analysis of the project requirements.",
-    weight: 8,
-    status: "OPEN",
-    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
-  },
-  {
-    id: 15,
-    projectId: 1,
-    authorId: 1,
-    number: 7,
-    assigneeIds: [1, 4],
-    title: "Test 1",
-    description: "Detailed analysis of the project requirements.",
-    weight: 8,
-    status: "CLOSED",
-    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
-  },
-  {
-    id: 32,
-    projectId: 1,
-    authorId: 1,
-    number: 8,
-    assigneeIds: [1, 4],
-    title: "Test 2",
-    description: "Detailed analysis of the project requirements.",
-    weight: 8,
-    status: "OPEN",
-    createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
-  },
 ];
 
 // --- HELPER FUNCTIONS ---
@@ -237,6 +201,8 @@ const ProjectManagement = () => {
             fullWidth
             variant="outlined"
             placeholder="Search or filter results..."
+            autoCorrect="off"
+            autoCapitalize="none"
             slotProps={{
               input: {
                 startAdornment: (

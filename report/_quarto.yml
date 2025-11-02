@@ -17,11 +17,13 @@ book:
   appendices:
     - appendices/requirements.md
     - appendices/system_overview.qmd
+    - appendices/ui.qmd
 
 format:
   pdf:
     number-sections: true
     toc: true
+    link-citations: true
   html:
     number-sections: true
     toc: true

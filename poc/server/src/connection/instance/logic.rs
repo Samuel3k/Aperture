@@ -16,6 +16,7 @@ use aperture_lib::token::SessionId;
 use aperture_lib::token::UserId;
 use tokio::time::Instant;
 use tracing::debug;
+use tracing::info;
 
 use crate::auth::validate_access_token;
 use crate::connection::instance::ConnectionInstance;
@@ -67,19 +68,24 @@ impl ConnectionInstance {
         }
     }
 
-    pub async fn on_request_sessions(&mut self) -> Result<()> {
-        debug!(?self.client_id, "request_sessions");
+    pub async fn on_request_sessions(&mut self, project: ProjectId) -> Result<()> {
+        debug!(?self.client_id, ?project, "request_sessions");
 
         let items = {
             let sh = session().read().await;
-            sh.available_for(&self.user_id)
+            sh.available_for(&self.user_id, project)
         };
+
+        info!("available sessions: {items:?}");
         self.send_json(&ServerToClient::AvailableSessions { items })
             .await
     }
 
     pub async fn on_connect_sesh(&mut self, session_id: SessionId) -> Result<()> {
-        debug!(?self.client_id, "attach");
+        debug!(
+            "{}#{} requested session #{}",
+            self.user_id, self.client_id, session_id
+        );
 
         // first check whether this user is already connected,
         // if yes return early with an error
@@ -108,6 +114,10 @@ impl ConnectionInstance {
             let sh = session().read().await;
             match sh.live_instances.get(&session_id) {
                 Some(instance) => {
+                    debug!(
+                        "for user {}, found live instance {instance:?}",
+                        &self.user_id
+                    );
                     let allowed = instance.info.owner == self.user_id
                         || instance.info.with_access.contains(&self.user_id);
 
@@ -136,6 +146,10 @@ impl ConnectionInstance {
         // session is not booted,
         // we need to create a container
 
+        debug!(
+            "user {} requesting unbooted session #{}",
+            self.user_id, session_id
+        );
         // get the stuff from the lock
         let stuff = {
             let sh = session().read().await;
@@ -210,7 +224,7 @@ impl ConnectionInstance {
         &mut self,
         template: &str,
         name: &str,
-        project: Option<ProjectId>,
+        project: ProjectId,
     ) -> Result<()> {
         debug!(?self.client_id, "create");
 
@@ -224,7 +238,7 @@ impl ConnectionInstance {
                         self.user_id, sesh
                     ),
                 })
-            } else if sh.available_for(&self.user_id).len()
+            } else if sh.available_for(&self.user_id, project.clone()).len()
                 >= self
                     .server_config
                     .borrow()
@@ -260,9 +274,19 @@ impl ConnectionInstance {
         };
 
         // async container request
-        let container = SessionHandler::request_container(orchestrator, cfg, &info)
-            .await
-            .map_err(|e| anyhow!(e).context("failed to request container"))?;
+        let container =
+            match SessionHandler::request_container(orchestrator, cfg, &info).await {
+                Ok(c) => c,
+                Err(message) => {
+                    self.send_json(&ServerToClient::Error {
+                        code: "SESSION_START_FAIL".into(),
+                        message,
+                    })
+                    .await
+                    .okay();
+                    return Ok(());
+                }
+            };
 
         // commit + fetch sat
         let (sat, url) = {
@@ -293,6 +317,8 @@ impl ConnectionInstance {
         // - session exists
         // - user is owner
 
+        debug!("{} is deleting session {session_id}", self.user_id);
+
         let maybe_sesh = {
             let mut sh = session().write().await;
             let Some(info) = sh.storage.sessions.get(&session_id) else {
@@ -316,6 +342,8 @@ impl ConnectionInstance {
             }
 
             let _ = sh.storage.sessions.remove(&session_id);
+            let _ = sh.storage.session_configs.remove(&session_id);
+            sh.storage.state = 1;
 
             sh.live_instances
                 .remove(&session_id)
@@ -332,9 +360,71 @@ impl ConnectionInstance {
             .await
             .okay();
         }
+
+        info!("deleted session {session_id}");
+    }
+
+    pub async fn on_delete_project(&mut self, name: String) {
+        // checks:
+        // - project exists
+        // - user is owner
+
+        let (containers, orchestrator) = {
+            let mut sh = session().write().await;
+            let Some(info) = sh.storage.projects.get(&name) else {
+                self.send_json(&ServerToClient::Error {
+                    code: "PROJECT_NOT_FOUND".into(),
+                    message: format!("cannot delete project {name}, it doesnt exist"),
+                })
+                .await
+                .okay();
+                return;
+            };
+
+            if info.owner != self.user_id {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_PROJECT_ERR".into(),
+                    message: "permission denied".into(),
+                })
+                .await
+                .okay();
+                return;
+            }
+
+            let p = sh.storage.projects.remove(&name);
+            sh.storage.state = 1;
+
+            let sessions = p.map(|pp| pp.sessions).unwrap_or_default();
+
+            let containers = sessions
+                .iter()
+                .filter_map(|s| {
+                    sh.storage.session_configs.remove(s);
+                    sh.storage.sessions.remove(s);
+                    sh.live_instances.remove(s)
+                })
+                .collect::<Vec<_>>();
+
+            (containers, sh.orchestrator.clone())
+        };
+
+        for inst in containers {
+            if let Err(message) = orchestrator.delete_container(&inst.container.name).await
+            {
+                self.send_json(&ServerToClient::Error {
+                    code: "DELETE_SESSION_ERR".into(),
+                    message,
+                })
+                .await
+                .okay();
+            }
+        }
+
+        info!("deleted project {name}");
     }
 
     pub async fn on_create_project(&mut self, name: &str, members: &[String]) {
+        debug!("{} is creating project {name}", self.user_id);
         let mut sh = session().write().await;
         if sh.storage.projects.contains_key(name) {
             self.send_json(&ServerToClient::Error {
@@ -345,15 +435,34 @@ impl ConnectionInstance {
             .okay();
             return;
         }
+        if sh
+            .storage
+            .projects
+            .iter()
+            .filter(|(_, p)| p.owner == self.user_id)
+            .count()
+            > sh.server_cfg.borrow().max_projects_per_user
+        {
+            self.send_json(&ServerToClient::Error {
+                code: "PROJECT_LIMIT_REACHED".into(),
+                message: "you have too many projects, maybe get a life".into(),
+            })
+            .await
+            .okay();
+            return;
+        }
         sh.storage.projects.insert(
             name.to_string(),
             Project {
+                name: name.to_string(),
                 owner: self.user_id.clone(),
                 members: members.iter().map(|x| x.to_string()).collect(),
                 issues: BTreeSet::new(),
                 sessions: BTreeSet::new(),
             },
         );
+        sh.storage.state = 1;
+        info!("created project {name} [{members:?}]");
     }
 
     pub async fn on_request_projects(&mut self) {
@@ -365,6 +474,7 @@ impl ConnectionInstance {
             .filter(|v| v.owner == self.user_id || v.members.contains(&self.user_id))
             .cloned()
             .collect::<Vec<_>>();
+        info!("found projects: {projects:?}");
         self.send_json(&ServerToClient::AvailableProjects { items: projects })
             .await
             .okay();
@@ -379,12 +489,15 @@ impl ConnectionInstance {
     ) {
         let mut sh = session().write().await;
         if let Some(p) = sh.storage.projects.get_mut(in_project) {
-            p.issues.insert(Issue {
+            let issue = Issue {
                 status: IssueStatus::Open,
                 assigned: assigned.iter().map(|x| x.to_string()).collect(),
                 title: title.to_string(),
                 description: desc.to_string(),
-            });
+            };
+            info!("created issue {issue:?}");
+            p.issues.insert(issue);
+            sh.storage.state = 1;
         } else {
             self.send_json(&ServerToClient::Error {
                 code: "PROJECT_NOT_FOUND".into(),
@@ -393,5 +506,21 @@ impl ConnectionInstance {
             .await
             .okay();
         }
+    }
+
+    pub async fn on_request_users(&mut self) {
+        debug!("{} is requesting users", self.user_id);
+        let sh = session().read().await;
+        let users = sh
+            .server_cfg
+            .borrow()
+            .users
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>();
+        debug!("found users: {users:?}");
+        self.send_json(&ServerToClient::AvailableUsers { items: users })
+            .await
+            .okay();
     }
 }

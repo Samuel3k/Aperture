@@ -1,11 +1,14 @@
-import { Alert, Box, Button, TextField, Typography } from "@mui/material";
+import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+import { open } from "@tauri-apps/plugin-dialog";
 import { motion } from "framer-motion";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useSnackbar } from "notistack";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
-import { AuthLayout } from "../components/AuthLayout";
-import TriangleAIcon from "../components/TriangleLogo";
+import { AuthLayout } from "../components/layouts/AuthLayout";
+import TriangleAIcon from "../components/miscellaneous/TriangleLogo";
 import apiClient from "../utils/api/ApiClientFactory";
+import { getFileName } from "../utils/helpers";
 
 // Animation variants for the form container
 const containerVariants = {
@@ -32,38 +35,63 @@ const itemVariants = {
 
 export const LoginForm = () => {
   const navigate = useNavigate();
-
-  // --- State Management ---
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { enqueueSnackbar } = useSnackbar();
 
   // --- UI States ---
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
+
+  const handleSelectFile = async () => {
+    try {
+      const filePath = await open({
+        multiple: false,
+        directory: false,
+        filters: [
+          {
+            name: "Config",
+            extensions: ["toml"],
+          },
+        ],
+      });
+
+      if (typeof filePath === "string") {
+        setSelectedFile(filePath);
+        apiClient.setClientConfig(filePath);
+      }
+    } catch (error) {
+      console.error("Failed to open file dialog", error);
+      enqueueSnackbar("Failed to open file dialog.", { variant: "error" });
+    }
+  };
 
   const handleLogin = async () => {
-    if (loading) return;
+    if (loading || !selectedFile) return;
 
     setLoading(true);
-    setError(null);
-
     try {
-      await apiClient.login(email, password);
+      await apiClient.connect();
+      enqueueSnackbar("Connection successful!", { variant: "success" });
+
+      await apiClient.login();
+      await apiClient.requestProjects();
       navigate("/select-project");
     } catch (err: any) {
-      setError(
-        err.message || "Failed to login. Please check your credentials."
-      );
+      enqueueSnackbar(err.message || "Failed to login.", { variant: "error" });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyPress = (event: React.KeyboardEvent) => {
-    if (event.key === "Enter") {
-      handleLogin();
-    }
-  };
+  useEffect(() => {
+    const detectConfig = async () => {
+      const detectedFilePath = await apiClient.detectConfig();
+      if (detectedFilePath) {
+        setSelectedFile(detectedFilePath);
+      }
+    };
+
+    detectConfig();
+  }, []);
 
   return (
     <Box
@@ -90,6 +118,7 @@ export const LoginForm = () => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          marginBottom: 2,
         }}
       >
         <Typography
@@ -109,61 +138,45 @@ export const LoginForm = () => {
         </Typography>
       </Box>
 
-      {/* Conditionally render error message */}
-      {error && (
-        <motion.div variants={itemVariants} style={{ width: "100%" }}>
-          <Alert severity="error" sx={{ width: "100%" }}>
-            {error}
-          </Alert>
-        </motion.div>
-      )}
+      <Stack
+        component={motion.div}
+        variants={itemVariants}
+        spacing={2}
+        sx={{ width: "100%", alignItems: "center" }}
+      >
+        <Button
+          data-testid="select-config-button"
+          variant="outlined"
+          fullWidth
+          size="large"
+          onClick={handleSelectFile}
+        >
+          Select Config File
+        </Button>
+        {selectedFile && (
+          <Chip
+            data-testid="config-file-chip"
+            label={getFileName(selectedFile)}
+            onDelete={() => setSelectedFile(null)}
+          />
+        )}
+      </Stack>
 
       <motion.div variants={itemVariants} style={{ width: "100%" }}>
-        <TextField
-          label="Email"
-          variant="outlined"
-          fullWidth
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={loading}
-        />
-      </motion.div>
-      <motion.div variants={itemVariants} style={{ width: "100%" }}>
-        <TextField
-          label="Password"
-          type="password"
-          variant="outlined"
-          fullWidth
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={handleKeyPress}
-          disabled={loading}
-        />
-      </motion.div>
-      <motion.div variants={itemVariants} style={{ width: "100%" }}>
         <Button
+          data-testid="login-button"
           variant="contained"
           size="large"
           fullWidth
           onClick={handleLogin}
-          disabled={loading}
+          disabled={loading || !selectedFile}
         >
-          {loading ? "Logging in..." : "Login"}
+          {loading ? "Connecting..." : "Login"}
         </Button>
       </motion.div>
       <motion.div variants={itemVariants}>
-        <Typography variant="body2" sx={{ color: "white" }}>
-          Don't have an account?{" "}
-          <Link
-            to="/register"
-            style={{ color: "#90caf9", textDecoration: "underline" }}
-          >
-            Register
-          </Link>
-        </Typography>
-      </motion.div>
-      <motion.div variants={itemVariants}>
         <Button
+          data-testid="edit-config-button"
           onClick={() => navigate("/client-config")}
         >
           Edit config

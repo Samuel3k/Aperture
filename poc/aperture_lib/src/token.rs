@@ -40,7 +40,8 @@ impl Token {
             std::time::SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap()
-                .as_nanos() as u64,
+                .as_nanos() as u64
+                & 0xffffffff,
         )
     }
 }
@@ -66,5 +67,11 @@ impl TryFrom<&String> for Token {
     fn try_from(value: &String) -> Result<Self, Self::Error> {
         let v: u64 = value.parse().map_err(|_| ())?;
         Ok(Token(v))
+    }
+}
+
+impl From<u64> for Token {
+    fn from(value: u64) -> Self {
+        Self(value)
     }
 }

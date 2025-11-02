@@ -189,7 +189,6 @@ const IssueDetail = () => {
   const handleSave = () => {
     setIssue(editedIssue);
     setIsEditing(false);
-    console.log("Saving issue:", editedIssue);
   };
 
   const handleCancel = () => {
@@ -253,6 +252,8 @@ const IssueDetail = () => {
               fullWidth
               variant="outlined"
               label="Title"
+              autoCorrect="off"
+              autoCapitalize="none"
               value={editedIssue ? editedIssue.title : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -281,6 +282,8 @@ const IssueDetail = () => {
               multiline
               rows={12}
               variant="outlined"
+              autoCorrect="off"
+              autoCapitalize="none"
               value={editedIssue ? editedIssue.description : ""}
               onChange={(e) =>
                 editedIssue &&
@@ -370,6 +373,8 @@ const IssueDetail = () => {
                     },
                 }}
                 type="number"
+                autoCorrect="off"
+                autoCapitalize="none"
                 value={editedIssue ? editedIssue.weight : ""}
                 onChange={(e) =>
                   editedIssue &&

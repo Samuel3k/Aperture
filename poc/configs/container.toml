@@ -1,8 +1,12 @@
-image = "aperture:0.5"
+image = "aperture:latest"
 
-memory = 999999999 # should be overriden by server
-cpus = 42 # same
-max_pids = 6942 # same
+memory = 4294967296 
+cpus = 4
+max_pids = 6942
+
+nix = "let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ cowsay ]; in pkgs.mkShell { buildInputs = packages; }"
+
+allowlist = ["kiril", "samuel", "daniel", "john_lemon"]
 
 [env]
 RUST_LOG = "debug"

@@ -13,17 +13,25 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import session.ApertureJson.json
-import session.ErrorResponse
-import session.GenericResponse
 import session.Request
 import session.Response
 import session.Session
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
-internal const val BASE_FOLDER = "aperture-project"
+internal const val BASE_FOLDER = "/home/runner/workspace"
+internal const val NIX_CONFIG = "shell.nix"
 
 fun main() {
+    val nixShell = File("$BASE_FOLDER/$NIX_CONFIG")
+    val nixConfig = System.getenv("APERTURE_NIX")?.toString() ?: ""
+
+    if (nixConfig.isBlank()) {
+        nixShell.writeText("let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ ]; in pkgs.mkShell { buildInputs = packages; }")
+    } else nixShell.writeText(nixConfig)
+
+    println(nixConfig)
+
     val messageResponseFlow = MutableSharedFlow<Response>()
     val sharedFlow = messageResponseFlow.asSharedFlow()
     val fileManager = FileManager()
@@ -53,13 +61,11 @@ fun main() {
             webSocket("/session") {
                 // send("You are connected to WebSocket!")
 
+                println("SESSION ESTABLISHED")
                 supervisorScope {
                     val job = launch {
                         sharedFlow.collect { message ->
-                            when (message) {
-                                is GenericResponse -> send(json.encodeToString<GenericResponse>(message))
-                                is ErrorResponse -> send(json.encodeToString<ErrorResponse>(message))
-                            }
+                            send(json.encodeToString(Response.serializer(), message))
                         }
                     }
 
@@ -75,7 +81,9 @@ fun main() {
                     try {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
-                                val request = json.decodeFromString<Request>(frame.readText())
+                                val string = frame.readText()
+                                println("incoming frame with text: $string")
+                                val request = json.decodeFromString<Request>(string)
                                 val response = session.processRequest(request, this@webSocket)
                                 messageResponseFlow.emit(response)
                             }
@@ -83,6 +91,7 @@ fun main() {
                     } catch (e: Exception) {
                         println("WebSocket exception: ${e.localizedMessage}")
                     } finally {
+                        println("stopping the session")
                         job.cancelAndJoin()
                         savingJob.cancelAndJoin()
                     }

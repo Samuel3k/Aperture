@@ -1,0 +1,61 @@
+## PoC UI Designs
+
+### Login Page
+
+![User can authenticate using a configuration file](../assets/ui/login.png)
+
+### Login Page - Selecting a Config
+
+![User selects a configuration file](../assets/ui/login-config.png)
+
+### Config Editor
+
+![User edits a configuration file](../assets/ui/config-editor.png)
+
+### Project Selection
+
+![User sees a list of available projects](../assets/ui/project-selection.png)
+
+### Project Creation
+
+![User creates a new project](../assets/ui/project-creation.png)
+
+### Session Selection
+
+![User sees a list of available sessions](../assets/ui/session-selection.png)
+
+### Session Creation
+
+![User creates a new session](../assets/ui/session-creation.png)
+
+### View Selection
+
+![User selects a view - Developer, Project Management, Quality Assurance, DevOps](../assets/ui/view-selection.png)
+
+### Dev View
+
+![User can create / edit / delete files, and interact with a terminal](../assets/ui/dev-view.png)
+
+### Project Management View
+
+![User sees a list of project issues](../assets/ui/project-management.png)
+
+### Issue Creation
+
+![User creates a new issue](../assets/ui/issue-creation.png)
+
+### Issue Detail
+
+![User opens an existing issue](../assets/ui/issue-detail.png)
+
+### Issue Editing
+
+![User edits an existing issue](../assets/ui/issue-editing.png)
+
+### Project Members
+
+![User can add / remove project members](../assets/ui/project-members.png)
+
+### Project Settings
+
+![User can edit a project's name, and leave / delete the project](../assets/ui/project-settings.png)
