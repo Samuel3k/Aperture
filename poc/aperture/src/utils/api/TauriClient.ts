@@ -246,5 +246,3 @@ export class TauriClient implements ApiClient {
     return { pathDefined, lineDefined, start, end };
   }
 }
-
-//TODO: Update types for responses

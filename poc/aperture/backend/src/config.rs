@@ -64,5 +64,6 @@ pub fn default_user_container_cfg() -> UserContainerConfig {
         cpus: None,
         max_pids: None,
         allowlist: vec![],
+        nix: String::new(),
     }
 }

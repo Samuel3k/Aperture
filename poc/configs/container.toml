@@ -2,6 +2,8 @@ image = "aperture:latest"
 
 
 
+nix = "let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ cowsay ]; in pkgs.mkShell { buildInputs = packages; }"
+
 allowlist = ["kiril", "samuel", "daniel", "john_lemon"]
 
 [env]

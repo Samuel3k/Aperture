@@ -57,24 +57,29 @@ pub struct UserContainerConfig {
 
     /// other users that can access this session
     #[serde(default)]
-    pub allowlist: Vec<UserId>, /* in the future, the user should be able to mount files
-                                 * from the server onto
-                                 * the container fs.
-                                 *
-                                 * this can be used, for example, to let the users share
-                                 * files
-                                 * with other users, or use the same files across
-                                 * multiple sessions
-                                 * (for example one session in a linux container and
-                                 * another in a
-                                 * windows container, for testing)
-                                 *
-                                 * to implement this we will need access control lists
-                                 * on the server side,
-                                 * to check who can mount which directories,
-                                 * and prevent someone from mounting /etc/passwd to
-                                 * their container
-                                 * for example. */
+    pub allowlist: Vec<UserId>,
+
+    /// a nix config to be given to the session shell
+    #[serde(default)]
+    pub nix: String,
+    // in the future, the user should be able to mount files
+    // from the server onto
+    // the container fs.
+    //
+    // this can be used, for example, to let the users share
+    // files
+    // with other users, or use the same files across
+    // multiple sessions
+    // (for example one session in a linux container and
+    // another in a
+    // windows container, for testing)
+    //
+    // to implement this we will need access control lists
+    // on the server side,
+    // to check who can mount which directories,
+    // and prevent someone from mounting /etc/passwd to
+    // their container
+    // for example.
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -201,6 +206,7 @@ pub fn combine(
             .chain([
                 format!("SESSION_SAT={sat}"),
                 "JAVA_TOOL_OPTIONS=-XX:+UseContainerSupport".into(),
+                format!("APERTURE_NIX={:?}", user_cfg.nix),
             ])
             .collect(),
     );

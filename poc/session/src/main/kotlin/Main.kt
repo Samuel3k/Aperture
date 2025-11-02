@@ -20,8 +20,18 @@ import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 internal const val BASE_FOLDER = "/home/runner/workspace"
+internal const val NIX_CONFIG = "shell.nix"
 
 fun main() {
+    val nixShell = File("$BASE_FOLDER/$NIX_CONFIG")
+    val nixConfig = System.getenv("APERTURE_NIX")?.toString() ?: ""
+
+    if (nixConfig.isBlank()) {
+        nixShell.writeText("let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ ]; in pkgs.mkShell { buildInputs = packages; }")
+    } else nixShell.writeText(nixConfig)
+
+    println(nixConfig)
+
     val messageResponseFlow = MutableSharedFlow<Response>()
     val sharedFlow = messageResponseFlow.asSharedFlow()
     val fileManager = FileManager()

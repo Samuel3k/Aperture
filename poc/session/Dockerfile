@@ -7,6 +7,7 @@ RUN apt-get update \
         # build-essential \
         openjdk-21-jre-headless \
         curl \
+        sudo \
         bash \
         git \
         # sudo \
@@ -21,8 +22,7 @@ EXPOSE 8080
 RUN mkdir -m 0755 /nix \
     && chown root /nix \
     && umask 0022 \
-    && sh -c 'curl -L https://nixos.org/nix/install | sh -s -- --no-daemon --daemon-user-name ""'
-
+    && sh -c 'curl -L https://nixos.org/nix/install | sh -s -- --daemon'
 
 # configure the environment to include nix paths
 # nix profile must be sourced for the nix CLI tools to be available
@@ -32,13 +32,6 @@ ENV PATH="${NIX_DIR}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin
 RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
     npm install -g typescript-language-server typescript
-
-# ENV RUSTUP_HOME=/usr/local/rustup \
-#     CARGO_HOME=/usr/local/cargo \
-#     PATH=/usr/local/cargo/bin:${PATH}
-# RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-#     | sh -s -- -y --profile minimal --default-toolchain stable
-    
 
 # copy the fatJar into the container
 COPY build/libs/my-app-1.0-fat.jar /app/app.jar
