@@ -74,8 +74,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
                 Load config from file
               </Button>
             </Box>
-
-            <div data-testid="config-editor-container">
               <ConfigEditor
                 content={configContent}
                 setContent={(x: string) =>
@@ -83,7 +81,6 @@ const NewSessionModal = ({ modalOpen, onClose }: NewSessionModalProps) => {
                 }
                 trackChanges={false}
               />
-            </div>
             <Button
               data-testid="create-session-button"
               onClick={handleSave}
