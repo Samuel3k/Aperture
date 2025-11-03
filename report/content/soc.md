@@ -257,6 +257,8 @@ Our second experiment tests **reliability** by connecting 2 clients to 1 session
 
 _Detailed information about the experiment logs is available in the appendix_
 
+In this experiment we demonstrated Aperture's compatibility by building it using Aperture itself. We did this by creating a session with a specialized nix config inserted into the session config. This nix configuration can be found at `team-100/poc/shell.nix`. We follow this by building the session, client and server binaries within the session, without manually installing any dependencies.
+
 Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted in for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
 
 > Pros
@@ -266,7 +268,7 @@ Aperture successfully got built inside the aperture container. Some interesting 
 >
 > Cons
 > - Requires root to run the daemon
-> - More involved installation (creation of nixbld* users, installing a systemd unit, …
+> - More involved installation (creation of nixbld* users, installing a systemd unit, …)
 > - Harder to uninstall
 
 Another observation we made is of the "pure" mode of nix shells: nix allows for absolutely pure shells which are not polluted by existing packages on the host. We decided to **opt out** of this mode given the fact that usually people use git which is already present on the docker container. Users will have to explicitly add git to their nix shell configuration every time otherwise it won't be available. Apart from git, only jdk21, curl, bash and sudo are installed in the docker (jdk21 is necessary for running the session written in Kotlin). In the future, those dependencies should be available in a default configuration immediately with better UX for setting it up and the pure mode will be activated.
@@ -277,11 +279,19 @@ In this experiment we tested Aperture's reliability by exposing it to concurrent
 
 1. Create a session with an empty file.
 2. Join the session with 2 clients and set their cursor to the start of this file.
-3. Activate 
+3. Load a script on both of the clients, which types a character 100 times over 10 seconds.
+4. Activate the script one both client simultaneously, with one set to type 'a' and the other set to type 'b'
+5. After the scripts finish, verify that the file now contains one line with exactly 100 'a' and 100 'b' characters.
 
+The script we used can be found in `team-100/poc/experiments/concurrency_experiment.py`.
+We used a typing speed of 600 cpm or 120 wpm as an above average, but realistic typing speed.
+
+We conducted multiple runs of this experiment. Most of them ended with a string of 100 'a' followed by a string of 100 'b', or the other way around. This happened because the typing by one client would "push" the cursor of the other client forward, which resulted in them simply adding onto their own string. Very rarely the clients would instead type "through" eachother's string, resulting in and output like: 'ababbaabbaabbabaababababbaaba...'. Even in this case, the results contained exactly 100 of each character. We can therefore conclude Aperture maintains reliability under concurrent inputs in one file.
 
 ### Risks and Limitations
 
-While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
+While our experiments are able to affirm the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
+
+The concurrency experiment also only tests one aspect of reliability (concurrent input). More experiments are needed to cover other aspects as well. Examples could be verifying inputs always arrive in-order and testing the reliability when adding a lot of data at once (like when pasting text).
 
 Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well.
