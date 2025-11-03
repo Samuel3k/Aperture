@@ -79,7 +79,7 @@ brew install openssl librsvg pkg-config webkitgtk
     ```
 
 4. **Install Docker**:
-    If you don't have the Docker Engine installed, do so following the [Docker documentation](https://docs.docker.com/engine/install/)
+    If you don't have the Docker Engine installed, do so following the [Docker documentation](https://docs.docker.com/engine/install/). Also make sure to add your user to the docker group, so docker can run without root.
 
 5. **Install Gradle**:
     Since we use Kotlin for the session code, you will need to install Gradle. The easiest way to do this is by using [sdkman](https://sdkman.io/). If you did not do so already, you should also install OpenJDK 21.
@@ -160,7 +160,7 @@ On the client login screen, click "Select Config File" and choose the default cl
 
 This will connect you to the server and bring you to the project selection screen. Create a new project with a name of your choice. You can also select the users that will have access to this project. Refresh the project list and select your new project. 
 
-Now, create a new session. Give it any name and load the default session config located at `poc/configs/container.toml`. Creatting a session will automatically connect you to it, leading you to the session selection screen. Here, select the dev view to open the IDE. 
+Now, create a new session. Give it any name and load the default session config located at `poc/configs/container.toml`. The `nix` field holds a nix shell configuration, which allows you to specify your dependencies, creating a reproducible environment. For this example, keep it as the default and create the session. This will automatically connect you to it, leading you to the session selection screen. Here, select the dev view to open the IDE. 
 
 You can now add files and directories using the file explorer on the top left. Open any file to start editing it. You can then execute the code you write using the console at the bottom. These commands execute directly inside the container running the session, allowing you to use any regular Linux (in this case, Ubuntu) commands.
 
@@ -171,7 +171,7 @@ To add more users, add more fields to the users tab in the server config. The ke
 
 To use multiple clients, create a new user for each and make sure they use the corresponding config. If you want to share a project between multiple users, make sure to add them when creating the project. Two users can either make their own sessions or connect to the same one. 
 
-There is no special setup needed in order to run the server remotely. Just make sure to change the server_addr field in the client config to point to the remote server's address and port.
+There is no special setup needed in order to run the server remotely. Just make sure to change the server_addr field in the client config to point to the remote server's address and port. Also update the server config with the same ip and port.
 
 <!-- TODO: Incorporate back into README.md or remove
 ## to-remove
