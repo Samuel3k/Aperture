@@ -14,7 +14,7 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 ## Architecture
 To turn this idea into code, we must first choose how to distribute functionality. 
 For this, we begin by discussing some well-known architectural styles, how they translate to our system,
-and what are their strenghts and weaknesses. 
+and what are their strengths and weaknesses. 
 Then, we will take the high-level description of the system,
 and describe the flow of the application through it.
 
@@ -97,7 +97,7 @@ we chose to adopt this design for the two components that the user interacts dir
 - the client will also feature a plugin system, especially since this is where developers often expect the greatest level of customisability.
 
 Since the orchestrating server is intended to be supervised and (directly) used by only a handful of system administrators,
-we favour integrity over customisability, while still permiting the latter through open-source contribution.
+we favour integrity over customisability, while still permitting the latter through open-source contribution.
 
 -----
 
@@ -215,7 +215,7 @@ A core feature of our system is allowing multiple users to work together in the 
 
 First, a traditional alternative for real-time collaboration is Operational Transformation (OT) @wikipedia-ot. However, it is very well known for being complex to implement correctly, and demands a thorough reading of many research papers. Alternatively, It would also be possible to build a custom synchronization mechanism using WebSockets, but this approach requires handling of many edge cases.
 
-On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the seesion. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
+On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the session. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
 
 **Nix for Reproducible Environments**
 
@@ -230,7 +230,7 @@ The self-hosted version does have clear advantages as well. An on-premise soluti
 
 ## Discussion of Proof-of-Concept
 
-In this section, we will first state the aim of our proof-of-conecpt. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
+In this section, we will first state the aim of our proof-of-concept. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
 
 ### Goal of Proof of Concept
 
@@ -286,7 +286,7 @@ In this experiment we tested Aperture's reliability by exposing it to concurrent
 The script we used can be found in `team-100/poc/experiments/concurrency_experiment.py`.
 We used a typing speed of 600 cpm or 120 wpm as an above average, but realistic typing speed.
 
-We conducted multiple runs of this experiment. Most of them ended with a string of 100 'a' followed by a string of 100 'b', or the other way around. This happened because the typing by one client would "push" the cursor of the other client forward, which resulted in them simply adding onto their own string. Very rarely the clients would instead type "through" eachother's string, resulting in and output like: 'ababbaabbaabbabaababababbaaba...'. Even in this case, the results contained exactly 100 of each character. We can therefore conclude Aperture maintains reliability under concurrent inputs in one file.
+We conducted multiple runs of this experiment. Most of them ended with a string of 100 'a' followed by a string of 100 'b', or the other way around. This happened because the typing by one client would "push" the cursor of the other client forward, which resulted in them simply adding onto their own string. Very rarely the clients would instead type "through" each other's string, resulting in and output like: 'ababbaabbaabbabaababababbaaba...'. Even in this case, the results contained exactly 100 of each character. We can therefore conclude Aperture maintains reliability under concurrent inputs in one file.
 
 ### Risks and Limitations
 
