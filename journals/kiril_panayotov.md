@@ -71,3 +71,28 @@ about them that he attended. After this we discussed more on how to integrate ea
 I believe this will be the general goal of the upcoming weeks before the final Swan release. 
 So far, Andreas has recreated the entire orchestrating server, the client is working well and we 
 will be hopefully demonstrating how multiple parties edit the files at the same time.
+
+# Week 8
+
+During week 8 I started by building a docker image for the session that will be ran by the 
+orchestrating server. Additionally, I fix bugs and improved the code quality of the session 
+component (my component). During this week I did something very important for the aperture
+project which was to wire it to a terminal child process (suboptimally naming it "TerminalChild").
+With this, any command could be executed inside the session. For experiments, I ran small
+commands like (derivations of) `ls`.  
+
+# Week 9
+
+During this week we wrote whatever was missing from the integration of the components of
+Aperture. I build the LSP integration with the TypeScript language server. I also fixed
+whatever bugs were left in the file synchronisation and operation transform. There was a
+day when I worked 15 hours in total and went to sleep at 5am in the morning (this is 
+definitely something I would complain about if I was writing a journal). At the end of the
+day, we presented Aperture during the final presentations and absolutely everything worked!
+Additionally, I wired the nix package manager to the Dockerfile and managed to make the 
+`TerminalChild` nix-powered i.e. the `TerminalChild` is now a nix-shell that has all dependencies
+defined from the `APERTURE_NIX` environment variable.
+
+# Week 10 (monday)
+
+On monday we finished up the project by writing up the rest of the poc.
