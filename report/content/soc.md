@@ -110,7 +110,7 @@ Having chosen the main architectural design we bring more attention to the indiv
 
 ### Bridge Pattern for the Client/View UI
 
-As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of upmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
+As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of utmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
 
 To address this challenge, our architecture makes use of the Bridge design pattern by decoupling the core client’s logic from the user interface implementation. The abstraction comes in the form of a BaseClient. It handles common responsibilities like managing the connection to the server, handling state, and exposing core functionalities (e.g., reading a file). Most importantly, it has no knowledge of how the UI is presented. Then, the implementation becomes the responsibility of the ClientView. It takes data from the BaseClient and renders an interface based on the role of the user. Additionally, it translates user actions (clicks, key presses) into commands for the BaseClient.
 
@@ -259,7 +259,7 @@ _Detailed information about the experiment logs is available in the appendix_
 
 In this experiment we demonstrated Aperture's compatibility by building it using Aperture itself. We did this by creating a session with a specialized nix config inserted into the session config. This nix configuration can be found at `team-100/poc/shell.nix`. We follow this by building the session, client and server binaries within the session, without manually installing any dependencies.
 
-Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted in for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
+Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
 
 > Pros
 > - Better build isolation (and that is what Nix is all about)
