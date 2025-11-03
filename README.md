@@ -22,8 +22,15 @@ Aperture consists of several main components:
 - **Orchestrator (OR):** Boots and manages session containers.
 - **Session Container (SC):** Isolated environment for code execution and editing.
 
-### Main architectural decisions
+![](assets/componentmap.png)
 
+The **Client** implements the bridge pattern, making it easy to add and maintain new UI platforms, like native, web and CLI.
+
+The **Server** is implemented as a monolith, due to minimal overhead and code duplication.
+
+The **Session** is implemented as a microkernel, as this provides excellent extensibility. It uses the Nix package manager to generate reproducible environments.
+
+For the full description of our architectural decisions and the alternatives, please refer to the report.
 
 ### Main Actors
 
