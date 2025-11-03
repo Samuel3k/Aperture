@@ -75,3 +75,27 @@ This week began with the Heron release. I added a new introduction based on the 
 - Writing parts of second part of report
 - Integrating CodeMirror into the PoC
 - Improving the second part of the report based on TA feedback
+
+## Week 8
+### Summary
+This week, I focused on a refactoring of the frontend to improve the codebase's structure and testability. A major milestone was integrating the backend API, connecting the user interface to the core logic for file operations and code execution. I also streamlined the authentication process to make it more user-friendly.
+
+### Tasks
+- Team meetings
+- Frontend refactoring and testing
+- Backend API integration
+- Improving the authentication flow
+
+## Week 9
+### Summary
+My efforts this week were directed towards enhancing usability and expanding the feature set. I introduced several user-facing improvements, including better user management and manual refresh capabilities. I also implemented frontend Language Server Protocol (LSP) features for smarter code navigation. Additionally, I contributed to the project report by creating diagrams and adding relevant visuals, alongside performing some bug fixes.
+
+### Tasks
+- Team meetings
+- Developing new user-facing features
+- Implementing frontend LSP functionality
+- Writing the report
+- Bug fixing and stability improvements
+
+## Week 10
+We submitted the report and PoC on Monday.
