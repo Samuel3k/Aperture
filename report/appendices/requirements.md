@@ -63,7 +63,7 @@
 - User Should be able to copy a nix config from earlier session on this project.
 
 ### DevOps view
-- User should be able to make pipelines run on X (couldd be commits to main / master, but version control tool is required.)
+- User should be able to make pipelines run on X (could be commits to main / master, but version control tool is required.)
 - User should be able to see the execution steps of the pipeline, and how they are linked.
 - The execution step should show a pending, running, succeeded, or failed state.
 - The execution step should show the running time.
@@ -75,7 +75,7 @@
 
 ### Dev view
 - The IDE could offer features like code inspections and language server clients.
-- The server seesion could be extensible, allowing external developers to create extensions that interact with a stable API.
+- The server session could be extensible, allowing external developers to create extensions that interact with a stable API.
 - There could be multiple tabs for different files in the project.
 - There could be local settings for the editor like tab width, text size, font etc.
 

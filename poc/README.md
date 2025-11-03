@@ -15,16 +15,18 @@ The following tools are required to build and run the Aperture IDE demo:
 *   **Tauri**: A framework for building desktop apps with web technologies. `cargo-tauri` is required.
 *   A C compiler, such as **GCC** or **Clang**.
 *   **pkg-config**: A helper tool used to find information about installed libraries.
+*   **Docker**: A containerization tool we use to dynamically spin up reproducible sessions.
+*   **Gradle**: A build system for JVM languages we use to build the session binaries.
 
 ### System-Specific Dependencies
 
-#### For WSL (Ubuntu/Debian)
+#### Linux (including WSL)
 
-You will need to install several development libraries. Open a terminal and run the following command:
+You will need to install several development libraries. As an example, Debian-based distros (including Ubuntu) can install them as follows:
 
 ```shell
 sudo apt update
-sudo apt install libwebkit2gtk-4.0-dev \
+sudo apt install libwebkit2gtk-4.1-dev \
     build-essential \
     curl \
     wget \
@@ -35,8 +37,13 @@ sudo apt install libwebkit2gtk-4.0-dev \
     librsvg2-dev \
     libayatana-appindicator3-dev \
     librsvg2-dev \
-    pkg-config
+    pkg-config \
+    openjdk-21-jdk
 ```
+
+For other distributions, refer to the [Tauri documentation](https://v2.tauri.app/start/prerequisites/)
+
+
 
 #### For macOS
 
@@ -71,13 +78,100 @@ brew install openssl librsvg pkg-config webkitgtk
     cargo install tauri-cli
     ```
 
+4. **Install Docker**:
+    If you don't have the Docker Engine installed, do so following the [Docker documentation](https://docs.docker.com/engine/install/). Also make sure to add your user to the docker group, so docker can run without root.
+
+5. **Install Gradle**:
+    Since we use Kotlin for the session code, you will need to install Gradle. The easiest way to do this is by using [sdkman](https://sdkman.io/). If you did not do so already, you should also install OpenJDK 21.
+
 ## Running the Demo
 
-After setting up our environment, you simply need to run the demo. This can be done in the following way:
+Our PoC consists of two binaries. The server can run anywhere, but the default config has it running on localhost. The client connects to sessions, which are spawned by the server using special docker images.
 
-1.  Navigate to the `/team-100/poc/aperture/` folder.
-2.  Run the command `bun run tauri dev`.
-3.  Play around with the demo. Enjoy!
+### Container
+
+First, build the docker image used for the session using these steps:
+
+1. Navigate to the `/team-100/poc/session` directory
+2. Generate the Gradle wrapper:
+    ```shell
+    gradle wrapper
+    ```
+3. Build the session jar:
+   ```shell
+   ./gradlew fatJar
+   ```
+4. Build the docker image:
+   ```shell
+   docker build -t aperture:latest .
+   ```
+
+### Server
+
+To run the server, follow these steps:
+
+1. Navigate to the `/team-100/poc` directory.
+2. Build the server:
+    ```shell
+    cargo build --release
+    ```
+3. Run the binary using the default config:
+   ```shell
+   APERTURE_SERVER_CONF="./configs/server.toml" ./target/release/apertured
+   ```
+
+
+### Client
+
+To run the client, follow these steps:
+
+1.  Navigate to the `/team-100/poc/aperture` directory.
+2.  Install the frontend dependencies:
+ ```shell
+ bun install
+ ```
+3.  Start the client in development mode:
+ ```shell
+ bun run tauri dev
+ ```
+Alternatively:
+
+3.  Build the client in release mode:
+ ```shell
+ bun run tauri build
+ ```
+4.  Run the binary to start the client:
+ ```shell
+ ../target/release/aperture_client`
+ ```
+
+NOTE: On certain linux systems, you may need to run
+```shell
+export WEBKIT_DISABLE_DMABUF_RENDERER=1 
+```
+before running the client to prevent a black screen.
+In case you encounter a white screen instead, simply right-click inside the window and select "Reload".
+
+### Connecting to the server and creating a session
+
+Now that both the client and the server are running, we can start to edit some code!
+
+On the client login screen, click "Select Config File" and choose the default client config located at `poc/configs/client.toml`. Proceed to click the "Login" button. 
+
+This will connect you to the server and bring you to the project selection screen. Create a new project with a name of your choice. You can also select the users that will have access to this project. Refresh the project list and select your new project. 
+
+Now, create a new session. Give it any name and load the default session config located at `poc/configs/container.toml`. The `nix` field holds a nix shell configuration, which allows you to specify your dependencies, creating a reproducible environment. For this example, keep it as the default and create the session. This will automatically connect you to it, leading you to the session selection screen. Here, select the dev view to open the IDE. 
+
+You can now add files and directories using the file explorer on the top left. Open any file to start editing it. You can then execute the code you write using the console at the bottom. These commands execute directly inside the container running the session, allowing you to use any regular Linux (in this case, Ubuntu) commands.
+
+
+### Adding more users and using a remote server
+
+To add more users, add more fields to the users tab in the server config. The key will be the username and the value their token. To login with a different user, change the user_id and auth_token fields in the client config to these values. 
+
+To use multiple clients, create a new user for each and make sure they use the corresponding config. If you want to share a project between multiple users, make sure to add them when creating the project. Two users can either make their own sessions or connect to the same one. 
+
+There is no special setup needed in order to run the server remotely. Just make sure to change the server_addr field in the client config to point to the remote server's address and port. Also update the server config with the same ip and port.
 
 <!-- TODO: Incorporate back into README.md or remove
 ## to-remove

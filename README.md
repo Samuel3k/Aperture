@@ -22,6 +22,16 @@ Aperture consists of several main components:
 - **Orchestrator (OR):** Boots and manages session containers.
 - **Session Container (SC):** Isolated environment for code execution and editing.
 
+![](assets/componentmap.png)
+
+The **Client** implements the bridge pattern, making it easy to add and maintain new UI platforms, like native, web and CLI.
+
+The **Server** is implemented as a monolith, due to minimal overhead and code duplication.
+
+The **Session** is implemented as a microkernel, as this provides excellent extensibility. It uses the Nix package manager to generate reproducible environments.
+
+For the full description of our architectural decisions and the alternatives, please refer to the report.
+
 ### Main Actors
 
 ```mermaid
@@ -207,56 +217,63 @@ sequenceDiagram
 
 ```
 /
-├── poc/                # Proof-of-concept implementation (backend, frontend, config)
-│   ├── aperture/       # Frontend (React + TypeScript) and client backend
-│   ├── aperture_lib/   # Shared Rust library (protocol, communication logic)
-│   ├── builder/        # Build orchestration logic
-│   ├── configs/        # Configuration files
-│   ├── server/         # Server-side code
-│   ├── session/        # Session management (Kotlin)
-│   └── ...             # Other PoC components
-├── journals/           # Developer journals
-├── appendix/           # Project appendices
-├── report/             # Project report (markdown, diagrams)
-├── .gitlab-ci.yml      # CI/CD pipeline configuration
-└── ...                 # Other project files
+├── poc                     # Proof-of-concept implementation
+│   ├── aperture            # Client built using Tauri
+│   │   ├── backend         # Client backend code (Rust)
+│   │   └── src             # Client frontend code (React + Typescript)
+│   │       ├── components  # Reusable react components
+│   │       ├── pages       # Pages within the client
+│   │       └── __tests__   # Frontend tests (Vitest)
+│   ├── aperture_lib        # Shared Rust library (protocol, communication logic)
+│   ├── builder             # Docker image used during CI/CD build
+│   ├── configs             # Default configuration files
+│   ├── server              # Server-side code, session orchestration
+│   └── session             # Session process (Kotlin)            
+├── journals                # Developer journals
+├── appendix                # Project appendices
+├── report                  # Project report (markdown, diagrams)
+└── .gitlab-ci.yml          # CI/CD pipeline configuration             
 ```
 
-## Installation & Development
+## Proof of Concept (PoC)
+
+### Goals
+
+The primary goal of this PoC was to validate the core architectural design's **feasibility** and to demonstrate its ability to meet our key quality goals of **compatibility and reliability** for remote, collaborative code editing, building, and execution. Additionally, we aim to confirm that our chosen technologies can deliver a stable experience for users, and inform the project's future development and expansion.
+
+
+### Implemented features
+We have implemented the following features in our proof of concept:
+
+- Declarative configurations for server, session and client. This includes resource limits and user management.
+- An in-app editor for the session config.
+- The ability to create and delete projects, including user-level access control.
+- The ability to create and delete reproducible session using nix configs, including access control.
+- Creating, deleting and opening files using an filetree.
+- Files are persisted onto the disk.
+- Editing of text/code files including syntax highlighting.
+- Rudimentary session-side typescript LSP.
+- Concurrent use of session by multiple clients, including concurrent editing of the same file.
+- A terminal allowing users to execute commands in the session container.
+- Project management using an issue board (Frontend only, no backend).
+
+### Experiments
+
+We show the soundness of our solution through two main experiments.
+
+Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses three programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+For a more in-depth description and the results, refer to the report.
+
+### Installation & Development
 
 See [poc/README.md](poc/README.md) for detailed installation instructions.
 
-### Quick Start
+## Automated testing
 
-1. **Install Rust**  
-   ```sh
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   ```
-
-2. **Install Bun**  
-   ```sh
-   curl -fsSL https://bun.com/install | bash
-   ```
-
-3. **Install Tauri CLI**  
-   ```sh
-   cargo install tauri-cli
-   ```
-
-4. **Build & Run the Demo**  
-   ```sh
-   cd poc/aperture
-   bun run tauri dev
-   ```
-
-## Running the Backend
-
-To build and run the backend server:
-
-```sh
-cd poc
-cargo build --release
-```
+The PoC contains automated testing for the client frontend. These tests can be run with `bun run test:frontend`
 
 ## Continuous Integration
 

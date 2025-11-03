@@ -77,6 +77,13 @@ impl Orchestrator {
             .map(Path::new);
         if let Some(p) = source_path {
             tokio::fs::create_dir_all(p).await.okay();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                tokio::fs::set_permissions(p, std::fs::Permissions::from_mode(0o777))
+                    .await
+                    .okay();
+            }
         }
 
         // create container!

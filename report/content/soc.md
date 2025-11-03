@@ -14,7 +14,7 @@ of which is still not widely standardised in the industry (e.g. Tauri).
 ## Architecture
 To turn this idea into code, we must first choose how to distribute functionality. 
 For this, we begin by discussing some well-known architectural styles, how they translate to our system,
-and what are their strenghts and weaknesses. 
+and what are their strengths and weaknesses. 
 Then, we will take the high-level description of the system,
 and describe the flow of the application through it.
 
@@ -97,7 +97,7 @@ we chose to adopt this design for the two components that the user interacts dir
 - the client will also feature a plugin system, especially since this is where developers often expect the greatest level of customisability.
 
 Since the orchestrating server is intended to be supervised and (directly) used by only a handful of system administrators,
-we favour integrity over customisability, while still permiting the latter through open-source contribution.
+we favour integrity over customisability, while still permitting the latter through open-source contribution.
 
 -----
 
@@ -110,7 +110,7 @@ Having chosen the main architectural design we bring more attention to the indiv
 
 ### Bridge Pattern for the Client/View UI
 
-As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of upmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
+As we established in the [solution analysis section](#solution-analysis), our system must provide distinct views for our stakeholders. It is of utmost importance that we provide excellent user experience for all of them. Whether it is in the form of a stable and reliable connection, reproducible development environments, testing tools, or other – the system should handle it seamlessly. From this, we deduced that a single monolithic interface would be cluttered and inefficient. Therefore, a more sophisticated solution was required.
 
 To address this challenge, our architecture makes use of the Bridge design pattern by decoupling the core client’s logic from the user interface implementation. The abstraction comes in the form of a BaseClient. It handles common responsibilities like managing the connection to the server, handling state, and exposing core functionalities (e.g., reading a file). Most importantly, it has no knowledge of how the UI is presented. Then, the implementation becomes the responsibility of the ClientView. It takes data from the BaseClient and renders an interface based on the role of the user. Additionally, it translates user actions (clicks, key presses) into commands for the BaseClient.
 
@@ -215,11 +215,11 @@ A core feature of our system is allowing multiple users to work together in the 
 
 First, a traditional alternative for real-time collaboration is Operational Transformation (OT) @wikipedia-ot. However, it is very well known for being complex to implement correctly, and demands a thorough reading of many research papers. Alternatively, It would also be possible to build a custom synchronization mechanism using WebSockets, but this approach requires handling of many edge cases.
 
-On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the seesion. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
+On the other hand, CRDT are mathematically designed to ensure eventual consistency. We would have each client with its own replica and a primary replica inside the session. Edits can be initiated by each client, then, applied and broadcast by the session. This makes the system inherently more robust and resilient to network issues. We chose the mature `y.js` ecosystem specifically because it is highly performant and offers a Rust implementation. As a result, it can be easily integrated with our Tauri-based desktop client's backend, ensuring type safety and high-speed data synchronization.
 
 **Nix for Reproducible Environments**
 
-Nix @nixos is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
+Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project. Thus, one can simply change the configuration in the declaratively-configurable `shell.nix` file. Passing this in the container configuration will spawn the container with the `shell.nix` created and all the dependencies created with one file.
 
 ## Customer Choice between Managed Cloud and Self-Hosting
 The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
@@ -230,18 +230,11 @@ The self-hosted version does have clear advantages as well. An on-premise soluti
 
 ## Discussion of Proof-of-Concept
 
-In this section, we will first state the aim of our proof-of-conecpt. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
+In this section, we will first state the aim of our proof-of-concept. Then, we will specify the methodology and experiments, as well as the required components for the implementation. We will present a discussion of the results and conclude with the risks and limitations.
 
 ### Goal of Proof of Concept
 
 The primary goal of this PoC was to validate the core architectural design's **feasibility** and to demonstrate its ability to meet our key quality goals of **compatibility and reliability** for remote, collaborative code editing, building, and execution. Additionally, we aim to confirm that our chosen technologies can deliver a stable experience for users, and inform the project's future development and expansion.
-
-### Methodology and Experiments
-We will show the soundness of our solution through two main experiments.
-
-Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses three programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
-
-Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
 
 ### Implementation Scope
 
@@ -253,13 +246,20 @@ We mainly reduced the scope by cutting out variants of various components, like 
 
 Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building and execution of code. Additionally, it is important to note that instead of CRDTs, we implemented a basic version of Operation Transformation, due to the out-of-scope complexity of integrating y-js with our Kotlin microkernel.
 
-### Results and Discussion
+### Methodology and Experiments
+We will show the soundness of our solution through two main experiments.
 
-#### Result of building Aperture within Aperture
+Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses three programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+#### Experiment 1: building Aperture inside Aperture
 
 _Detailed information about the experiment logs is available in the appendix_
 
-Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted in for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
+In this experiment we demonstrated Aperture's compatibility by building it using Aperture itself. We did this by creating a session with a specialized nix config inserted into the session config. This nix configuration can be found at `team-100/poc/shell.nix`. We follow this by building the session, client and server binaries within the session, without manually installing any dependencies.
+
+Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
 
 > Pros
 > - Better build isolation (and that is what Nix is all about)
@@ -268,13 +268,30 @@ Aperture successfully got built inside the aperture container. Some interesting 
 >
 > Cons
 > - Requires root to run the daemon
-> - More involved installation (creation of nixbld* users, installing a systemd unit, …
+> - More involved installation (creation of nixbld* users, installing a systemd unit, …)
 > - Harder to uninstall
 
 Another observation we made is of the "pure" mode of nix shells: nix allows for absolutely pure shells which are not polluted by existing packages on the host. We decided to **opt out** of this mode given the fact that usually people use git which is already present on the docker container. Users will have to explicitly add git to their nix shell configuration every time otherwise it won't be available. Apart from git, only jdk21, curl, bash and sudo are installed in the docker (jdk21 is necessary for running the session written in Kotlin). In the future, those dependencies should be available in a default configuration immediately with better UX for setting it up and the pure mode will be activated.
 
+#### Experiment 2: concurrent editing of a file by multiple clients
+
+In this experiment we tested Aperture's reliability by exposing it to concurrent inputs from multiple clients. In our case we used 2 clients, one on the same host as the server and one on a separate machine, but on the same network. The experiment consists of the following steps:
+
+1. Create a session with an empty file.
+2. Join the session with 2 clients and set their cursor to the start of this file.
+3. Load a script on both of the clients, which types a character 100 times over 10 seconds.
+4. Activate the script one both client simultaneously, with one set to type 'a' and the other set to type 'b'
+5. After the scripts finish, verify that the file now contains one line with exactly 100 'a' and 100 'b' characters.
+
+The script we used can be found in `team-100/poc/experiments/concurrency_experiment.py`.
+We used a typing speed of 600 cpm or 120 wpm as an above average, but realistic typing speed.
+
+We conducted multiple runs of this experiment. Most of them ended with a string of 100 'a' followed by a string of 100 'b', or the other way around. This happened because the typing by one client would "push" the cursor of the other client forward, which resulted in them simply adding onto their own string. Very rarely the clients would instead type "through" each other's string, resulting in and output like: 'ababbaabbaabbabaababababbaaba...'. Even in this case, the results contained exactly 100 of each character. We can therefore conclude Aperture maintains reliability under concurrent inputs in one file.
+
 ### Risks and Limitations
 
-While our experiments are able to verify the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
+While our experiments are able to affirm the Compatibility and Reliability goals, the Ease of integration and Extensibility are more difficult to test. While we can create plugins ourselves, only we have experience with the system and access to the entire codebase (some components will be closed source). To truly evaluate the ease of developing plugins, we would need to recruit an independent 3rd party and document their experience developing a plugin for our system. 
+
+The concurrency experiment also only tests one aspect of reliability (concurrent input). More experiments are needed to cover other aspects as well. Examples could be verifying inputs always arrive in-order and testing the reliability when adding a lot of data at once (like when pasting text).
 
 Another risk is that the PoC implements a simplified version of components like the language server. A full version would be much more complicated and could expose performance bottlenecks in our architecture. While performance/responsiveness are not explicit quality goals for our system, bad responsiveness impacts any system and can affect the other quality goals (eg. Reliability) as well.

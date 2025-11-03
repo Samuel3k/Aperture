@@ -1,0 +1,5 @@
+user_id = "john_lennon"
+server_addr = "ws://127.0.0.1:8080"
+sub_path = "/aperture"
+auth_token = 9091971
+max_file_size = 10485760
