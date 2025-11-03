@@ -8,7 +8,11 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
 class TerminalChild(scope: CoroutineScope) {
-    private val childProcess: Process = ProcessBuilder("/bin/bash").redirectErrorStream(true).start()
+    private val childProcess: Process = ProcessBuilder(
+        "/root/.nix-profile/bin/nix-shell",
+        "--command",
+        "bash"
+    ).redirectErrorStream(true).start()
     private val writer = OutputStreamWriter(childProcess.outputStream)
     private val reader = BufferedReader(InputStreamReader(childProcess.inputStream))
     private val listeners = mutableListOf<(String) -> Unit>()
@@ -17,6 +21,7 @@ class TerminalChild(scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) {
             try {
                 reader.lineSequence().forEach { line ->
+                    println("TERMINAL CHILD SAYS: $line")
                     synchronized(listeners) {
                         listeners.forEach { it(line) }
                     }
@@ -30,6 +35,7 @@ class TerminalChild(scope: CoroutineScope) {
     }
 
     fun sendCommand(command: String) {
+        println("going to write to child writer $command")
         writer.run {
             write("$command\n")
             flush()

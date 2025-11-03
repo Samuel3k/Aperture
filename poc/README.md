@@ -4,7 +4,7 @@ Aperture is an open-source self-hostable remote development IDE with specialised
 
 ## Installation and development
 
-Before contributing to or testing Aperture, you must ensure you have all the necessary dependencies. You can either use the provided `flake.nix` file with the Nix package manager or follow the manual installation instructions below.
+Before contributing to or testing Aperture, you must ensure you have all the necessary dependencies. You can either use the provided `shell.nix` file with the Nix package manager by running `nix-shell shell.nix` after changing directory to `team-100/poc` or follow the manual installation instructions below.
 
 ### Minimum Requirements
 
