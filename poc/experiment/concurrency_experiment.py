@@ -1,21 +1,20 @@
 import keyboard
 import time
 
-# Configuration
-key_to_press = 'a'   # Key to press
-cooldown = 5         # Seconds before start
-total_presses = 100  # Number of presses
-duration = 10        # Duration over which to press
 
-# Wait for cooldown
-print(f"Waiting for {cooldown} seconds before starting...")
+key_to_press = 'a'
+cooldown = 5
+total_presses = 100
+duration = 10
+
+print(f"Waiting for {cooldown} seconds")
 time.sleep(cooldown)
 
-print(f"Pressing '{key_to_press}' {total_presses} times over {duration} seconds...")
+print(f"Starting")
 
 start_time = time.perf_counter()
 
-for i in range(total_presses):
+for i in range(total_presses + 1): # Needs the +1 to actually hit total_presses
     keyboard.send(key_to_press)
     next_press_time = start_time + (i + 1) * (duration / total_presses)
     while time.perf_counter() < next_press_time:
