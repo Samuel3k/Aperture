@@ -10,6 +10,7 @@ import apiClient from "../../utils/api/ApiClientFactory";
 vi.mock("../../utils/api/ApiClientFactory", () => ({
   default: {
     logout: vi.fn(),
+    disconnectFromSession: vi.fn(),
   },
 }));
 

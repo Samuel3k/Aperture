@@ -107,5 +107,4 @@ export class WebApiClient implements ApiClient {
   }
 }
 
-// TODO: Update types for responses.
 // TODO: Maybe use axios interceptors to always have API base URL and auth headers?

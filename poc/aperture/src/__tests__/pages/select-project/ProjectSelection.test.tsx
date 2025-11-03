@@ -12,6 +12,9 @@ vi.mock("../../../utils/api/ApiClientFactory", () => ({
   default: {
     onProjectsUpdate: vi.fn(),
     deleteProject: vi.fn(),
+    requestProjects: vi.fn(),
+    onUpdateUsers: vi.fn().mockResolvedValue(vi.fn()),
+    fetchUsers: vi.fn(),
   },
 }));
 
@@ -24,18 +27,20 @@ vi.mock("notistack", () => ({
 // --- Test Data ---
 const mockProjects: Project[] = [
   {
-    id: "1", name: "Project Alpha",
+    id: "1",
+    name: "Project Alpha",
     owner: "",
     members: [],
     issues: [],
-    sessions: []
+    sessions: [],
   },
   {
-    id: "2", name: "Project Beta",
+    id: "2",
+    name: "Project Beta",
     owner: "",
     members: [],
     issues: [],
-    sessions: []
+    sessions: [],
   },
 ];
 
@@ -43,6 +48,7 @@ const mockProjects: Project[] = [
 describe("ProjectSelection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   const setup = () => {
@@ -98,13 +104,14 @@ describe("ProjectSelection", () => {
 
     const { user } = setup();
     await screen.findByText("Project Alpha");
-    const deleteButton = screen.getByTestId("delete-project-1");
+
+    const deleteButton = screen.getByTestId("delete-project-Project Alpha");
 
     // Act
     await user.click(deleteButton);
 
     // Assert
-    expect(apiClient.deleteProject).toHaveBeenCalledWith(1n);
+    expect(apiClient.deleteProject).toHaveBeenCalledWith("Project Alpha");
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
         "Project deleted successfully",
@@ -124,13 +131,14 @@ describe("ProjectSelection", () => {
 
     const { user } = setup();
     await screen.findByText("Project Alpha");
-    const deleteButton = screen.getByTestId("delete-project-1");
+
+    const deleteButton = screen.getByTestId("delete-project-Project Alpha");
 
     // Act
     await user.click(deleteButton);
 
     // Assert
-    expect(apiClient.deleteProject).toHaveBeenCalledWith(1n);
+    expect(apiClient.deleteProject).toHaveBeenCalledWith("Project Alpha");
     await waitFor(() => {
       expect(mockedEnqueueSnackbar).toHaveBeenCalledWith(
         `Error deleting project: ${deleteError.message}`,
