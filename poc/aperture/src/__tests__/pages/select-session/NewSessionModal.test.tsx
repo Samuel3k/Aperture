@@ -61,7 +61,7 @@ describe("NewSessionModal", () => {
     (apiClient.createSession as Mock).mockResolvedValue(undefined);
     const { user } = setup();
 
-    const configEditorContainer = screen.getByTestId("config-editor-container");
+    const configEditorContainer = screen.getByLabelText("configeditor");
     const configInput = within(configEditorContainer).getByRole("textbox");
     const nameInput = screen.getByTestId("session-name-input");
     const createButton = screen.getByTestId("create-session-button");
@@ -90,7 +90,7 @@ describe("NewSessionModal", () => {
     (apiClient.createSession as Mock).mockRejectedValue(creationError);
     const { user } = setup();
 
-    const configEditorContainer = screen.getByTestId("config-editor-container");
+    const configEditorContainer = screen.getByLabelText("configeditor");
     const configInput = within(configEditorContainer).getByRole("textbox");
     const nameInput = screen.getByTestId("session-name-input");
     const createButton = screen.getByTestId("create-session-button");
