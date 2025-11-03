@@ -56,3 +56,32 @@ This week resulted in major progress on our PoC and report in preparation for th
 Attend lecture
 Create (client) config editor
 Contribute to report
+
+# Week 7
+At the beginning of this week we our Heron release, the last milestone before the final Swan release. In the rest of the week I created a session selection screen in the frontend, which lets users create, delete and enter sessions.
+
+## Tasks done
+Fix minor frontend issues for Heron release
+Create session selection/management page
+
+# Week 8
+This week we focussed on hooking up all the components in our system, as we had mostly been running and testing them separately. I also fixed quite a few bugs that were introduced when we switched the main code editor component in week 7. Finally, I created frontend tests for the session selection screen I made last week.
+
+## Tasks done
+Create frontend tests
+Implement various api calls between client and server/session
+
+# Week 9
+This week we worked to get our PoC into as good of a state as possible in preparation for the final presentation. I worked on fixing various bugs which were left over from the integration process last week. I also changed the UI of the session terminal to be more intuitive, with a read-only output and a writable prompt. In the presentation itself I presented the live demo along with Daniel.
+
+## Tasks done
+Various integration bugfixes
+Create new frontend for session terminal
+
+# Week 10
+Since the PoC was mostly completed before the final presentation, we used this week to wrap up and for documentation. We also ran the experiments I designed in week 6. I implemented and ran the concurrency experiment in which we test Aperture's reliability when using multiple clients to edit one file. I also expanded the readme to describe the entire setup for running Aperture from scratch. I also made code changes to make Aperture runnable without root.
+
+## Tasks done
+Implement, run and document concurrency experiment
+Expand README to document installation from scratch
+Make aperture runnable rootless
