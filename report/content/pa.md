@@ -64,7 +64,7 @@ As a **developer**, I want to:
 - Build and run my project on the server in order to test/validate my software as I develop it
 - Create reproducible environments in order for the dependencies of my project to always be installed and configured correctly
 - Create, view and complete tickets/tasks within the IDE in order to effectively work within my organisation and team
-- Extend the functionality of the IDE in order to to add better ingration with tools my company or I am using
+- Extend the functionality of the IDE in order to to add better integration with tools my company or I am using
 
 As a **project manager**, I want to:
 
@@ -78,13 +78,13 @@ As a **QA engineer**, I want to:
 
 - Run projects in different software environments in order to ensure environment-agnostic correctness of the product
 - Write and run tests for projects (unit, integration and end-to-end) in order to create automated correctness checking for the product
-- View metrics on code quality in order to identify troublesome softare components and report to developers.
+- View metrics on code quality in order to identify troublesome software components and report to developers.
 - Create and view tickets/issues for projects in order to keep track of the defined tasks by the product managers.
 
 As a **DevOps engineer**, I want to:
 
 - Create automated CI/CD pipelines that run on the server in order to facilitate the necessary infrastructure for the QA engineers.
-- Create reproducible environments to run these pipelines in order to facilitate the necessary infrastructure for the QA-defined envrinoment-agnostic correctness checkers.
+- Create reproducible environments to run these pipelines in order to facilitate the necessary infrastructure for the QA-defined environment-agnostic correctness checkers.
 
 As an **Infrastructure Manager**, I want to:
 
@@ -99,13 +99,13 @@ The topic of remote development has been examined in industry many times. Existi
 
 ### CodeCanvas
 
-JetBrains have made a very convenient integration of a cloud develpoment environment with their IDEs via CodeCanvas. It is a remote development orchestrator that provisions cloud-based development environments aiming to standardize development environments for different developers within a team and significantly reduce the onboarding times. JetBrains IDEs have the option to connect to such environments which brings all of their existing tools and solutions.
+JetBrains have made a very convenient integration of a cloud development environment with their IDEs via CodeCanvas. It is a remote development orchestrator that provisions cloud-based development environments aiming to standardize development environments for different developers within a team and significantly reduce the onboarding times. JetBrains IDEs have the option to connect to such environments which brings all of their existing tools and solutions.
 
 While this solution has the great benefits of integrating professional IDEs (armed with language server clients, inspections, intellisense, etc.) with reproducible development environments, it lacks the tight integration of non-developers in the workflow, as well as the ability for multi-person simultaneous development.
 
 ### Coder
 
-Coder is an open-source tool that provides self-hostable environments that can be deployed on various instrastructure. This allows for easy adoption from both enterprises and smaller teams. Additionnally, they monetize their service by providing a premium version with better features like automatically stopping idle development environments, audit logs, external auth integrations, resource quotas and limitations, etc. The features of self-hosting and robust deployability are ones we also aim to implement in the system.
+Coder is an open-source tool that provides self-hostable environments that can be deployed on various infrastructures. This allows for easy adoption from both enterprises and smaller teams. Additionally, they monetize their service by providing a premium version with better features like automatically stopping idle development environments, audit logs, external auth integrations, resource quotas and limitations, etc. The features of self-hosting and robust deployability are ones we also aim to implement in the system.
 
 ### Codespaces
 

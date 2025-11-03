@@ -24,7 +24,11 @@ internal const val NIX_CONFIG = "shell.nix"
 
 fun main() {
     val nixShell = File("$BASE_FOLDER/$NIX_CONFIG")
-    val nixConfig = System.getenv("APERTURE_NIX")?.toString() ?: ""
+    var nixConfig = System.getenv("APERTURE_NIX")?.toString() ?: ""
+
+    if (nixConfig.startsWith("\"")) nixConfig = nixConfig.drop(1)
+    if (nixConfig.endsWith("\"")) nixConfig = nixConfig.dropLast(1)
+    println(nixConfig)
 
     if (nixConfig.isBlank()) {
         nixShell.writeText("let pkgs = import <nixpkgs> { };  libraries = with pkgs;[]; packages = with pkgs; [ ]; in pkgs.mkShell { buildInputs = packages; }")
