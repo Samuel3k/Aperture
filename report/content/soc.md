@@ -244,7 +244,7 @@ Our Proof of Concept (PoC) is an implementation of a subset of our solution. In 
 
 We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangeable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 
-Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building, and execution of code.
+Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building and execution of code. Additionally, it is important to note that instead of CRDTs, we implemented a basic version of Operation Transformation, due to the out-of-scope complexity of integrating y-js with our Kotlin microkernel.
 
 ### Methodology and Experiments
 We will show the soundness of our solution through two main experiments.
