@@ -18,6 +18,7 @@ book:
     - appendices/requirements.md
     - appendices/system_overview.qmd
     - appendices/ui.qmd
+    - appendices/experiment-build-aperture.md
 
 format:
   pdf:

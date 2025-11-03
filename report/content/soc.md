@@ -87,7 +87,7 @@ Strengths:
 
 Weaknesses: 
 
-- integrity/security: bugs, issues and vulnerabilities trickle down from every installed plugin, affecting the entire system.
+- integrity/security: bugs, issues, and vulnerabilities trickle down from every installed plugin, affecting the entire system.
 
 Using both the knowledge that microkernel design is a great fit for IDEs, 
 and that we are not building only an IDE,
@@ -106,7 +106,7 @@ Thus, we arrive at our implementation - a hybrid structure that separates server
 
 ## Component Deep Dive
 
-Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session and transport layer. We achieve this by adapting the container and component views of the C4 model @brown_c4model.
+Having chosen the main architectural design we bring more attention to the individual components we described in the previous section for solution analysis: the client, server, session, and transport layer. We achieve this by adapting the container and component views of the C4 model @brown_c4model.
 
 ### Bridge Pattern for the Client/View UI
 
@@ -219,7 +219,7 @@ On the other hand, CRDT are mathematically designed to ensure eventual consisten
 
 **Nix for Reproducible Environments**
 
-Nix @nixos is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project **and** the exact versions are locked in a version lock file. Thus, one can simply change the configuration in the declaratively-configurable `flake.nix` file and/or update the versions which will be captured and saved in the version lock file.
+Nix is another open-source component that we rely upon for creating reproducible environments. Given that we use containers anyway for isolating each project on their own container, we do not necessarily get improvement in overhead caused by virtualization. However, one thing that we get by simply making predefined docker containers is very easily modifiable and a lot more reproducible environments within them. As described in the [orchestration of sessions and reproducible environments section](#orchestration-of-sessions-and-reproducible-environments) above, nix stores all package-version pairs in one big store that is then paired within the project. Thus, one can simply change the configuration in the declaratively-configurable `shell.nix` file. Passing this in the container configuration will spawn the container with the `shell.nix` created and all the dependencies created with one file.
 
 ## Customer Choice between Managed Cloud and Self-Hosting
 The decision on whether to host on cloud or on premises is an important decision for any system. As discussed in the section on our [pricing model](#pricing-model-and-architectural-implications), our solution is to offer both options. 
@@ -236,26 +236,49 @@ In this section, we will first state the aim of our proof-of-conecpt. Then, we w
 
 The primary goal of this PoC was to validate the core architectural design's **feasibility** and to demonstrate its ability to meet our key quality goals of **compatibility and reliability** for remote, collaborative code editing, building, and execution. Additionally, we aim to confirm that our chosen technologies can deliver a stable experience for users, and inform the project's future development and expansion.
 
-### Methodology and Experiments
-We will show the soundsness of our solution through two main experiments.
-
-Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses 3 programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
-
-Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
-
 ### Implementation Scope
 
 Our Proof of Concept (PoC) is an implementation of a subset of our solution. In order to complete it on time, we had to reduce the scale of the system to one we could develop within 10 weeks. The following diagram shows the components we selected to be part of the final PoC, circled in [red]{style="color: red"}:
 
 ![Selected components for PoC](../assets/miscellaneous/implemented.png)
 
-We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
+We mainly reduced the scope by cutting out variants of various components, like the WebView and CLIview for the client. Since these are supposed to be interchangeable, we do not need them to prove the effectiveness of our architecture. Several of the components we do implement will also only have very basic features, including the language server and all views except the Dev view.
 
-Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building and execution of code. Additionally, it is important to note that instead of CRDTs, we implemented a basic version of Operation Transformation, due to the out-of-scope complexity of integrating y-js with our Kotlin microkernel.
+Crucially, we have kept all components we need to demonstrate the "novel" feature of our system, those being the remote editing, building, and execution of code.
 
-### Results and Discussion
+### Methodology and Experiments
+We will show the soundness of our solution through two main experiments.
 
-TODO: Write section.
+Our first experiment tests **compatibility** by using the system to build a project with many dependencies. We use the Aperture project itself for this, as it uses three programming languages and therefore has many dependencies. The key is that the build is performed on a reproducible session defined by a config file, proving the compatibility of our session orchestration.
+
+Our second experiment tests **reliability** by connecting 2 clients to 1 session and having them both type 100 characters in the same file, on the same line. If the system is reliable, the clients and the server should eventually show the same file content, including exactly 200 characters.
+
+#### Experiment 1: building Aperture inside Aperture
+
+_Detailed information about the experiment logs is available in the appendix_
+
+Aperture successfully got built inside the aperture container. Some interesting observations were the fact that nix was very challenging to set up as a single-user non-root no-daemon package manager. Instead, we opted in for making a root multi-user installation on the docker which also, surprisingly enough, provides better security according to the Nix documentation:
+
+> Pros
+> - Better build isolation (and that is what Nix is all about)
+> - Better security (a build can not write somewhere in your home)
+> - Sharing builds between users
+>
+> Cons
+> - Requires root to run the daemon
+> - More involved installation (creation of nixbld* users, installing a systemd unit, …
+> - Harder to uninstall
+
+Another observation we made is of the "pure" mode of nix shells: nix allows for absolutely pure shells which are not polluted by existing packages on the host. We decided to **opt out** of this mode given the fact that usually people use git which is already present on the docker container. Users will have to explicitly add git to their nix shell configuration every time otherwise it won't be available. Apart from git, only jdk21, curl, bash and sudo are installed in the docker (jdk21 is necessary for running the session written in Kotlin). In the future, those dependencies should be available in a default configuration immediately with better UX for setting it up and the pure mode will be activated.
+
+#### Experiment 2: concurrent editing of a file by multiple clients
+
+In this experiment we tested Aperture's reliability by exposing it to concurrent inputs from multiple clients. In our case we used 2 clients, one on the same host as the server and one on a separate machine, but on the same network. The experiment consists of the following steps:
+
+1. Create a session with an empty file.
+2. Join the session with 2 clients and set their cursor to the start of this file.
+3. Activate 
+
 
 ### Risks and Limitations
 
